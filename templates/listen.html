@@ -164,6 +164,25 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @media (max-width:599px){.gguide{top:calc(118px + env(safe-area-inset-top))}.uni.walking .gguide{top:calc(118px + env(safe-area-inset-top))}}
 .gnightm{display:none}
 @media (max-width:599px){.umark .gnight{display:none}.gnightm{display:block;position:absolute;z-index:3;top:calc(114px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));margin:0;font-size:16px;font-style:italic;letter-spacing:.04em;color:#e8c98a;text-shadow:0 0 8px #000;pointer-events:none}.gguide,.uni.walking .gguide{top:calc(142px + env(safe-area-inset-top))}}
+/* Signal: flying through the live sky. Its own canvas over the universe, which rests while you fly. */
+.gfly{position:absolute;inset:0;z-index:10;width:100%;height:100%;display:block;touch-action:none;background:#03050b}
+.uni.inflight .ucorner,.uni.inflight .umark,.uni.inflight .uchip,.uni.inflight .ustar,.uni.inflight .uplace,.uni.inflight .uhint,.uni.inflight .gguide,.uni.inflight .gnightm{display:none!important}
+.ghud{position:absolute;z-index:11;top:calc(10px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));right:calc(70px + env(safe-area-inset-right));margin:0;pointer-events:none;font:500 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#cdbf9f;text-shadow:0 0 8px #000;line-height:1.6}
+.ghud b{color:#fff3d6;font-weight:500}
+.gexit{position:absolute;z-index:12;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:52px;height:52px;padding:0;font-size:30px!important;line-height:1}
+.gsay{position:absolute;z-index:11;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));margin:0;text-align:center;font-size:21px;line-height:1.35;color:#fff3d6;text-shadow:0 0 12px #000,0 0 4px #000;pointer-events:none;opacity:0;transition:opacity .6s}
+.gsay.on{opacity:1}
+.gsay small{display:block;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#d9b36c;margin-bottom:4px}
+.gwhisper{position:absolute;z-index:11;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));margin:0;text-align:center;font-style:italic;font-size:19px;line-height:1.35;color:#efe6d6;text-shadow:0 0 10px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .8s}
+.gwhisper.on{opacity:1}
+.gwhisper small{display:block;font:normal 500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#9fb2d9;margin-bottom:3px;overflow-wrap:anywhere}
+.gpad{position:absolute;z-index:12;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+.gpad .ubtn{pointer-events:auto}
+.gboost{min-width:120px;min-height:64px;border-radius:999px;font-size:20px}
+.gboost.on{background:#c21d4e;border-color:#ff8aa6;box-shadow:0 0 30px rgba(194,29,78,.7)}
+.gland{min-height:52px}
+.gflyb{border-color:#9fd4ff;color:#e6f4ff}
+@media (prefers-reduced-motion:reduce){.gsay,.gwhisper{transition:none}}
 @media (prefers-reduced-motion:reduce){.gpaper .gln{transition:none}}
 </style>
 </head>
@@ -177,6 +196,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   <button type="button" class="ubtn ufindb" id="findb" aria-expanded="false">Find</button>
   <button type="button" class="ubtn" id="showb" aria-expanded="false">Show</button>
   <button type="button" class="ubtn" id="sound" aria-pressed="false">Sound: off</button>
+  <button type="button" class="ubtn gflyb" id="gflyb">Fly</button>
   <button type="button" class="ubtn" id="gbook">Book</button>
 </div>
 
@@ -241,6 +261,16 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   </ol>
 </div>
 <div class="gpaper" id="gcard" hidden aria-live="polite"></div>
+<canvas class="gfly" id="gfly" hidden aria-label="Flying through the live sky: every star is a block on the beach"></canvas>
+<p class="ghud" id="ghud" hidden></p>
+<button type="button" class="ubtn gexit" id="gexit" hidden aria-label="Stop flying">×</button>
+<p class="gsay" id="gsay" aria-live="polite" hidden></p>
+<p class="gwhisper" id="gwhisper" aria-live="polite" hidden></p>
+<div class="gpad" id="gpad" hidden>
+  <button type="button" class="ubtn gland" id="gland" hidden>Go in</button>
+  <span></span>
+  <button type="button" class="ubtn gboost" id="gboost" aria-pressed="false">Boost</button>
+</div>
 <section class="gscreen" id="gintro" hidden>
   <div class="gin">
     <p class="gtitle">THE APPROACH</p>
@@ -1354,10 +1384,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   });
 
   /* ── the frame ── */
-  var visible = true, raf = 0, lastF = 0;
+  var visible = true, raf = 0, lastF = 0, HOLD = false, TOPS = {};
   function frameLoop() {
     raf = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || HOLD) return;
     var t = now(), dt = Math.min(0.1, Math.max(0, t - (lastF || t))); lastF = t;
     moonsTick(Math.min(0.05, dt)); stepGlide(t); musicTick(); rpTick(dt); morphTick(t);
     KB += ((ARR === 'kin' ? 1 : 0) - KB) * (1 - Math.exp(-dt * 1.8));
@@ -1376,6 +1406,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   window.theUniverse = {
     state: function () { return { stars: B3.length, recent: RECENT.length, inside: inside, block: wb ? wb.name : '', floor: wb ? wb.floor : 0, path: path.slice(), sel: sel, tr: !!M.tr, flying: flying, dist: +orb.dist.toFixed(3), addr: $('paddr').textContent, line: $('pline').textContent, card: elStar.hidden ? '' : elSName.textContent + ' | ' + elSMeta.textContent + ' | ' + elSLine.textContent, walk: !elSWalk.hidden, hint: $('hint').classList.contains('on') ? $('hint').textContent : '', sound: soundOn, notice: !elNotice.hidden, hot: HOT.filter(function (s) { return serverNow() - s.wrote < HOT_S * 1000; }).map(function (s) { return s.name; }), present: PRES.map(function (p) { return { who: p.who, at: p.at, star: p.star ? p.star.name : '', ago: ago(serverNow() - p.when) }; }), presentBtn: $('present').hidden ? '' : $('present').textContent, count: $('ucount').textContent, written: LOG.written.slice(), readAgo: +(now() - lastRead).toFixed(0) }; },
     refresh: function () { refresh(); },
+    sky: function () { return { stars: B3, born: (index && index.born) || {}, now: (index && index.now && index.now.iso) || '' }; },
+    hold: function (on) { HOLD = !!on; if (!HOLD) wake(); },
+    top: function (name) { if (TOPS[name]) return TOPS[name]; TOPS[name] = get(WIRE + '?block=' + encodeURIComponent(name) + '&spindle=0').then(function (j) { return sealed(j) ? 'This block is sealed.' : tidy(lineOf(j)); }); TOPS[name].catch(function () { delete TOPS[name]; }); return TOPS[name]; },
     names: function () { return { someone: Object.keys(SOMEONE).length, groups: Object.keys(GROUP).length, keyed: B3.filter(function (s) { return s.key; }).length, lit: LIT ? { key: LIT.key, n: LIT.n, lines: LIT.lines.length } : null, chip: $('chip').hidden ? '' : $('chip').textContent, all: $('sall').hidden ? '' : $('sall').textContent, findOpen: !elFind.hidden }; },
     search: function (t) { return search(t).map(function (f) { return f.group ? '[' + f.group + ' ' + f.n + ']' : f.star.name; }); },
     keyFor: keyFor,
@@ -1580,6 +1613,311 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   renderNight(); renderGuide(); tick();
   if (!load('seen', false)) $('gintro').hidden = false;
   window.theApproach = { state: function () { return { me: me, book: book.slice(), acts: acts, guide: guide, card: $('gcard').hidden ? '' : $('gcard').textContent, keep: !$('gkeep').hidden, keepStar: !$('gkeeps').hidden }; } };
+})();
+</script>
+
+<script>
+/* ── Signal: fly through the live sky (spine:the-approach). One player. You are the signal; every star is a block on the beach.
+      Size is gravity; flying through a star lights it and it whispers its first line; a family's stars are joined by lanes you can ride;
+      light every star of a family and its constellation appears; the Archive drifts through the sky putting lit stars out.
+      It reads the sky through window.theUniverse.sky() and rests the universe while it flies. ── */
+(function () {
+  'use strict';
+  var U = window.theUniverse; if (!U || !U.sky) return;
+  var CALM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id) { return document.getElementById(id); }
+  function load(k, d) { try { var v = localStorage.getItem('approach.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem('approach.' + k, JSON.stringify(v)); } catch (e) { /* kept for this visit only */ } }
+  var uni = $('uni'), cv = $('gfly'), cx = cv.getContext('2d');
+  var W = 1, H = 1, DPR = 1, S = 1;
+  function size() { var r = uni.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); S = Math.min(W, H) * 1.05; }
+
+  // ---- the sky, from the universe ----
+  var STARS = [], BY = {}, GROUPS = {}, LANES = [], GIANTS = [], NEW = {}, lit = {}, done = load('constellations', {});
+  (load('lit', []) || []).forEach(function (n) { lit[n] = 1; });
+  var lastFlight = load('lastFlight', 0), newCount = 0;
+  function build() {
+    var sky = U.sky(); if (!sky || !sky.stars || !sky.stars.length) return false;
+    var born = sky.born || {}, nowT = Date.parse(sky.now || '') || Date.now(), since = lastFlight || (nowT - 7 * 86400000);
+    STARS = sky.stars.map(function (s) { return { name: s.name, p: s.pg, size: s.size, br: s.br, key: s.key, born: Date.parse(born[s.name] || '') || 0, recent: s.recent || 0 }; });
+    BY = {}; STARS.forEach(function (s) { BY[s.name] = s; });
+    GROUPS = {}; STARS.forEach(function (s) { if (s.key && realFamily(s.key)) (GROUPS[s.key] = GROUPS[s.key] || []).push(s); });
+    Object.keys(GROUPS).forEach(function (k) { if (GROUPS[k].length < 2) delete GROUPS[k]; });
+    NEW = {}; newCount = 0; STARS.forEach(function (s) { if (s.born > since && !lit[s.name]) { NEW[s.name] = 1; newCount++; } });
+    GIANTS = STARS.filter(function (s) { return s.size > 30000; }).map(function (s) { return { s: s, m: Math.min(1, Math.sqrt(s.size / 277000)) }; });
+    // a family's lanes: its stars joined nearest to nearest
+    LANES = [];
+    Object.keys(GROUPS).forEach(function (k) {
+      var left = GROUPS[k].slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; }), cur = left.shift();
+      while (left.length) {
+        var bi = 0, bd = 1e9;
+        for (var i = 0; i < left.length; i++) { var d = dist2(cur.p, left[i].p); if (d < bd) { bd = d; bi = i; } }
+        var nx = left.splice(bi, 1)[0]; LANES.push({ a: cur, b: nx, key: k }); cur = nx;
+      }
+    });
+    return true;
+  }
+  function realFamily(k) { return k.length >= 3 && !/^[0-9]+$/.test(k) && !/^[0-9a-f]{10,}$/i.test(k) && !/^[0-9a-z]{16,}$/.test(k); }
+  function dist2(a, b) { var x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return x * x + y * y + z * z; }
+  function litCount() { return Object.keys(lit).length; }
+  function sprite(rgb, n) { var c = document.createElement('canvas'); c.width = c.height = n; var g = c.getContext('2d'), r = n / 2, gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.14, 'rgba(' + rgb + ',.85)'); gr.addColorStop(0.45, 'rgba(' + rgb + ',.16)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); return c; }
+  var SP = { dim: sprite('120,140,190', 64), lit: sprite('255,236,200', 64), fresh: sprite('255,196,110', 64), red: sprite('255,70,110', 128), dark: sprite('10,12,20', 64) };
+
+  // ---- the craft ----
+  var C = { p: [1.2, 0.04, 0.2], v: [0, 0, 0], yaw: Math.PI, pitch: 0, boost: false, joy: null, rideT: 0, slowT: 0 };
+  function heading() { var cp = Math.cos(C.pitch); return [cp * Math.cos(C.yaw), Math.sin(C.pitch), cp * Math.sin(C.yaw)]; }
+  var ARC = { p: [-0.5, 0, -0.4], parts: [] };
+  for (var i = 0; i < 70; i++) ARC.parts.push({ a: Math.random() * 6.283, b: Math.random() * 6.283, r: 0.01 + Math.random() * 0.05, w: (Math.random() - 0.5) * 2 });
+  var VIS = [2.4, 0.35, -1.9];
+
+  // ---- sound, only when the universe's sound is on ----
+  var AC = null;
+  function pip(f, dur, g, at) {
+    if (!U.state().sound) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
+    var t = AC.currentTime + (at || 0), o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f;
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+
+  // ---- words on screen ----
+  var sayT = 0, whT = 0, whBusy = false, whQueue = null;
+  function say(text, small) { var e = $('gsay'); e.textContent = ''; if (small) { var s = document.createElement('small'); s.textContent = small; e.appendChild(s); } e.appendChild(document.createTextNode(text)); e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(function () { e.classList.remove('on'); }, 3600); }
+  function whisper(s) {
+    if (whBusy) { whQueue = s; return; }
+    whBusy = true;
+    var e = $('gwhisper'), show = function (line) {
+      e.textContent = ''; var sm = document.createElement('small'); sm.textContent = s.name; e.appendChild(sm); e.appendChild(document.createTextNode(line));
+      e.classList.add('on'); clearTimeout(whT);
+      whT = setTimeout(function () { e.classList.remove('on'); setTimeout(function () { whBusy = false; if (whQueue) { var q = whQueue; whQueue = null; whisper(q); } }, 700); }, 3400);
+    };
+    if (s.size > 60000 || !U.top) { show(s.size > 60000 ? 'A giant: ' + Math.round(s.size / 1000) + ' KB of words.' : ''); return; }
+    U.top(s.name).then(function (line) { line = String(line || '').replace(/\s+/g, ' ').trim(); show(line.length > 180 ? line.slice(0, 179).replace(/\s+\S*$/, '') + '…' : (line || 'Nothing is written at its top.')); }, function () { show(''); });
+  }
+
+  // ---- lighting ----
+  function light(s, quiet) {
+    if (lit[s.name]) return;
+    lit[s.name] = 1; delete NEW[s.name]; saveLit();
+    if (!quiet) { pip(520 + Math.min(600, s.size / 400), 0.35, 0.07); whisper(s); }
+    if (s.key && GROUPS[s.key] && !done[s.key] && realFamily(s.key)) {
+      var all = GROUPS[s.key].every(function (m) { return lit[m.name]; });
+      if (all) complete(s.key);
+    }
+  }
+  var saveT = 0; function saveLit() { clearTimeout(saveT); saveT = setTimeout(function () { save('lit', Object.keys(lit)); }, 400); }
+  function complete(key) {
+    done[key] = Date.now(); save('constellations', done);
+    var n = Object.keys(done).length;
+    [392, 494, 587, 784].forEach(function (f, i) { pip(f, 1.6, 0.08, i * 0.12); });
+    say((GROUPS[key].length) + ' stars, all lit. ' + (n === 1 ? 'A page of the visitor’s book comes in.' : 'Page ' + n + ' of the visitor’s book comes in.'), 'CONSTELLATION · ' + key.toUpperCase());
+    setTimeout(function () { visitorPage(n); }, CALM ? 0 : 3800);
+  }
+  function visitorPage(n) {
+    var pages = ['We kept our lives in this shape.', 'Keep one of us.'];
+    say(n <= pages.length ? pages[n - 1] : 'The page is in a hand you cannot read yet. It is ' + (81 - n) + ' pages from the end.', 'THE VISITOR · PAGE ' + n + ' OF 81');
+    pip(880, 0.9, 0.1); for (var i = 0; i < 9; i++) pip(880 * Math.pow(2, (i % 3) / 12), 0.09, 0.05, 1 + i * 0.11);
+  }
+
+  // ---- input: drag to steer, Boost to go faster; arrows or WASD and space on a keyboard ----
+  var keys = {};
+  cv.addEventListener('pointerdown', function (e) { C.joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+  cv.addEventListener('pointermove', function (e) { if (C.joy && C.joy.id === e.pointerId) { C.joy.x = e.clientX; C.joy.y = e.clientY; } });
+  function up(e) { if (C.joy && C.joy.id === e.pointerId) C.joy = null; }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  var bb = $('gboost');
+  function boost(on) { C.boost = on; bb.classList.toggle('on', on); bb.setAttribute('aria-pressed', String(on)); }
+  bb.addEventListener('pointerdown', function (e) { e.preventDefault(); boost(true); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { bb.addEventListener(ev, function () { boost(false); }); });
+  window.addEventListener('keydown', function (e) {
+    if (!flying) return;
+    var k = e.key.toLowerCase(); keys[k] = true;
+    if (k === ' ') boost(true);
+    if (k === 'escape') stop();
+    if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'w', 'a', 's', 'd', '+', '-', 'enter', 'backspace'].indexOf(k) >= 0 || /^[0-9]$/.test(k)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  window.addEventListener('keyup', function (e) { var k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') boost(false); }, true);
+
+  // ---- the camera, behind the craft ----
+  var CAM = null;
+  function camera() {
+    var h = heading(), up0 = [0, 1, 0];
+    var eye = [C.p[0] - h[0] * 0.07, C.p[1] - h[1] * 0.07 + 0.018, C.p[2] - h[2] * 0.07];
+    var f = [C.p[0] + h[0] * 0.12 - eye[0], C.p[1] + h[1] * 0.12 - eye[1], C.p[2] + h[2] * 0.12 - eye[2]], n = Math.hypot(f[0], f[1], f[2]); f = [f[0] / n, f[1] / n, f[2] / n];
+    var r = [f[1] * up0[2] - f[2] * up0[1], f[2] * up0[0] - f[0] * up0[2], f[0] * up0[1] - f[1] * up0[0]]; n = Math.hypot(r[0], r[1], r[2]) || 1; r = [r[0] / n, r[1] / n, r[2] / n];
+    var u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    CAM = { eye: eye, f: f, r: r, u: u };
+  }
+  function proj(p) {
+    var d0 = p[0] - CAM.eye[0], d1 = p[1] - CAM.eye[1], d2 = p[2] - CAM.eye[2], z = d0 * CAM.f[0] + d1 * CAM.f[1] + d2 * CAM.f[2];
+    if (z < 0.004) return null;
+    return [W / 2 + (d0 * CAM.r[0] + d1 * CAM.r[1] + d2 * CAM.r[2]) * S / z, H * 0.52 - (d0 * CAM.u[0] + d1 * CAM.u[1] + d2 * CAM.u[2]) * S / z, z];
+  }
+
+  // ---- the step ----
+  var near = null, ride = null, lastT = 0, t0 = 0, edgeSaid = 0, arcSaid = 0;
+  function step(dt, t) {
+    var turn = 0, climb = 0;
+    if (C.joy) { var dx = (C.joy.x - C.joy.x0) / (Math.min(W, H) * 0.25), dy = (C.joy.y - C.joy.y0) / (Math.min(W, H) * 0.25); turn = Math.max(-1, Math.min(1, dx)); climb = Math.max(-1, Math.min(1, -dy)); }
+    if (keys.arrowleft || keys.a) turn = -1; if (keys.arrowright || keys.d) turn = 1;
+    if (keys.arrowup || keys.w) climb = 1; if (keys.arrowdown || keys.s) climb = -1;
+    C.yaw += turn * 1.7 * dt;
+    C.pitch += climb * 1.1 * dt; if (!climb) C.pitch *= Math.exp(-dt * 0.8);
+    C.pitch = Math.max(-0.7, Math.min(0.7, C.pitch));
+    var h = heading(), slow = C.slowT > 0 ? 0.45 : 1, want = (C.boost ? 0.34 : 0.13) * slow;
+    for (var k = 0; k < 3; k++) C.v[k] += (h[k] * want - C.v[k]) * (1 - Math.exp(-dt * (C.boost ? 3 : 1.6)));
+    // size is gravity
+    GIANTS.forEach(function (g) {
+      var d = [g.s.p[0] - C.p[0], g.s.p[1] - C.p[1], g.s.p[2] - C.p[2]], r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+      if (r2 > 0.05) return; var r = Math.sqrt(r2) || 1e-4, a = 0.0027 * g.m / (r2 + 0.004) * (C.boost ? 0.35 : 1);
+      for (var k = 0; k < 3; k++) C.v[k] += d[k] / r * a * dt;
+    });
+    // lanes: a family's current carries you along it
+    ride = null; var bestL = 0.016;
+    for (var i = 0; i < LANES.length; i++) {
+      var L = LANES[i], a = L.a.p, b = L.b.p, ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len2 = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2]; if (len2 < 1e-6) continue;
+      var tt = ((C.p[0] - a[0]) * ab[0] + (C.p[1] - a[1]) * ab[1] + (C.p[2] - a[2]) * ab[2]) / len2; if (tt < 0 || tt > 1) continue;
+      var q = [a[0] + ab[0] * tt - C.p[0], a[1] + ab[1] * tt - C.p[1], a[2] + ab[2] * tt - C.p[2]], dd = Math.hypot(q[0], q[1], q[2]);
+      if (dd < bestL) { var len = Math.sqrt(len2), dir = [ab[0] / len, ab[1] / len, ab[2] / len], dot = dir[0] * h[0] + dir[1] * h[1] + dir[2] * h[2]; if (Math.abs(dot) > 0.72) { bestL = dd; ride = { L: L, dir: dot > 0 ? dir : [-dir[0], -dir[1], -dir[2]], to: dot > 0 ? L.b : L.a, pull: q }; } }
+    }
+    if (ride) {
+      for (var k2 = 0; k2 < 3; k2++) C.v[k2] += (ride.dir[k2] * 0.55 - C.v[k2]) * (1 - Math.exp(-dt * 3)) + ride.pull[k2] * 6 * dt;
+      if (C.rideT <= 0) { say('Riding the ' + ride.L.key + ' current', 'LANE'); pip(330, 0.6, 0.05); }
+      C.rideT = 0.6;
+    } else C.rideT -= dt;
+    var sp = Math.hypot(C.v[0], C.v[1], C.v[2]); if (sp > 0.8) for (var k3 = 0; k3 < 3; k3++) C.v[k3] *= 0.8 / sp;
+    for (var k4 = 0; k4 < 3; k4++) C.p[k4] += C.v[k4] * dt;
+    // the edge of the beach turns you back gently
+    var rr = Math.hypot(C.p[0], C.p[2]);
+    if (rr > 1.55) { var back = Math.atan2(-C.p[2], -C.p[0]), dyaw = ((back - C.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI; C.yaw += dyaw * dt * 1.2; if (t - edgeSaid > 8) { say('The edge of the beach. Beyond here, nothing is written yet.'); edgeSaid = t; } }
+    if (Math.abs(C.p[1]) > 0.35) C.v[1] -= Math.sign(C.p[1]) * 0.4 * dt;
+    // flying through a star lights it
+    near = null; var nd = 0.06;
+    for (var j = 0; j < STARS.length; j++) {
+      var s = STARS[j], d2 = dist2(s.p, C.p);
+      if (d2 < 0.0036) { var d = Math.sqrt(d2); if (d < (0.011 + 0.009 * s.br)) light(s); if (d < nd) { nd = d; near = s; } }
+    }
+    // the Archive drifts towards you when you are near, and puts lit stars out
+    var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
+    var aspeed = al < 0.7 ? 0.075 : 0.03;
+    var wander = [Math.cos(t * 0.13) * 0.6 - ARC.p[0] * 0.3, -ARC.p[1], Math.sin(t * 0.11) * 0.6 - ARC.p[2] * 0.3];
+    for (var k5 = 0; k5 < 3; k5++) ARC.p[k5] += (al < 0.7 ? ad[k5] / al : wander[k5]) * aspeed * dt;
+    if (Math.random() < dt * 4) {
+      for (var m = 0; m < STARS.length; m += 7) { var st = STARS[(m + Math.floor(t * 31)) % STARS.length]; if (lit[st.name] && dist2(st.p, ARC.p) < 0.004) { delete lit[st.name]; saveLit(); break; } }
+    }
+    if (al < 0.045) {
+      if (C.slowT <= 0) { say('I can keep it all for you.', 'THE ARCHIVE'); pip(90, 0.9, 0.12); }
+      C.slowT = 1.5; for (var k6 = 0; k6 < 3; k6++) C.v[k6] += ad[k6] / al * 0.3 * dt;
+    }
+    if (al < 0.4 && t - arcSaid > 25) { arcSaid = t; say('Something dark is moving through the stars. Keep clear of it.'); }
+    C.slowT -= dt;
+  }
+
+  // ---- drawing ----
+  function draw(t) {
+    camera();
+    var g = cx.createRadialGradient(W / 2, H * 0.5, 0, W / 2, H * 0.5, Math.max(W, H) * 0.8); g.addColorStop(0, '#0a1226'); g.addColorStop(1, '#02040a');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    // the visitor, far out
+    var vp = proj(VIS), pages = Object.keys(done).length;
+    if (vp) { var vs = (14 + pages * 6) * (1 + 0.06 * Math.sin(t * 2)); cx.globalAlpha = 0.6 + Math.min(0.4, pages * 0.05); cx.drawImage(SP.red, vp[0] - vs * 2, vp[1] - vs * 2, vs * 4, vs * 4); cx.globalAlpha = 1; }
+    // lanes near you
+    cx.lineWidth = 1;
+    for (var i = 0; i < LANES.length; i++) {
+      var L = LANES[i]; if (dist2(L.a.p, C.p) > 0.09 && dist2(L.b.p, C.p) > 0.09) continue;
+      var a = proj(L.a.p), b = proj(L.b.p); if (!a || !b) continue;
+      var on = ride && ride.L === L, fin = done[L.key];
+      cx.strokeStyle = on ? 'rgba(160,220,255,.85)' : fin ? 'rgba(232,201,138,.5)' : 'rgba(120,150,220,' + (0.08 + 0.12 * Math.max(0, 1 - Math.sqrt(dist2(L.a.p, C.p)) * 2)) + ')';
+      cx.lineWidth = on ? 2 : 1;
+      cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
+    }
+    // the stars
+    for (var j = 0; j < STARS.length; j++) {
+      var s = STARS[j], q = proj(s.p); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+      var on2 = lit[s.name], fresh = NEW[s.name];
+      var r = Math.max(0.9, Math.min(46, (0.0022 + 0.0032 * s.br) * S / q[2] * (on2 ? 1.25 : 1)));
+      var al = Math.max(0.12, Math.min(1, 0.28 / q[2])) * (fresh ? 0.75 + 0.25 * Math.sin(t * 5 + j) : 1);
+      cx.globalAlpha = on2 ? Math.min(1, al * 1.5) : al * 0.75;
+      cx.drawImage(on2 ? SP.lit : fresh ? SP.fresh : SP.dim, q[0] - r * 2, q[1] - r * 2, r * 4, r * 4);
+    }
+    cx.globalAlpha = 1;
+    // the name of the star you are passing
+    if (near) { var nq = proj(near.p); if (nq) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
+    // the Archive
+    var ap = proj(ARC.p);
+    if (ap) {
+      ARC.parts.forEach(function (pt, k) {
+        var x = ARC.p[0] + Math.cos(pt.a + t * pt.w) * pt.r, y = ARC.p[1] + Math.sin(pt.b + t * 0.7) * pt.r * 0.5, z = ARC.p[2] + Math.sin(pt.a + t * pt.w) * pt.r;
+        var q2 = proj([x, y, z]); if (!q2) return; var rr = Math.max(2, Math.min(60, 0.006 * S / q2[2]));
+        cx.globalAlpha = 0.85; cx.drawImage(SP.dark, q2[0] - rr * 2, q2[1] - rr * 2, rr * 4, rr * 4);
+        cx.fillStyle = 'rgba(150,158,180,.5)'; cx.fillRect(q2[0] - 0.75, q2[1] - 0.75, 1.5, 1.5);
+      });
+      cx.globalAlpha = 1;
+    }
+    // the craft: the signal, a bright chevron
+    var cxp = W / 2, cyp = H * 0.52 + 6, bank = 0;
+    if (C.joy) bank = Math.max(-1, Math.min(1, (C.joy.x - C.joy.x0) / (Math.min(W, H) * 0.25)));
+    cx.save(); cx.translate(cxp, cyp); cx.rotate(bank * 0.4);
+    var glow = C.boost ? 26 : 16;
+    cx.globalAlpha = 0.9; cx.drawImage(C.slowT > 0 ? SP.dim : SP.lit, -glow, -glow, glow * 2, glow * 2); cx.globalAlpha = 1;
+    cx.strokeStyle = '#fffaf0'; cx.lineWidth = 2.4; cx.lineJoin = 'round'; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(-13, 6); cx.lineTo(0, -7); cx.lineTo(13, 6); cx.stroke();
+    if (C.boost && !CALM) { cx.strokeStyle = 'rgba(255,140,170,.7)'; cx.beginPath(); cx.moveTo(-6, 11); cx.lineTo(0, 18 + Math.random() * 6); cx.lineTo(6, 11); cx.stroke(); }
+    cx.restore();
+    // the steering ring under your finger
+    if (C.joy) { cx.strokeStyle = 'rgba(234,223,196,.35)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(C.joy.x0 - uniLeft(), C.joy.y0 - uniTop(), 34, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(234,223,196,.5)'; cx.beginPath(); cx.arc(C.joy.x - uniLeft(), C.joy.y - uniTop(), 9, 0, 6.283); cx.fill(); }
+    hud();
+  }
+  function uniLeft() { return uni.getBoundingClientRect().left; }
+  function uniTop() { return uni.getBoundingClientRect().top; }
+  var hudKey = '';
+  function hud() {
+    var lc = litCount(), cs = Object.keys(done).length, nn = Object.keys(NEW).length;
+    var key = lc + '/' + cs + '/' + nn + '/' + (near ? near.name : '');
+    if (key === hudKey) return; hudKey = key;
+    $('ghud').innerHTML = 'LIT <b>' + lc.toLocaleString('en-GB') + '</b> OF ' + STARS.length.toLocaleString('en-GB') + ' · CONSTELLATIONS <b>' + cs + '</b>' + (nn ? '<br>NEW STARS <b>' + nn + '</b>' : '');
+    var g = $('gland'); g.hidden = !near; if (near) g.textContent = 'Go in';
+  }
+
+  // ---- flying, and stopping ----
+  var flying = false, raf = 0;
+  function frame(tm) {
+    raf = 0; if (!flying) return;
+    var t = tm / 1000, dt = Math.min(0.05, Math.max(0, t - (lastT || t))); lastT = t;
+    if (!document.hidden) { step(dt, t - t0); draw(t); }
+    raf = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (!build()) { setTimeout(start, 800); return; }
+    flying = true; U.hold(true); size(); uni.classList.add('inflight');
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad'].forEach(function (id) { $(id).hidden = false; });
+    var c = $('gcard'); if (c) c.hidden = true;
+    lastT = 0; t0 = performance.now() / 1000; hudKey = '';
+    var first = !load('flown', false);
+    if (first) { save('flown', true); say('Drag to steer. Hold Boost to go faster. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
+    else if (newCount) say(newCount + (newCount === 1 ? ' new star' : ' new stars') + ' since you last flew. They glow amber.', 'WELCOME BACK');
+    else say('Every star you light stays lit.', 'YOU ARE THE SIGNAL');
+    raf = requestAnimationFrame(frame);
+  }
+  function stop(landOn) {
+    if (!flying) return;
+    flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; boost(false); C.joy = null; keys = {};
+    save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad'].forEach(function (id) { $(id).hidden = true; });
+    uni.classList.remove('inflight'); U.hold(false);
+    if (landOn) setTimeout(function () { U.follow(landOn.name, ''); }, 60);
+  }
+  $('gflyb').addEventListener('click', start);
+  $('gexit').addEventListener('click', function () { stop(); });
+  $('gland').addEventListener('click', function () { if (near) stop(near); });
+  window.addEventListener('resize', function () { if (flying) size(); });
+
+  window.theSignal = {
+    state: function () { return { flying: flying, lit: litCount(), stars: STARS.length, constellations: Object.keys(done).length, newStars: Object.keys(NEW).length, groups: Object.keys(GROUPS).length, lanes: LANES.length, giants: GIANTS.length, near: near ? near.name : '', ride: ride ? ride.L.key : '', speed: +Math.hypot(C.v[0], C.v[1], C.v[2]).toFixed(3), p: C.p.map(function (x) { return +x.toFixed(3); }), say: $('gsay').classList.contains('on') ? $('gsay').textContent : '', whisper: $('gwhisper').classList.contains('on') ? $('gwhisper').textContent : '' }; },
+    aimAt: function (name) { var s = BY[name]; if (!s) return false; var d = [s.p[0] - C.p[0], s.p[1] - C.p[1], s.p[2] - C.p[2]]; C.yaw = Math.atan2(d[2], d[0]); C.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); return true; },
+    smallGroup: function () { var ks = Object.keys(GROUPS).filter(function (k) { return GROUPS[k].length >= 2 && GROUPS[k].length <= 4 && !done[k]; }); return ks.length ? { key: ks[0], names: GROUPS[ks[0]].map(function (s) { return s.name; }) } : null; },
+    placeNear: function (name) { var s = BY[name]; if (!s) return; C.p = [s.p[0] + 0.05, s.p[1], s.p[2] + 0.05]; C.v = [0, 0, 0]; }
+  };
 })();
 </script>
 
