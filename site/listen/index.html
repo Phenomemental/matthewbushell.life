@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Approach, Matthew Bushell</title>
+<meta name="description" content="The Approach: a game in the world of the film. Every block on Pscale is a star. Walk anywhere, and each night keep one line that matters to you.">
+
+<link rel="canonical" href="https://www.matthewbushell.life/listen/">
+<meta property="og:title" content="The Approach">
+<meta property="og:description" content="A game in the world of the film. Every block on Pscale is a star. Walk anywhere, and each night keep one line that matters to you.">
+<meta property="og:url" content="https://www.matthewbushell.life/listen/">
+<meta name="theme-color" content="#04060b">
+<link rel="icon" href="/assets/favicon.svg?v=94ae1879" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet">
+<!-- visit counting: GoatCounter, no cookies; this exact copy of its script, or none -->
+<script data-goatcounter="https://matthewbushell.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+<style>
+/* The universe alone: the live Pscale sky of The Approach (film:the-approach 6.42, 6.8, 6.82) with the film and the dial taken away.
+   Every block is a star; a star opens into its places as moons; a moon opens into its own, as far down as the block goes. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#04060b}
+.uni{--ink:#efe6d6;--dim:#b9ab90;--gold:#d9b36c;
+  position:relative;height:100vh;height:100svh;overflow:hidden;background:#04060b;color:var(--ink);
+  font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.uni #sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.uni.dragging #sky{cursor:grabbing}
+.uni button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.uni button:focus-visible{outline:2px solid #ff5d86;outline-offset:3px}
+.uni [hidden]{display:none!important}
+.ubtn{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:0 18px;border:1.5px solid #eadfc4;border-radius:999px;
+  background:rgba(12,14,26,.94);color:#fff8ea;font-family:'Cormorant Garamond',Garamond,serif;font-size:19px;font-weight:600;letter-spacing:.03em;line-height:1.1;white-space:nowrap;
+  box-shadow:0 2px 14px rgba(0,0,0,.55)}
+.ubtn:hover{background:rgba(44,50,76,.96)}
+.ubtn:disabled{opacity:.36;cursor:default}
+.ubtn.go{background:#c21d4e;border-color:#ff8aa6;color:#fff;box-shadow:0 0 26px rgba(194,29,78,.5)}
+.ucorner{position:absolute;z-index:8;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px;padding:5px;border-radius:32px;background:rgba(3,5,12,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.ucorner .ubtn{padding:0 14px;font-size:18px}
+.ucorner .uhere{border-color:#9ff2e6;color:#e6fffb}
+.uni.walking .ucorner .uhere,.uni.walking .ucorner .ufindb,.uni.walking .ucorner #showb{display:none}
+.uchip{position:absolute;z-index:7;top:calc(62px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));min-height:40px;padding:0 14px;font-size:17px;border-color:#e8c98a;color:#ffeccb;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;display:inline-block}
+.uni.walking .uchip{display:none}
+.ufind{position:absolute;z-index:9;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 24px));box-sizing:border-box;padding:10px;border-radius:18px;background:rgba(6,9,22,.96);border:1px solid rgba(238,242,255,.3);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.ufind input{box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid #8a6a3a;background:#0b0f1e;color:#fff8ea;font:500 20px 'Cormorant Garamond',Georgia,serif;outline:none;user-select:text;-webkit-user-select:text}
+.ufind input:focus{border-color:#e8c98a}
+.ufind ul{list-style:none;margin:8px 0 0;padding:0;max-height:min(46vh,340px);overflow-y:auto}
+.ufind li button{display:block;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;text-align:left;font:500 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#e9dfc8;overflow-wrap:anywhere}
+.ufind li button:hover,.ufind li button.on{background:rgba(44,50,76,.9)}
+.ufind li button.grp{color:#e8c98a;font:600 18px 'Cormorant Garamond',Georgia,serif;letter-spacing:.03em}
+.ufind .unone{margin:8px 4px 2px;font-style:italic;font-size:18px;color:var(--dim)}
+.ustar .uall{margin-top:12px;margin-left:6px;min-height:48px}
+.uthreads{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-top:10px;padding-bottom:4px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6f6a8e transparent}
+.ustar.threaded .uline{max-height:5.3em}
+.uthreads .ulab{flex:none;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--dim)}
+.uni .uthr{box-sizing:border-box;flex:none;min-height:40px;max-width:100%;padding:0 12px;border:1.5px solid #8f7fd6;border-radius:999px;background:rgba(24,18,52,.94);color:#e9e3ff;font:500 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uni .uthr:hover{background:rgba(52,40,104,.96)}
+.uni .uthr.uback{border-color:#6f6a8e;color:#cfc9e6}
+.uplace .uthreads{margin-top:8px;pointer-events:auto}
+.uplace .uthreads .ulab{color:var(--gold);text-shadow:0 0 8px #000}
+.ushow{position:absolute;z-index:9;top:calc(64px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:min(340px,calc(100% - 24px));box-sizing:border-box;padding:8px 10px 10px;border-radius:18px;background:rgba(6,9,22,.96);border:1px solid rgba(238,242,255,.3);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.ushow h2{margin:6px 6px 4px;font-size:13px;font-weight:500;letter-spacing:.3em;color:#cdbf9f}
+.ushow label{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px;border-radius:8px;font-size:19px;line-height:1.15;color:#f1ebdd;cursor:pointer}
+.ushow label:hover{background:rgba(44,50,76,.6)}
+.ushow label small{display:block;font-size:15px;font-style:italic;color:var(--dim)}
+.ushow input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:44px;height:26px;margin:0;border-radius:13px;border:1.5px solid #8a6a3a;background:#0b0f1e;cursor:pointer;transition:background .2s,border-color .2s}
+.ushow input::after{content:'';position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#8a7a5c;transition:transform .2s,background .2s}
+.ushow input:checked{background:#5a1830;border-color:#ff8aa6}
+.ushow input:checked::after{transform:translateX(18px);background:#fff3e6}
+.ushow input:focus-visible{outline:2px solid #ff5d86;outline-offset:3px}
+.ushow .udot{flex:none;width:12px;height:12px;border-radius:50%;box-sizing:border-box}
+.uni.walking .ushow{display:none}
+.ushow{max-height:calc(100vh - 84px);max-height:calc(100svh - 84px);overflow-y:auto;overscroll-behavior:contain}
+.uarr{display:flex;flex-direction:column;gap:6px;margin:2px 0 10px}
+.uarr button{display:block;width:100%;box-sizing:border-box;text-align:left;padding:8px 12px 9px;border-radius:10px;border:1.5px solid #5d5340;background:#0b0f1e;font-size:19px;font-weight:600;line-height:1.15;color:#f1ebdd}
+.uarr button small{display:block;margin-top:2px;font-size:15px;font-weight:500;font-style:italic;color:var(--dim)}
+.uarr button:hover{background:rgba(44,50,76,.7)}
+.uarr button[aria-checked="true"]{border-color:#ff8aa6;background:#3a1424;box-shadow:0 0 14px rgba(194,29,78,.35)}
+.ushow .ubtn{width:100%;margin-top:8px;border-radius:8px}
+.utime{position:absolute;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(620px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:18px;background:rgba(6,9,22,.94);border:1px solid rgba(238,242,255,.3);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.utime .utmid{flex:1;min-width:0}
+.utime p{margin:0 2px 2px;font:500 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utime input{display:block;width:100%;height:28px;margin:0;accent-color:#c21d4e;cursor:pointer}
+.utime .ubtn{min-width:78px;padding:0 12px;border-radius:8px}
+.utime .uclose{min-width:48px;width:48px;padding:0;font-size:26px}
+.uni.replaying .ustar{bottom:calc(92px + env(safe-area-inset-bottom))}
+.uni.replaying .uhint{bottom:calc(104px + env(safe-area-inset-bottom))}
+.uni.walking .utime{display:none}
+@media (max-width:599px){.ucorner{top:calc(54px + env(safe-area-inset-top));gap:4px}.ucorner .ubtn{padding:0 10px;font-size:17px}.ushow{top:calc(116px + env(safe-area-inset-top));max-height:calc(100vh - 132px);max-height:calc(100svh - 132px)}.utime{padding-top:30px}.utime p{position:absolute;left:14px;right:14px;top:8px;margin:0}.uni.replaying .ustar{bottom:calc(112px + env(safe-area-inset-bottom))}.uni.replaying .uhint{bottom:calc(124px + env(safe-area-inset-bottom))}.uchip{top:calc(118px + env(safe-area-inset-top))}.ufind{top:calc(116px + env(safe-area-inset-top))}}
+.umark{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));margin:0;max-width:calc(100% - 170px);font-size:13px;letter-spacing:.3em;line-height:1.5;color:#cdbf9f;text-shadow:0 0 8px #000;pointer-events:none;white-space:nowrap}
+.umark b{display:block;font-size:15px;letter-spacing:.08em;font-weight:500;font-style:italic;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+
+/* a star's card, opened by a tap on the sky */
+.ustar{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 24px));box-sizing:border-box;padding:14px 60px 16px 18px;border-radius:18px;
+  background:rgba(6,9,22,.95);border:1px solid rgba(238,242,255,.3);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#f1ebdd;text-align:left;user-select:text;-webkit-user-select:text}
+.ustar p{margin:0}
+.ustar .uname{font-size:18px;font-weight:600;letter-spacing:.05em;color:#e8c98a;overflow-wrap:anywhere}
+.ustar .umeta{margin-top:3px;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--dim)}
+.ustar .uline{margin-top:8px;font-size:19px;line-height:1.32;overflow-wrap:break-word;max-height:7.9em;overflow-y:auto}
+.ustar .uclose{position:absolute;top:6px;right:6px;width:48px;padding:0;font-size:26px}
+.ustar .ubtn.go{margin-top:12px}
+
+/* inside a block: the place's address, its words whole, and the two ways to move */
+.uplace{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(600px,calc(100% - 24px));box-sizing:border-box;margin:0;pointer-events:none}
+.uplace p{margin:0}
+#paddr{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--gold);letter-spacing:.1em;font-size:14px;min-height:18px;text-shadow:0 0 8px #000;overflow-wrap:anywhere}
+#pline{margin-top:6px;font-size:20px;line-height:1.3;height:5.2em;max-height:30vh;max-height:30svh;overflow-y:auto;overscroll-behavior:contain;color:var(--ink);text-shadow:0 0 10px #000,0 0 3px #000;
+  pointer-events:auto;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:break-word;scrollbar-width:thin;scrollbar-color:#8a6a3a transparent}
+.uways{display:flex;gap:8px;margin-top:10px;pointer-events:auto}
+.uways .ubtn{flex:1;border-radius:8px}
+.uways .ubtn.go{flex:1.7}
+.uhint{position:absolute;z-index:5;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom));margin:0;text-align:center;font-style:italic;font-size:20px;line-height:1.3;color:var(--ink);text-shadow:0 0 10px #000,0 0 4px #000;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.uhint.on{opacity:1}
+.uni.walking .uhint{bottom:calc(300px + env(safe-area-inset-bottom))}
+.unotice{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));margin:0;width:max-content;max-width:calc(100% - 28px);padding:4px 8px 4px 18px;box-sizing:border-box;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  border:1px solid rgba(238,242,255,.25);border-radius:26px;background:rgba(3,5,12,.86);font-size:19px;font-style:italic}
+.unojs{position:absolute;left:16px;right:16px;top:45%;margin:0;text-align:center;font-style:italic;font-size:21px;color:rgba(238,242,255,.8)}
+@media (min-width:900px) and (min-height:560px){
+  .ucorner{top:16px;right:20px}
+  .umark{top:20px;left:24px}
+  #pline{font-size:21px}
+}
+/* The Approach: the game laid over the universe. Paper cards for the story, the film's one crimson for keeping. */
+.umark .gnight{display:block;margin-top:2px;font-size:15px;letter-spacing:.06em;font-weight:500;font-style:italic;color:#e8c98a;white-space:normal}
+.ubtn.gkeep{background:#5a0f26;border-color:#ff8aa6;color:#ffe3ea;box-shadow:0 0 22px rgba(194,29,78,.45)}
+.ustar .gkeep{margin-top:12px;margin-left:6px}
+.gpaper{position:absolute;z-index:12;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(520px,calc(100% - 24px));box-sizing:border-box;max-height:min(78vh,640px);max-height:min(78svh,640px);overflow-y:auto;
+  padding:16px 18px 18px;border-radius:6px;background:#eee7d5;color:#1d1a17;box-shadow:0 18px 60px rgba(0,0,0,.65);user-select:text;-webkit-user-select:text}
+.gpaper p{margin:0}
+.gpaper .gbrow{margin:0 0 6px;font-size:13px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#c21d4e}
+.gpaper .gln{font-size:20px;line-height:1.38;margin-top:8px;opacity:0;transition:opacity .9s}
+.gpaper .gln.on{opacity:1}
+.gpaper .gquote{font-style:italic;color:#3d342c}
+.gpaper .gdig{font:500 17px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:#c21d4e}
+.gpaper .gsmall{font-size:16px;color:#5a5147;margin-top:10px}
+.gpaper .grow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.gpaper .gbtn{font:600 18px 'Cormorant Garamond',Georgia,serif;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #1d1a17;background:transparent;color:#1d1a17;cursor:pointer}
+.gpaper .gbtn.gyes{background:#c21d4e;border-color:#c21d4e;color:#fff}
+.gpaper .gbtn:disabled{opacity:.4;cursor:default}
+.gpaper .gentry{border-top:1px solid #b9ad9a;padding-top:10px;margin-top:10px}
+.gpaper .gentry .gwhere{font:500 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#5a5147;overflow-wrap:anywhere}
+.gpaper .gentry .gquote{font-size:19px;line-height:1.35;margin-top:4px}
+.gscreen{position:absolute;inset:0;z-index:14;display:flex;align-items:center;justify-content:center;padding:24px calc(16px + env(safe-area-inset-right)) 24px calc(16px + env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 40%,rgba(8,12,26,.55),rgba(3,5,12,.94))}
+.gscreen .gin{width:min(520px,100%);display:grid;gap:14px;text-align:center}
+.gscreen .gtitle{margin:0;font:500 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5em;color:#efe6d6;padding-left:.5em}
+.gscreen .glede{margin:0;font-size:21px;line-height:1.42;color:#efe6d6}
+.gscreen .glede.gdim{font-style:italic;color:#b9ab90}
+.gscreen .grow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:6px}
+.gscreen label{display:block;text-align:left;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#b9ab90}
+.gscreen input{box-sizing:border-box;width:100%;height:48px;padding:0 4px;border:0;border-bottom:1.5px solid #b9ab90;background:transparent;color:#fff8ea;font:500 24px 'Cormorant Garamond',Georgia,serif;outline:none;user-select:text;-webkit-user-select:text}
+.gscreen input:focus{border-bottom-color:#ff8aa6}
+.groles{display:grid;gap:8px;text-align:left}
+.grole{display:grid;gap:2px;padding:10px 14px;border-radius:10px;border:1.5px solid rgba(234,223,196,.35);background:rgba(12,14,26,.85);color:#fff8ea;text-align:left;cursor:pointer;font:inherit}
+.grole[aria-pressed="true"]{border-color:#ff8aa6;box-shadow:inset 4px 0 0 #ff5d86}
+.grole b{font-size:20px;font-weight:600}
+.grole span{font-style:italic;color:#b9ab90;font-size:17px}
+.grole em{font:normal 500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#d9b36c}
+.gguide{position:absolute;z-index:4;left:calc(12px + env(safe-area-inset-left));top:calc(84px + env(safe-area-inset-top));width:min(300px,calc(100% - 24px));box-sizing:border-box;padding:10px 12px;border-radius:12px;background:rgba(3,5,12,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(234,223,196,.2)}
+.gguide p{margin:0;font-size:16px;color:#b9ab90}
+.gguide ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.gguide li{display:grid;grid-template-columns:20px 1fr;gap:6px;align-items:baseline;font-size:18px;line-height:1.3;color:#efe6d6}
+.gguide li::before{content:"";width:11px;height:11px;border-radius:50%;border:1.5px solid #d9b36c;transform:translateY(1px)}
+.gguide li.done{color:#8f8676}
+.gguide li.done::before{background:#d9b36c}
+.uni.walking .gguide{top:calc(84px + env(safe-area-inset-top))}
+@media (max-width:599px){.gguide{top:calc(118px + env(safe-area-inset-top))}.uni.walking .gguide{top:calc(118px + env(safe-area-inset-top))}}
+.gnightm{display:none}
+@media (max-width:599px){.umark .gnight{display:none}.gnightm{display:block;position:absolute;z-index:3;top:calc(114px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));margin:0;font-size:16px;font-style:italic;letter-spacing:.04em;color:#e8c98a;text-shadow:0 0 8px #000;pointer-events:none}.gguide,.uni.walking .gguide{top:calc(142px + env(safe-area-inset-top))}}
+@media (prefers-reduced-motion:reduce){.gpaper .gln{transition:none}}
+</style>
+</head>
+<body>
+<main class="uni" id="uni">
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<p class="umark">THE APPROACH<b id="ucount"></b><span class="gnight" id="gnight"></span></p>
+<div class="ucorner">
+  <button type="button" class="ubtn uhere" id="present" hidden>Present: 1</button>
+  <button type="button" class="ubtn ufindb" id="findb" aria-expanded="false">Find</button>
+  <button type="button" class="ubtn" id="showb" aria-expanded="false">Show</button>
+  <button type="button" class="ubtn" id="sound" aria-pressed="false">Sound: off</button>
+  <button type="button" class="ubtn" id="gbook">Book</button>
+</div>
+
+<button type="button" class="ubtn uchip" id="chip" hidden></button>
+<div class="ufind" id="find" hidden>
+  <input id="q" type="search" placeholder="Find a star by name" aria-label="Find a star by name" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <ul id="hits"></ul>
+</div>
+
+<div class="ushow" id="show" hidden>
+  <h2>ARRANGEMENT</h2>
+  <div class="uarr" role="radiogroup" aria-label="How the stars are arranged">
+    <button type="button" role="radio" aria-checked="true" data-arr="galaxy">The galaxy<small>an arm for each kind of block; the rest is chance</small></button>
+    <button type="button" role="radio" aria-checked="false" data-arr="kin">Time and kin<small>out from the centre, when it was born; round the circle, whose it is</small></button>
+  </div>
+  <h2>SHOW</h2>
+  <label><input type="checkbox" role="switch" data-show="ripples"><span class="udot" style="border:1.5px solid #ffd9a0"></span><span>Being written<small>rings on stars written in the last ten minutes</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="glow"><span class="udot" style="background:#ffc478;box-shadow:0 0 8px #ffc478"></span><span>Recently written<small>a glow on stars written in the last three days</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="born"><span class="udot" style="background:linear-gradient(#fff,#fff) center/100% 1.5px no-repeat,linear-gradient(#fff,#fff) center/1.5px 100% no-repeat;border-radius:0"></span><span>Newly born<small>a spark on stars that arrived in the last day</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="present"><span class="udot" style="border:2px solid #78ebe1"></span><span>Who is present<small>anyone who has said they are here</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="threads"><span class="udot" style="background:#b7a4ff;height:2px;border-radius:1px"></span><span>Threads<small>lines from a block you have opened to the blocks its words name</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="names"><span class="udot" style="background:#cdbf9f;border-radius:2px;height:3px"></span><span>Names<small>on the stars nearest you</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="compass"><span class="udot" style="border:1px solid #8fa2e8"></span><span>Compass<small>rings of time and names round the rim, in Time and kin</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="dust"><span class="udot" style="background:#b8c8ff;width:4px;height:4px;margin:0 4px"></span><span>Far dust<small>the faint points behind the stars</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="turn"><span class="udot" style="border:1.5px dashed #cdbf9f"></span><span>The sky turning<small>slowly, when left alone</small></span></label>
+  <button type="button" class="ubtn" id="tshow">Watch the stars being born</button>
+</div>
+<div class="utime" id="time" hidden>
+  <button type="button" class="ubtn" id="tplay">Pause</button>
+  <div class="utmid"><p id="twhen" aria-live="off"></p><input type="range" id="tr" min="0" max="1000" value="0" aria-label="When in the life of the sky"></div>
+  <button type="button" class="ubtn uclose" id="tclose" aria-label="Back to now">×</button>
+</div>
+
+<aside class="ustar" id="starcard" hidden aria-live="polite">
+  <button type="button" class="ubtn uclose" id="sclose" aria-label="Close the card">×</button>
+  <p class="uname" id="sname"></p>
+  <p class="umeta" id="smeta"></p>
+  <p class="uline" id="sline"></p>
+  <div class="uthreads" id="sthreads" hidden></div>
+  <button type="button" class="ubtn go" id="swalk" hidden>Go in</button>
+  <button type="button" class="ubtn gkeep" id="gkeeps" hidden>Keep this line</button>
+  <button type="button" class="ubtn uall" id="sall" hidden></button>
+</aside>
+
+<div class="uplace" id="place" hidden>
+  <p id="paddr" aria-live="polite"></p>
+  <p id="pline" aria-live="polite" tabindex="0"></p>
+  <div class="uthreads" id="pthreads" hidden></div>
+  <div class="uways"><button type="button" class="ubtn" id="tup">Up</button><button type="button" class="ubtn go" id="tin">Go in</button><button type="button" class="ubtn gkeep" id="gkeep" hidden>Keep</button></div>
+</div>
+<p class="uhint" id="hint" aria-live="polite"></p>
+
+<p class="unotice" id="notice" role="status" hidden><span>Pscale could not be reached.</span> <button type="button" class="ubtn" id="again">Try again</button></p>
+<noscript><p class="unojs">This page draws the live Pscale sky, and needs JavaScript to do it.</p></noscript>
+<p class="gnightm" id="gnightm" aria-hidden="true"></p>
+<div class="gguide" id="gguide" hidden aria-live="polite">
+  <p id="gguide-title">Night one</p>
+  <ol>
+    <li id="gstep1">Tap any star to hear its first line.</li>
+    <li id="gstep2">Go in, and walk its places.</li>
+    <li id="gstep3">Keep one line that matters to you.</li>
+  </ol>
+</div>
+<div class="gpaper" id="gcard" hidden aria-live="polite"></div>
+<section class="gscreen" id="gintro" hidden>
+  <div class="gin">
+    <p class="gtitle">THE APPROACH</p>
+    <p class="glede">2048. The internet fell ten years ago. People keep their lives on radios now, each one a book, and the Archive offers, kindly, to keep them all. Far out, something is slowing as it comes in, sending a book of its own.</p>
+    <p class="glede gdim">Every star here is a real block on the beach. Walk anywhere, as deep as it goes.</p>
+    <p class="glede">Each night, keep one line that matters to you. Over eighty-one nights your book becomes a life chosen by hand.</p>
+    <div class="grow"><button type="button" class="ubtn go" id="gstart">Begin listening</button><button type="button" class="ubtn" id="glook">Just look around</button></div>
+  </div>
+</section>
+<section class="gscreen" id="gmaker" hidden>
+  <div class="gin">
+    <p class="glede">Who is listening tonight?</p>
+    <div><label for="gname">Your listener’s name</label><input id="gname" type="text" maxlength="24" autocomplete="off" spellcheck="false" placeholder="One word"></div>
+    <div><label id="groles-label">Who they are</label><div class="groles" id="groles" role="group" aria-labelledby="groles-label"></div></div>
+    <div class="grow"><button type="button" class="ubtn go" id="gbegin" disabled>Begin</button></div>
+  </div>
+</section>
+</main>
+
+<script>
+/* The Pscale universe: the sky, the moons and the dive of The Approach, standing alone. No film and no dial: the hand is on the sky
+   itself. Where the film's page stopped at what the film needed, this one goes as far as a block goes: every block is read whole
+   whatever its size, and a place kept inside another's own line (the nested underscore, a block's deeper floors) opens as its heart.
+   Plain JavaScript, no libraries. It reads Pscale and writes nothing to it. */
+(function () {
+  'use strict';
+  var WIRE = 'https://beach.happyseaurchin.com/.well-known/pscale-beach';
+  var ARMS = ['archive', 'pool', 'spine', 'function', 'liquid', 'grain', 'passport', 'now', 'shell'];
+  var TAU = Math.PI * 2;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('uni'), canvas = $('sky'), ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var elNotice = $('notice'), elSound = $('sound');
+  var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── small helpers ── */
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function easeOut(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rnd(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function hh(s, k) { var x = 2166136261 ^ k; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 13; x = Math.imul(x, 0x5bd1e995); x ^= x >>> 15; return (x >>> 0) / 4294967295; }
+  function now() { return performance.now() / 1000; }
+
+  /* ── reading Pscale ── */
+  var index = null, reading = 0;
+  function get(url, wait) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, wait || 20000);
+    return fetch(url, { headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function readIndex() {
+    var mine = ++reading;
+    elNotice.hidden = true;
+    return get(WIRE).then(function (j) {
+      if (!j || typeof j !== 'object' || !Array.isArray(j.blocks)) throw new Error('not an index');
+      applyIndex(j); readPresence();
+      if (ARR === 'kin') { orb.dist = restFor('kin'); orb.pitch = 0.98; orb.yaw = Math.PI; KB = 1; BAS = null; }
+      if (!polling) polling = setInterval(function () { if (!document.hidden) refresh(); }, EVERY * 1000);
+      showHint(coarse ? 'Drag to turn the sky. Pinch to come closer. Tap a star to read it.' : 'Drag to turn the sky. Scroll to come closer. Click a star to read it.');
+    }).catch(function () { if (mine === reading) elNotice.hidden = false; });
+  }
+  $('again').addEventListener('click', function () { readIndex(); });
+  /* ── live: the index is read again every minute. A block whose record of when it last changed has moved is a star being written:
+        it ripples for ten minutes, and what was kept of it is let go so the next walk reads it fresh. Beside the index, the beach's
+        presence block: one slot per agent, overwritten by its heartbeat, saying who stands at which block. Reading leaves no trace
+        on the beach, so only those who have said they are here can be shown. ── */
+  var EVERY = 60, polling = 0, idxNow = 0, idxPerf = 0, lastRead = 0, HOT = [], HOT_S = 600, PRES_RAW = [], PRES = [], PRES_H = 6, presI = 0;
+  function serverNow() { return idxNow + (performance.now() - idxPerf); }
+  function applyIndex(j) {
+    var old = index && index.touched, changed = [], n, had = null, fresh = [];
+    if (index) { had = {}; B3.forEach(function (s0) { had[s0.name] = 1; }); }
+    index = j; idxNow = Date.parse((j.now && j.now.iso) || '') || Date.now(); idxPerf = performance.now(); lastRead = now();
+    if (old) { var tc = j.touched || {}; for (n in tc) if (tc[n] !== old[n]) changed.push(n); }
+    beachStars();
+    if (had) B3.forEach(function (s1) { if (!had[s1.name]) { ARRIVED[s1.name] = s1.arrived = now(); fresh.push(s1.name); } });
+    changed.forEach(function (nm) { if (!(wb && wb.name === nm)) { delete BLOCKS[nm]; delete REFS[nm]; } delete LINES_READ[nm]; });
+    if (picked) picked = starOf(picked.name) || picked;
+    placePresence();
+    if (fresh.length) { LOG.born = LOG.born.concat(fresh).slice(-40); if (!inside && !RP && SHOW.born) showHint((fresh.length === 1 ? 'A new star: ' : 'New stars: ') + fresh.slice(0, 3).join(', ') + (fresh.length > 3 ? ' and ' + (fresh.length - 3) + ' more' : '')); }
+    else if (changed.length) { LOG.written = LOG.written.concat(changed).slice(-40); if (!inside && SHOW.ripples) showHint('Written just now: ' + changed.slice(0, 3).join(', ') + (changed.length > 3 ? ' and ' + (changed.length - 3) + ' more' : '')); }
+  }
+  function refresh() {
+    quiet(get(WIRE).then(function (j) { if (j && typeof j === 'object' && Array.isArray(j.blocks)) applyIndex(j); }));
+    readPresence();
+  }
+  function readPresence() {
+    return get(WIRE + '?block=presence').then(function (j) {
+      var out = [];
+      (function walk(n, depth) {
+        if (!n || typeof n !== 'object' || sealed(n) || depth > 4) return;
+        if (typeof n['1'] === 'string' && typeof n['2'] === 'string') { out.push({ who: n['1'], at: n['2'], when: Date.parse(typeof n['3'] === 'string' ? n['3'] : '') || 0 }); return; }
+        for (var d = 1; d <= 9; d++) walk(n[String(d)], depth + 1);
+      })(j, 0);
+      PRES_RAW = out; placePresence();
+    }).catch(function () { /* the last reading stands */ });
+  }
+  /* each one present is stood on the star of the block they name; a place inside a block stands on that block's star */
+  function placePresence() {
+    var t = serverNow();
+    PRES = PRES_RAW.filter(function (p) { return p.when && t - p.when < PRES_H * 3600000 && t - p.when > -600000; }).map(function (p) {
+      var nm = p.at, s = starOf(nm);
+      while (!s && nm.lastIndexOf(':') > 0) { nm = nm.slice(0, nm.lastIndexOf(':')); s = starOf(nm); }
+      return { who: p.who, at: p.at, when: p.when, star: s };
+    });
+    var b = $('present'); b.hidden = !SHOW.present || !PRES.some(function (p) { return p.star; }); b.textContent = 'Present: ' + PRES.length;
+    if (B3.length) $('ucount').textContent = B3.length.toLocaleString('en-GB') + ' stars, read live' + (PRES.length && SHOW.present ? ' · ' + PRES.length + ' present' : '');
+    if (picked && !elStar.hidden) elSMeta.textContent = metaOf(picked.name);
+  }
+  function ago(ms) { var m = Math.round(ms / 60000); return m < 2 ? 'just now' : m < 90 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  function hereAt(name) { return !SHOW.present ? [] : PRES.filter(function (p) { return p.star && p.star.name === name; }); }
+  $('present').addEventListener('click', function () {
+    var on = PRES.filter(function (p) { return p.star; }); if (!on.length || inside || flying) return;
+    openStar(on[presI++ % on.length].star);
+  });
+  var LOG = { written: [], born: [] };
+  function sealed(n) { return !!n && typeof n === 'object' && n['9'] && typeof n['9'] === 'object' && n['9']._ === 'gray'; }
+  function lineOf(n) {
+    if (sealed(n)) return 'This line is sealed.';
+    var guard = 0;
+    while (n && typeof n === 'object' && guard++ < 24) n = n._;
+    return typeof n === 'string' ? n : '';
+  }
+  function tidy(s) { return String(s).replace(/\s*\((?:AHEAD|BEHIND)\b[^)]*\)/g, ''); }
+  function story(n) { return tidy(lineOf(n)).trim(); }
+
+  /* ── the live sky: every block a star from the live index, in three dimensions ── */
+  var dust = [], B3 = [];
+  (function () { var r = rnd(81); function gg() { var u = 0; for (var k = 0; k < 4; k++) u += r(); return (u - 2) * 0.9; } for (var i = 0; i < 1400; i++) dust.push([gg() * 1.6, gg() * 0.45, gg() * 1.6, 0.12 + r() * 0.3]); })();
+  function sprite(inner, outer) {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var g2 = c.getContext('2d'), gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, inner); gr.addColorStop(0.1, inner); gr.addColorStop(0.32, outer); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
+    return c;
+  }
+  var SPR = [sprite('rgba(255,255,255,1)', 'rgba(170,196,255,.2)'), sprite('rgba(255,250,240,1)', 'rgba(255,214,170,.2)'), sprite('rgba(232,240,255,1)', 'rgba(140,170,255,.22)')];
+  var SPR_NEW = sprite('rgba(255,246,226,1)', 'rgba(255,196,120,.4)'), RECENT = [], RECENT_K = 0.55, RECENT_H = 72;
+  function beachStars() {
+    var prev = null; if (MORPH) { prev = {}; B3.forEach(function (s0) { prev[s0.name] = s0; }); }   /* stars in flight between arrangements carry on from where they are */
+    var bytes = (index && index.bytes) || {}, names = ((index && index.blocks) || []).map(function (b) { return typeof b === 'string' ? b : (b && b.name) || ''; }).filter(Boolean);
+    B3 = names.map(function (name) {
+      var kind = name.split(':')[0], arm = ARMS.indexOf(kind), r, ang, y, size = Number(bytes[name]) || 300;
+      if (arm >= 0) { r = 0.15 + 0.85 * Math.pow(hh(name, 1), 0.7); ang = arm * TAU / 9 + r * 3.2 + (hh(name, 2) - 0.5) * 0.35; y = (hh(name, 3) - 0.5) * 0.05; }
+      else { ang = hh(name, 2) * TAU; r = 0.1 + 0.95 * Math.pow(hh(name, 1), 0.5); y = (hh(name, 3) - 0.5) * 0.25; }
+      var u = hh(name, 4);
+      return { name: name, size: size, pg: [r * Math.cos(ang), y, r * Math.sin(ang)], dl: hh(name, 7) * 0.3, br: 0.25 + 1.6 * Math.min(1, Math.max(0, Math.log(Math.max(size, 50)) / Math.LN10 - 1.6)) / 3.2,
+        tint: u < 0.2 ? 2 : u < 0.62 ? 0 : 1, ph: hh(name, 5) * TAU, sp: 0.25 + u * 0.5 };
+    });
+    BYNAME = Object.create(null); B3.forEach(function (s) { BYNAME[s.name] = s; });
+    /* how recently each block was written, from the index's own record; the newest glow amber */
+    var tch = (index && index.touched) || {}, nowT = Date.parse((index && index.now && index.now.iso) || '') || Date.now();
+    B3.forEach(function (s) { var w = Date.parse(tch[s.name] || ''), age = (nowT - w) / 3600000; s.wrote = w || 0; s.recent = w && age >= 0 && age < RECENT_H ? Math.pow(1 - age / RECENT_H, 1.5) : 0; });
+    RECENT = B3.filter(function (s) { return s.recent > 0; });
+    HOT = B3.filter(function (s) { return s.wrote && nowT - s.wrote < HOT_S * 1000; });
+    var bn = (index && index.born) || {};
+    B3.forEach(function (s) { s.born = Date.parse(bn[s.name] || '') || 0; s.arrived = ARRIVED[s.name] || 0; });
+    BSTARS = B3.filter(function (s) { return s.born; }).sort(function (a, b) { return a.born - b.born; });
+    BORN = BSTARS.map(function (s) { return s.born; });
+    NEWBORN = BSTARS.filter(function (s) { return nowT - s.born < 86400000; });
+    /* whose stars are whose, as far as names say: anyone with a passport or a shell is someone; a star belongs to the someone its
+       name carries, or failing that to the family its name ends in (the date an archive ends in is passed over) */
+    SOMEONE = {}; names.forEach(function (n) { var pp = n.split(':'); if ((pp[0] === 'passport' || pp[0] === 'shell') && pp[1]) SOMEONE[pp[1]] = 1; });
+    GROUP = {}; B3.forEach(function (s) { s.key = keyFor(s.name); s.lit = false; if (s.key) (GROUP[s.key] = GROUP[s.key] || []).push(s); });
+    arrangeKin(nowT);
+    B3.forEach(function (s) { var o = prev && prev[s.name]; if (o && o.p) { s.p = o.p; s.p0 = o.p0 || null; } else s.p = dest(s).slice(); });
+    if (LIT) light(LIT.key, true);
+  }
+  var SHOW = { ripples: true, glow: true, born: true, present: true, threads: true, names: true, compass: true, dust: true, turn: true };
+  /* stars being born: the index records when each block first arrived (those from before the stamp existed have none, and stand
+     in the sky from the start). RP is the replay: while it is open the sky is drawn as it stood at RP.T. */
+  var RP = null, RP_S = 45, BORN = [], BSTARS = [], NEWBORN = [], ARRIVED = {};
+  function unborn(s) { return !!RP && s.born > RP.T; }
+  function dateOf(ms) { try { return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+  try { var kept = JSON.parse(localStorage.getItem('universe.show') || '{}'); for (var sk in SHOW) if (typeof kept[sk] === 'boolean') SHOW[sk] = kept[sk]; } catch (e) { /* nothing kept: everything shows */ }
+  var SOMEONE = {}, GROUP = {}, LIT = null, DATED = /^\d{4}-\d\d-\d\d\w?(-\w+)?$/;
+  function keyFor(name) {
+    var pp = name.split(':'), i; if (pp.length < 2) return '';
+    for (i = 1; i < pp.length; i++) if (SOMEONE[pp[i]]) return pp[i];
+    for (i = pp.length - 1; i >= 1; i--) if (pp[i] && !DATED.test(pp[i])) return pp[i];
+    return '';
+  }
+  /* the lines of a constellation: the shortest set of threads that joins its stars */
+  function threads(m) {
+    var n = m.length, out = []; if (n < 2 || n > 400) return out;
+    var inT = [], best = [], from = [], i, j, k;
+    for (i = 0; i < n; i++) { inT.push(false); best.push(Infinity); from.push(-1); }
+    best[0] = 0;
+    for (k = 0; k < n; k++) {
+      var u = -1; for (i = 0; i < n; i++) if (!inT[i] && (u < 0 || best[i] < best[u])) u = i;
+      inT[u] = true; if (from[u] >= 0) out.push([m[from[u]], m[u]]);
+      for (j = 0; j < n; j++) if (!inT[j]) { var a = m[u].p, b = m[j].p, d = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]); if (d < best[j]) { best[j] = d; from[j] = u; } }
+    }
+    return out;
+  }
+  function light(key, keep) {
+    var m = GROUP[key] || []; B3.forEach(function (s) { s.lit = false; });
+    if (!m.length) { LIT = null; $('chip').hidden = true; return; }
+    m.forEach(function (s) { s.lit = true; });
+    LIT = { key: key, n: m.length, lines: threads(m) };
+    var c = $('chip'); c.hidden = false; c.textContent = key + ' · ' + m.length + (m.length === 1 ? ' star' : ' stars') + '  ×'; c.setAttribute('aria-label', 'Showing the ' + m.length + ' stars named ' + key + '. Show every star again.');
+    if (keep) return;
+    var fr = frameOf(m);
+    closeStar(); hideHint(); touchT = now(); glideTo({ tgt: fr.c, dist: fr.dist, pitch: ARR === 'kin' ? 0.98 : 0.8 }, 1.8, ease);
+  }
+  function unlight() { LIT = null; B3.forEach(function (s) { s.lit = false; }); $('chip').hidden = true; if (picked && !elStar.hidden) allButton(picked); }
+  /* ── two arrangements of the same stars. 'galaxy' is the sky as it has been: an arm for each of nine kinds of block and the rest
+        by a scramble of the name, so nothing in it but the arm is true of the block. 'kin' is laid out from what the index records:
+        the distance from the centre is when the block was born (those from before the record stand in the core), and the direction
+        is whose it is: people and agents first, then families from the largest to the smallest, then the stars that stand alone.
+        A star keeps both places (pg and pk); p is where it is drawn, and moves between them. ── */
+  var ARR = 'galaxy', MORPH = null, KB = 0, K_CORE = 0.64, K_R0 = 0.70, K_A = 0.0142, K_GAP = 0.05;
+  var KIN = { rim: 1.15, t0: 0, rings: [], names: [], sectors: [] };
+  try { if (localStorage.getItem('universe.arrange') === 'kin') ARR = 'kin'; } catch (e) { /* nothing kept: the galaxy */ }   /* which arrangement was left showing, kept in this browser */
+  function kinR(ms, t0) { return Math.sqrt(K_R0 * K_R0 + K_A * Math.max(0, (ms - t0) / 86400000)); }   /* equal time, equal area: the sky grows outward like the rings of a tree, and a star once placed keeps its distance */
+  function shortDate(ms, year) { try { return new Date(ms).toLocaleDateString('en-GB', year ? { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return ''; } }
+  function arrangeKin(nowT) {
+    var t0 = BORN.length ? BORN[0] : nowT, G = {}, list = [], tw = 0;
+    B3.forEach(function (s) { var k = s.key ? 'k:' + s.key : 'n:' + s.name, g = G[k]; if (!g) { g = G[k] = { key: s.key || s.name, who: !!(s.key && SOMEONE[s.key]), stars: [] }; list.push(g); } g.stars.push(s); });
+    list.forEach(function (g) { g.n = g.stars.length; g.sec = g.who ? 0 : g.n > 1 ? 1 : 2; g.w = g.sec === 2 ? 1 : g.n + 1.2; tw += g.w; });
+    list.sort(function (a, b) { return a.sec - b.sec || b.n - a.n || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0); });
+    var secs = 0, cur = -1; list.forEach(function (g) { if (g.sec !== cur) { cur = g.sec; secs++; } });
+    var span = TAU - K_GAP * secs, a = K_GAP / 2; cur = -1;
+    KIN.sectors = []; KIN.names = [];
+    list.forEach(function (g) {
+      if (g.sec !== cur) { if (cur >= 0) a += K_GAP; cur = g.sec; KIN.sectors.push({ label: ['PEOPLE AND AGENTS', 'FAMILIES', 'ALONE'][cur], a0: a, a1: a, n: 0, groups: 0 }); }
+      var wd = span * g.w / (tw || 1), m = wd * 0.06, sc = KIN.sectors[KIN.sectors.length - 1];
+      g.stars.forEach(function (s) {
+        var ang = a + m + (wd - 2 * m) * hh(s.name, 2);
+        var r = s.born ? kinR(s.born, t0) + (hh(s.name, 6) - 0.5) * 0.008 : 0.06 + (K_CORE - 0.06) * Math.sqrt(hh(s.name, 1));
+        s.pk = [r * Math.cos(ang), (hh(s.name, 3) - 0.5) * 0.03, r * Math.sin(ang)];
+      });
+      if (g.n >= 8) KIN.names.push({ text: g.key, a: a + wd / 2, n: g.n });
+      a += wd; sc.a1 = a; sc.n += g.n; sc.groups++;
+    });
+    KIN.names.sort(function (x, y) { return y.n - x.n; }); KIN.names = KIN.names.slice(0, 28);
+    KIN.rim = kinR(nowT, t0); KIN.t0 = t0;
+    KIN.rings = [{ r: K_R0, label: shortDate(t0, true) }];
+    var d0 = new Date(t0), yr = d0.getUTCFullYear(), mo = d0.getUTCMonth() + 1, ms = Date.UTC(yr, mo, 1);
+    while (ms < nowT && KIN.rings.length < 120) { KIN.rings.push({ r: kinR(ms, t0), label: shortDate(ms, new Date(ms).getUTCMonth() === 0) }); mo++; ms = Date.UTC(yr, mo, 1); }
+    KIN.rings.push({ r: KIN.rim, label: 'today' });
+  }
+  function dest(s) { return ARR === 'kin' && s.pk ? s.pk : s.pg; }
+  function restFor(arr) { return arr === 'kin' ? (wide ? 2.3 : 2.75) * KIN.rim : wide ? 2.2 : 2.5; }
+  function dmax() { return Math.max(DMAX, ARR === 'kin' ? KIN.rim * 4 : 0); }
+  function frameOf(m) {
+    var c = [0, 0, 0], rr = 0; if (!m.length) return { c: c, dist: restFor(ARR) };
+    m.forEach(function (s) { var d = dest(s); c[0] += d[0] / m.length; c[1] += d[1] / m.length; c[2] += d[2] / m.length; });
+    m.forEach(function (s) { var d = dest(s); rr = Math.max(rr, Math.hypot(d[0] - c[0], d[1] - c[1], d[2] - c[2])); });
+    return { c: c, dist: clamp(rr * 2.3 + 0.35, 0.7, Math.max(3.2, restFor(ARR))) };
+  }
+  function settle() { B3.forEach(function (s) { var d = dest(s); s.p[0] = d[0]; s.p[1] = d[1]; s.p[2] = d[2]; s.p0 = null; }); }
+  function setArrangement(arr, silent) {
+    arr = arr === 'kin' ? 'kin' : 'galaxy';
+    var same = arr === ARR; ARR = arr;
+    try { localStorage.setItem('universe.arrange', arr); } catch (e) { /* not kept, no matter */ }
+    markArrangement();
+    if (same || !B3.length) return;
+    if (CALM) { MORPH = null; settle(); if (LIT) light(LIT.key, true); }
+    else { B3.forEach(function (s) { s.p0 = s.p.slice(); }); MORPH = { t0: now(), dur: 3 }; }
+    var held = picked && !elStar.hidden, to, f;
+    if (held) to = { tgt: dest(picked).slice(), dist: Math.min(orb.dist, wide ? 1.4 : 1.2) };   /* a star in hand is followed to its other place */
+    else if (LIT) { f = frameOf(GROUP[LIT.key] || []); to = { tgt: f.c, dist: f.dist, pitch: arr === 'kin' ? 0.98 : 0.8 }; }
+    else to = { tgt: [0, 0, 0], dist: restFor(arr), pitch: arr === 'kin' ? 0.98 : 0.72 };
+    if (arr === 'kin' && !held) to.yaw = orb.yaw + mwrap(Math.PI - orb.yaw);   /* the gap between the last direction and the first comes to the top, where the dates are written */
+    touchT = now(); glideTo(to, 3, ease);
+    if (!silent) showHint(arr === 'kin' ? 'Out from the centre is when a star was born. Round the circle is whose it is.' : 'The galaxy: an arm for each kind of block. The rest is chance.');
+  }
+  function morphTick(t) {
+    if (!MORPH) return;
+    var u = (t - MORPH.t0) / MORPH.dur, i, s, d, k;
+    for (i = 0; i < B3.length; i++) { s = B3[i]; if (!s.p0) continue; d = dest(s); k = ease((u - s.dl) / 0.7); s.p[0] = lerp(s.p0[0], d[0], k); s.p[1] = lerp(s.p0[1], d[1], k); s.p[2] = lerp(s.p0[2], d[2], k); }
+    if (u >= 1) { MORPH = null; settle(); if (LIT) light(LIT.key, true); }
+  }
+  /* the compass of 'kin': a ring for the start of the record, one for the first of each month and one for today; the dates up the
+     line where the directions begin; the names of the largest round the rim; and what each stretch of the circle holds */
+  function compassRings(alpha) {
+    var a = alpha * KB, i, k, q; if (a < 0.02 || !SHOW.compass || inside) return;
+    function ring(R) { var on = false; ctx.beginPath(); for (k = 0; k <= 240; k++) { var an = k / 240 * TAU; q = oproj([R * Math.cos(an), 0, R * Math.sin(an)]); if (!q) { on = false; continue; } if (on) ctx.lineTo(q[0], q[1]); else { ctx.moveTo(q[0], q[1]); on = true; } } ctx.stroke(); }
+    ctx.lineWidth = 1; ctx.strokeStyle = '#7f92dc';
+    for (i = 0; i < KIN.rings.length; i++) { ctx.globalAlpha = a * (i === 0 || i === KIN.rings.length - 1 ? 0.42 : 0.26); ring(KIN.rings[i].r); }
+    if (RP && RP.T >= KIN.t0) { ctx.strokeStyle = '#ffd9a0'; ctx.globalAlpha = a * 0.7; ring(kinR(Math.min(RP.T, RP.t1), KIN.t0)); }   /* the replay's own moment, sweeping outward */
+  }
+  function compassLabels(alpha) {
+    var a = alpha * KB, i, q; if (a < 0.02 || !SHOW.compass || inside) return;
+    var c = oproj([0, 0, 0]), cx = c ? c[0] : W / 2, taken = [];
+    function put(text, x, y, al, align) {   /* a label gives way to one already written where it would stand */
+      if (x < -90 || x > W + 90 || y < 10 || y > H + 10) return;
+      var w = ctx.measureText(text).width, x0 = align === 'left' ? x : align === 'right' ? x - w : x - w / 2, y0 = y - 12;
+      x0 = clamp(x0, 8, Math.max(8, W - 8 - w));
+      for (var k = 0; k < taken.length; k++) { var b = taken[k]; if (x0 < b[2] + 6 && x0 + w + 6 > b[0] && y0 < b[3] + 2 && y0 + 14 > b[1]) return; }
+      taken.push([x0, y0, x0 + w, y0 + 14]); ctx.textAlign = 'left'; ctx.globalAlpha = al; ctx.fillText(text, x0, y);
+    }
+    function side(x) { return x > cx + 24 ? 'left' : x < cx - 24 ? 'right' : 'center'; }
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+    ctx.font = '500 11px ui-monospace,Menlo,Consolas,monospace'; ctx.fillStyle = '#aab6ee';
+    var order = [KIN.rings.length - 1, 0]; for (i = KIN.rings.length - 2; i >= 1; i--) order.push(i);
+    for (i = 0; i < order.length; i++) { var rg = KIN.rings[order[i]]; if (!rg || (order[i] === 0 && i !== 1)) continue; q = oproj([rg.r, 0, 0]); if (q) put(rg.label, q[0], q[1] - 4, a * 0.85, 'center'); }
+    ctx.font = '600 11px "Cormorant Garamond",Georgia,serif'; ctx.fillStyle = '#cdbf9f';
+    for (i = 0; i < KIN.sectors.length; i++) { var sc = KIN.sectors[i], am = (sc.a0 + sc.a1) / 2, R2 = KIN.rim + 0.24; q = oproj([R2 * Math.cos(am), 0, R2 * Math.sin(am)]); if (q) put(sc.label.split('').join(' '), q[0], q[1] + 4, a * 0.7, side(q[0])); }
+    ctx.font = '600 12px ui-monospace,Menlo,Consolas,monospace'; ctx.fillStyle = '#e8c98a';
+    for (i = 0; i < KIN.names.length; i++) { var nm = KIN.names[i], R1 = KIN.rim + 0.07; q = oproj([R1 * Math.cos(nm.a), 0, R1 * Math.sin(nm.a)]); if (!q || q[0] < -80 || q[0] > W + 80 || q[1] < -20 || q[1] > H + 20) continue; put(nm.text, q[0], q[1] + 4, a * (LIT && LIT.key !== nm.text ? 0.35 : 0.9), side(q[0])); }
+    ctx.shadowBlur = 0; ctx.textAlign = 'center';
+  }
+  var W = 0, H = 0, DPR = 1, wide = false, coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  var orb = { yaw: 0.6, pitch: 0.72, dist: 2.4, tgt: [0, 0, 0] }, glide = null, DMIN = 0.22, DMAX = 4.6, BAS = null;
+  function seat() { return H * (wide ? 0.44 : 0.4); }
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    wide = W >= 900 && H >= 560;
+    BAS = null; M.cx = W / 2; M.cy = seat(); M.R0 = Math.min(W * 0.39, H * 0.25);
+  }
+  function basis() {
+    var cp = Math.cos(orb.pitch), sp = Math.sin(orb.pitch), cy = Math.cos(orb.yaw), sy = Math.sin(orb.yaw), t = orb.tgt;
+    var eye = [t[0] + orb.dist * cp * cy, t[1] + orb.dist * sp, t[2] + orb.dist * cp * sy];
+    var fw = [t[0] - eye[0], t[1] - eye[1], t[2] - eye[2]], n = Math.sqrt(fw[0] * fw[0] + fw[1] * fw[1] + fw[2] * fw[2]) || 1;
+    fw = [fw[0] / n, fw[1] / n, fw[2] / n];
+    var r = [-fw[2], 0, fw[0]]; n = Math.sqrt(r[0] * r[0] + r[2] * r[2]) || 1; r = [r[0] / n, 0, r[2] / n];
+    var u = [r[1] * fw[2] - r[2] * fw[1], r[2] * fw[0] - r[0] * fw[2], r[0] * fw[1] - r[1] * fw[0]];
+    BAS = { eye: eye, f: fw, r: r, u: u, S: Math.min(W, H) * (wide ? 0.9 : 1.12), cx: W / 2, cy: seat() };
+    return BAS;
+  }
+  function oproj(p) {
+    var b = BAS || basis(), d0 = p[0] - b.eye[0], d1 = p[1] - b.eye[1], d2 = p[2] - b.eye[2], z = d0 * b.f[0] + d1 * b.f[1] + d2 * b.f[2];
+    if (z <= 0.01) return null;
+    return [b.cx + (d0 * b.r[0] + d1 * b.r[1] + d2 * b.r[2]) * b.S / z, b.cy - (d0 * b.u[0] + d1 * b.u[1] + d2 * b.u[2]) * b.S / z, z];
+  }
+  var BYNAME = Object.create(null);
+  function starOf(name) { return BYNAME[name] || null; }
+  function glideTo(to, dur, fn, done) { glide = { from: { yaw: orb.yaw, pitch: orb.pitch, dist: orb.dist, tgt: orb.tgt.slice() }, to: to, t0: now(), dur: CALM ? 0.01 : dur, fn: fn || ease, done: done }; }
+  function stepGlide(t) {
+    if (!glide) return;
+    var k = glide.fn((t - glide.t0) / glide.dur), a = glide.from, b = glide.to, i;
+    if (b.tgt) for (i = 0; i < 3; i++) orb.tgt[i] = lerp(a.tgt[i], b.tgt[i], k);
+    if (b.dist != null) orb.dist = a.dist * Math.pow(b.dist / a.dist, k);
+    if (b.pitch != null) orb.pitch = lerp(a.pitch, b.pitch, k);
+    if (b.yaw != null) orb.yaw = lerp(a.yaw, b.yaw, k);
+    if (t - glide.t0 >= glide.dur) { var d = glide.done; glide = null; if (d) d(); }
+  }
+  var SK = { dim: 1, to: 1 }, DIMIN = 0.3, NAMED = [];
+  function drawSky(t, alpha) {
+    var gd = ctx.createLinearGradient(0, 0, 0, H);
+    gd.addColorStop(0, '#02040b'); gd.addColorStop(0.55, '#070d24'); gd.addColorStop(1, '#03050c');
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = gd; ctx.fillRect(0, 0, W, H);
+    var b = basis();
+    alpha *= SK.dim;
+    if (alpha <= 0.002) return;
+    var i, s, q;
+    q = oproj([0, 0, 0]);
+    if (q) {
+      var hr = b.S / q[2] * 1.05, hz = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], hr);
+      hz.addColorStop(0, 'rgba(70,92,170,.22)'); hz.addColorStop(0.5, 'rgba(40,54,120,.08)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = alpha; ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#b8c8ff';
+    if (SHOW.dust) for (i = 0; i < dust.length; i++) { q = oproj(dust[i]); if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) continue; ctx.globalAlpha = Math.min(1, alpha * dust[i][3] * (1 - 0.7 * KB)); ctx.fillRect(q[0], q[1], 1.2, 1.2); }
+    compassRings(alpha);
+    drawThreads(alpha);
+    NAMED.length = 0;
+    if (LIT && LIT.lines.length) {
+      ctx.strokeStyle = '#e8c98a'; ctx.lineWidth = 1; ctx.globalAlpha = alpha * 0.34; ctx.beginPath();
+      for (i = 0; i < LIT.lines.length; i++) { var qa = oproj(LIT.lines[i][0].p), qb = oproj(LIT.lines[i][1].p); if (qa && qb && !unborn(LIT.lines[i][0]) && !unborn(LIT.lines[i][1])) { ctx.moveTo(qa[0], qa[1]); ctx.lineTo(qb[0], qb[1]); } }
+      ctx.stroke();
+    }
+    for (i = 0; i < B3.length; i++) {
+      s = B3[i]; if (RP && s.born > RP.T) continue;
+      q = oproj(s.p); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+      if (LIT) { var nr2 = Math.min(6, 1.1 / Math.max(q[2], 0.05)), r2 = (1.4 + s.br * 3.2) * (0.55 + nr2 * 0.45) * (wide ? 1 : 1.3) * (s.lit ? 1.7 : 1); ctx.globalAlpha = Math.min(1, alpha * (s.lit ? 1 : 0.16)); ctx.drawImage(s.lit ? SPR[1] : SPR[s.tint], q[0] - r2, q[1] - r2, r2 * 2, r2 * 2); if (s.lit && (q[2] < 0.9 || LIT.n <= 14)) NAMED.push([q[2], q[0], q[1] + r2 * 0.5 + 15, s.name]); continue; }
+      var near = Math.min(6, 1.1 / Math.max(q[2], 0.05)), tw = 0.86 + 0.14 * Math.sin(t * s.sp + s.ph);
+      var rad = (1.4 + s.br * 3.2) * (0.55 + near * 0.45) * (wide ? 1 : 1.3);
+      ctx.globalAlpha = Math.min(1, alpha * Math.min(1, 0.38 + s.br * 0.55) * tw);
+      ctx.drawImage(SPR[s.tint], q[0] - rad, q[1] - rad, rad * 2, rad * 2);
+      if (q[2] < 0.62) NAMED.push([q[2], q[0], q[1] + rad * 0.5 + 15, s.name]);
+    }
+    if (RP) {   /* the replay: each star flares as its moment passes */
+      for (i = 0; i < BSTARS.length; i++) {
+        s = BSTARS[i]; var bk = 1 - (RP.T - s.born) / RP.flash; if (bk <= 0 || bk > 1) continue;
+        q = oproj(s.p); if (!q) continue; var bR = (7 + 26 * bk) * (wide ? 1 : 1.15);
+        ctx.globalAlpha = Math.min(1, alpha * bk * 1.1); ctx.drawImage(SPR[1], q[0] - bR, q[1] - bR, bR * 2, bR * 2);
+      }
+    } else if (SHOW.born) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.2;
+      for (i = 0; i < NEWBORN.length; i++) {   /* arrived in the last day: a four-pointed spark */
+        s = NEWBORN[i]; q = oproj(s.p); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+        var sl = (8 + 2.5 * Math.sin(t * 1.7 + s.ph)) * (LIT && !s.lit ? 0.6 : 1); ctx.globalAlpha = alpha * (LIT && !s.lit ? 0.2 : 0.62 + 0.25 * Math.sin(t * 1.7 + s.ph));
+        ctx.beginPath(); ctx.moveTo(q[0] - sl, q[1]); ctx.lineTo(q[0] + sl, q[1]); ctx.moveTo(q[0], q[1] - sl); ctx.lineTo(q[0], q[1] + sl); ctx.stroke();
+      }
+      for (i = 0; i < NEWBORN.length; i++) {   /* arrived while you watched: it bursts into place */
+        s = NEWBORN[i]; if (!s.arrived || t - s.arrived > 9) continue; q = oproj(s.p); if (!q) continue;
+        var ak = 1 - (t - s.arrived) / 9, aR = 10 + 46 * ak * ak; ctx.globalAlpha = alpha * ak; ctx.drawImage(SPR[1], q[0] - aR, q[1] - aR, aR * 2, aR * 2);
+        ctx.globalAlpha = alpha * ak * 0.8; ctx.beginPath(); ctx.arc(q[0], q[1], 8 + (1 - ak) * 60, 0, TAU); ctx.stroke();
+      }
+    }
+    if (SHOW.glow && !RP) for (i = 0; i < RECENT.length; i++) {   /* blocks written in the last three days glow */
+      s = RECENT[i]; q = oproj(s.p); if (!q || q[0] < -40 || q[0] > W + 40 || q[1] < -40 || q[1] > H + 40) continue;
+      var nr = Math.min(6, 1.1 / Math.max(q[2], 0.05)), gr = (5 + 13 * s.recent) * (0.6 + nr * 0.4) * (wide ? 1 : 1.2);
+      ctx.globalAlpha = Math.min(1, alpha * RECENT_K * (LIT && !s.lit ? 0.15 : 1) * (0.3 + 0.7 * s.recent) * (0.72 + 0.28 * Math.sin(t * 1.3 + s.ph)));
+      ctx.drawImage(SPR_NEW, q[0] - gr, q[1] - gr, gr * 2, gr * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    var tS = serverNow();
+    if (SHOW.ripples && !RP) for (i = 0; i < HOT.length; i++) {   /* written in the last ten minutes: two rings spreading from the star, fainter as the writing recedes */
+      s = HOT[i]; var hk = 1 - (tS - s.wrote) / (HOT_S * 1000); if (hk <= 0) continue;
+      q = oproj(s.p); if (!q || q[0] < -60 || q[0] > W + 60 || q[1] < -60 || q[1] > H + 60) continue;
+      for (var w2 = 0; w2 < 2; w2++) { var ph = CALM ? 0.35 + w2 * 0.4 : ((t * 0.45 + s.ph + w2 * 0.5) % 1); ctx.globalAlpha = alpha * (1 - ph) * (0.25 + 0.75 * hk); ctx.strokeStyle = '#ffd9a0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0], q[1], 6 + ph * (16 + 14 * hk), 0, TAU); ctx.stroke(); }
+    }
+    if (PRES.length && SHOW.present && !inside && !RP) {   /* those present: a sea-green ring on the star they stand at, their name and how long since their heartbeat */
+      ctx.font = '600 12px ui-monospace,Menlo,Consolas,monospace'; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+      for (i = 0; i < PRES.length; i++) {
+        var P = PRES[i]; if (!P.star) continue; q = oproj(P.star.p); if (!q || q[0] < -60 || q[0] > W + 60 || q[1] < -60 || q[1] > H + 60) continue;
+        var pk = clamp(1 - (tS - P.when) / (PRES_H * 3600000), 0, 1), pa = alpha * (0.35 + 0.65 * pk), pr = 12 + 2 * Math.sin(t * 2.2 + i);
+        ctx.globalAlpha = pa; ctx.strokeStyle = '#78ebe1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], pr, 0, TAU); ctx.stroke();
+        ctx.fillStyle = '#78ebe1'; ctx.beginPath(); ctx.arc(q[0], q[1] - pr - 7, 3, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#d6fffa'; ctx.fillText((P.who.length > 24 ? P.who.slice(0, 23) + '…' : P.who) + ' · ' + ago(tS - P.when), q[0], q[1] - pr - 16);
+      }
+      ctx.shadowBlur = 0;
+    }
+    compassLabels(alpha);
+    threadMarks(alpha);
+    /* close to, the nearest stars wear their names */
+    if (NAMED.length && SHOW.names && !inside) {
+      NAMED.sort(function (u, w) { return u[0] - w[0]; });
+      ctx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 5;
+      for (i = 0; i < NAMED.length && i < 14; i++) { var nm = NAMED[i]; ctx.globalAlpha = alpha * (LIT ? 0.85 : clamp((0.62 - nm[0]) / 0.25, 0, 1) * 0.8); ctx.fillStyle = '#cdbf9f'; ctx.fillText(nm[3].length > 34 ? nm[3].slice(0, 33) + '…' : nm[3], nm[1], nm[2]); }
+      ctx.shadowBlur = 0;
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ── sound: off until asked for. The sound of the universe from the film's page (6.73), made in code, nothing loaded: a low held
+        chord that beats slowly against itself, glass tones in a long echo, a breath of air, and now and then three far pips. ── */
+  var AC = null, master = null, soundOn = false, MUSIC = null, musicAt = -1, farT = 0;
+  function pip(f, vol, dur, when) {
+    if (!AC || !soundOn) return;
+    var o = AC.createOscillator(), q = AC.createGain(), t = AC.currentTime + (when || 0); o.frequency.value = f;
+    q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(vol, t + 0.01); q.gain.exponentialRampToValueAtTime(0.0005, t + dur);
+    o.connect(q); q.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function buildMusic(ac, out) {
+    var t0 = ac.currentTime, g = ac.createGain(); g.gain.value = 0; g.connect(out);
+    /* the space: two delays feeding each other, one to each ear */
+    var send = ac.createGain(), dA = ac.createDelay(2), dB = ac.createDelay(2), fA = ac.createGain(), fB = ac.createGain(), soft = ac.createBiquadFilter(), wet = ac.createGain();
+    dA.delayTime.value = 0.47; dB.delayTime.value = 0.71; fA.gain.value = 0.56; fB.gain.value = 0.56; soft.type = 'lowpass'; soft.frequency.value = 2400; wet.gain.value = 0.7;
+    send.connect(soft); soft.connect(dA); dA.connect(fA); fA.connect(dB); dB.connect(fB); fB.connect(dA);
+    var pan = function (v) { if (!ac.createStereoPanner) return null; var p = ac.createStereoPanner(); p.pan.value = v; return p; };
+    var pA = pan(-0.75), pB = pan(0.75);
+    if (pA) { dA.connect(pA); pA.connect(wet); dB.connect(pB); pB.connect(wet); } else { dA.connect(wet); dB.connect(wet); }
+    wet.connect(g);
+    /* one voice: an oscillator whose loudness breathes between (1 - depth) and 1 of vol, at its own slow rate */
+    function voice(type, hz, vol, rate, depth, turn, where, dry, echo, into) {
+      var o = ac.createOscillator(), a = ac.createGain(), l = ac.createOscillator(), ld = ac.createGain();
+      o.type = type; o.frequency.value = hz; a.gain.value = vol * (1 - depth / 2); l.frequency.value = rate; ld.gain.value = vol * depth / 2;
+      l.connect(ld); ld.connect(a.gain); o.connect(a);
+      var p = where ? pan(where) : null, end = a; if (p) { a.connect(p); end = p; }
+      if (dry) { var d = ac.createGain(); d.gain.value = dry; end.connect(d); d.connect(into || g); }
+      if (echo) { var e = ac.createGain(); e.gain.value = echo; end.connect(e); e.connect(send); }
+      o.start(t0); l.start(t0 + turn / rate);
+    }
+    var warm = ac.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 760; warm.Q.value = 0.4; warm.connect(g);
+    voice('sine', 98.00, 0.060, 0.031, 0.5, 0.10, 0, 1, 0, warm);
+    voice('triangle', 196.00, 0.060, 0.047, 0.6, 0.55, -0.3, 1, 0.15, warm);
+    voice('triangle', 196.62, 0.060, 0.041, 0.6, 0.20, 0.3, 1, 0.15, warm);
+    voice('triangle', 293.66, 0.034, 0.053, 0.8, 0.70, -0.15, 1, 0.2, warm);
+    voice('triangle', 294.37, 0.034, 0.037, 0.8, 0.35, 0.15, 1, 0.2, warm);
+    voice('sine', 392.00, 0.034, 0.033, 0.9, 0.45, -0.4, 1, 0.3, null);
+    voice('sine', 392.83, 0.034, 0.039, 0.9, 0.90, 0.4, 1, 0.3, null);
+    voice('sine', 587.33, 0.024, 0.045, 1, 0.15, 0.1, 1, 0.4, null);
+    voice('sine', 783.99, 0.050, 0.043, 1, 0.75, -0.5, 0.5, 1, null);
+    voice('sine', 1174.66, 0.036, 0.061, 1, 0.30, 0.55, 0.5, 1, null);
+    voice('sine', 880.00, 0.030, 0.052, 1, 0.05, 0.2, 0.5, 1, null);
+    voice('sine', 1567.98, 0.016, 0.071, 1, 0.50, -0.2, 0.4, 1, null);
+    voice('sine', 1108.73, 0.030, 0.029, 1, 0.80, 0.4, 0.5, 1, null);   /* the strange note */
+    var nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 3), ac.sampleRate), nd = nb.getChannelData(0), seed = 7;
+    for (var i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823.5 - 1; }
+    var ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(), bl = ac.createOscillator(), bd = ac.createGain();
+    ns.buffer = nb; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = 720; bp.Q.value = 1.6; ng.gain.value = 0.02;
+    bl.frequency.value = 0.027; bd.gain.value = 330; bl.connect(bd); bd.connect(bp.frequency);
+    ns.connect(bp); bp.connect(ng); ng.connect(g); var ne = ac.createGain(); ne.gain.value = 0.5; ng.connect(ne); ne.connect(send); ns.start(t0); bl.start(t0);
+    function pips(at) {
+      for (var k = 0; k < 3; k++) {
+        var o = ac.createOscillator(), a = ac.createGain(), t = at + k * 0.21; o.frequency.value = 1567.98;
+        a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(0.03, t + 0.012); a.gain.exponentialRampToValueAtTime(0.0004, t + 0.26);
+        o.connect(a); a.connect(send); o.start(t); o.stop(t + 0.3);
+      }
+    }
+    return { pips: pips, level: function (v, tc) { g.gain.setTargetAtTime(v, ac.currentTime, tc); } };
+  }
+  function musicTick() {
+    if (!MUSIC) return;
+    var want = soundOn ? (inside ? 0.4 : 1) * 1.2 : 0;
+    if (want !== musicAt) { MUSIC.level(want, musicAt < 0 ? 1.3 : 0.5); musicAt = want; }
+    if (want > 0 && !inside && now() > farT) { MUSIC.pips(AC.currentTime + 0.05); farT = now() + 10 + Math.random() * 6; }
+  }
+  elSound.addEventListener('click', function () {
+    soundOn = !soundOn;
+    if (soundOn) {
+      try {
+        if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.95; master.connect(AC.destination); }
+        if (AC.state !== 'running') quiet(AC.resume());
+        if (!MUSIC) { MUSIC = buildMusic(AC, master); musicAt = -1; farT = now() + 4; }
+      } catch (e) { soundOn = false; }
+    }
+    elSound.textContent = soundOn ? 'Sound: on' : 'Sound: off'; elSound.setAttribute('aria-pressed', String(soundOn));
+  });
+  function quiet(p) { if (p && p.catch) p.catch(function () {}); return p; }
+
+  /* ── inside a block. A place is a path of digits from the block's top; a 0 in the path is a step into the place's own line where
+        that line is itself a place with places of its own (the nested underscore: the deeper floors of a block). ── */
+  var inside = false, wb = null, path = [], sel = null, flying = false;
+  function keyOf(d) { return d === 0 ? '_' : String(d); }
+  function nodeOf(p) { var n = wb && wb.root; for (var i = 0; i < p.length; i++) { if (!n || typeof n !== 'object' || sealed(n) || n[keyOf(p[i])] == null) return undefined; n = n[keyOf(p[i])]; } return n; }
+  function kidsOfNode(n) { var out = []; if (!n || typeof n !== 'object' || sealed(n)) return out; for (var d = 1; d <= 9; d++) if (n[String(d)] != null) out.push(d); return out; }
+  function heartOfNode(n) { var guard = 0; if (!n || typeof n !== 'object' || sealed(n)) return false; n = n._; while (n && typeof n === 'object' && guard++ < 24) { if (sealed(n)) return false; if (kidsOfNode(n).length) return true; n = n._; } return false; }
+  var KC = {};   /* what stands at each place, kept while the block is walked: the tree is drawn many times a second */
+  function at2(p) { var k = p.join('.'), c = KC[k]; if (!c) { var n = nodeOf(p); c = KC[k] = { kids: kidsOfNode(n), heart: heartOfNode(n) }; } return c; }
+  function kids(p) { return at2(p).kids; }
+  function heart(p) { return at2(p).heart; }
+  function opens(p) { var c = at2(p); return c.kids.length > 0 || c.heart; }
+  function floorOf(root) { var f = 0, n = root, guard = 0; while (n && typeof n === 'object' && guard++ < 24) { f++; n = n._; } return Math.max(1, f); }
+  /* the place's address as Pscale writes it: the block's floor sets where the point falls; a step into a heart is a 0 */
+  function address(p) {
+    if (!p.length) return '';
+    var F = wb ? wb.floor : 1, d = p.map(String);
+    if (d.length <= F) { while (d.length < F) d.push('0'); return d.join(''); }
+    return d.slice(0, F).join('') + '.' + d.slice(F).join('');
+  }
+  function within(p) { var c = at2(p), n = c.kids.length; return (n ? n + (n === 1 ? ' place' : ' places') : '') + (c.heart ? (n ? ', and a heart' : 'a heart') : ''); }
+
+  /* ── the nine moons (6.8): a block's places drawn round its star as moons on one tilted orbit; a moon's own places round it; and
+        at the centre of any place that holds one, its heart, a smaller system of its own. ── */
+  var MSTEP = TAU / 9, MS = 4.6, MBETA = 0.25, MQ = 0.40, MTILT = -0.22, MCT = Math.cos(MTILT), MST = Math.sin(MTILT), KSKY = 4;
+  var MNOTE = [392, 440, 494, 587, 659, 784, 880, 988, 1175];
+  var M = { rot: 0, rotT: 0, v: 1, vT: 1, tr: null, labelA: 0, seenDive: false, nodes: {}, hits: [], lastD: null, cardKey: '', cardFocus: true, drag: null, pts: {}, pinch: null, lastZoom: 0, cx: 0, cy: 0, R0: 100, t: 0 };
+  var MSTARS = []; (function () { var r = rnd(11); for (var i = 0; i < 280; i++) MSTARS.push({ a: r() * TAU, u: r(), z: 0.25 + r() * 0.75, s: 0.5 + r() * 1.2, tw: r() * TAU, c: r() < 0.16 ? '255,226,190' : '208,218,255' }); })();
+  function mkey(p) { return p.join('.'); }
+  function mnode(p) { var k = mkey(p); if (!M.nodes[k]) { var h = hash((wb ? wb.name : '') + '/' + k); M.nodes[k] = { ph: (h % 6283) / 1000, om: (0.07 + ((h >>> 8) % 1000) / 1000 * 0.13) * (((h >>> 20) & 1) ? -1 : 1), rot: 0 }; } return M.nodes[k]; }
+  function mw(p) { return 0.8 + 0.045 * kids(p).length; }
+  function onFocusPath(p) { if (p.length > path.length) return false; for (var i = 0; i < p.length; i++) if (path[i] !== p[i]) return false; return true; }
+  function isFocus(p) { return p.length === path.length && onFocusPath(p); }
+  function ringRot(p) { var n = mnode(p); return isFocus(p) ? M.rot : onFocusPath(p) ? n.rot : n.ph + M.t * 0.001 * n.om; }
+  function mframe(p) {
+    if (!p.length) return { x: 0, y: 0, R: 1 };
+    var up = p.slice(0, -1), P = mframe(up), d = p[p.length - 1];
+    if (d === 0) return { x: P.x, y: P.y, R: P.R / MS };   /* the heart stands where its place stands, one scale down */
+    var a = ringRot(up) + (d - 1) * MSTEP, sn = Math.sin(a), pp = 1 - 0.28 * (1 - sn) / 2, ex = P.R * Math.cos(a), ey = P.R * MQ * sn;
+    return { x: P.x + ex * MCT - ey * MST, y: P.y + ex * MST + ey * MCT, R: P.R / MS * pp };
+  }
+  function mcam(c) { if (c === 'sky') return { x: 0, y: 0, k: KSKY }; var q = mframe(c); return { x: q.x, y: q.y, k: M.R0 / q.R }; }
+  function mease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function mwrap(a) { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; }
+  function mview() {
+    if (!M.tr) { var c = mcam(inside ? path : 'sky'); return { ox: M.cx - c.x * c.k, oy: M.cy - c.y * c.k, k: c.k }; }
+    var A = mcam(M.tr.A), B = mcam(M.tr.B), e = mease(clamp((M.t - M.tr.t0) / M.tr.dur, 0, 1)); if (M.tr.dir < 0) e = 1 - e;
+    var k = A.k * Math.pow(B.k / A.k, e), m0x = M.cx + (B.x - A.x) * A.k, m0y = M.cy + (B.y - A.y) * A.k, mx = m0x + (M.cx - m0x) * e, my = m0y + (M.cy - m0y) * e;
+    return { ox: mx - B.x * k, oy: my - B.y * k, k: k };
+  }
+  /* the star itself, swelling as you arrive */
+  function mstar(x, y, r, a) {
+    var rr = Math.max(r, 3.2), pu = 0.5 + 0.5 * Math.sin(M.t * 0.003), A = a * (rr > 60 ? Math.max(0.74, 60 / rr) : 1);
+    if (A < 0.01 || x + rr * 2.4 < 0 || x - rr * 2.4 > W || y + rr * 2.4 < 0 || y - rr * 2.4 > H) return;
+    var P = ['255,252,246', '255,246,232', '240,208,156', '190,142,74', '242,210,160'];
+    var gr = ctx.createRadialGradient(x, y, 0, x, y, rr * 2.4);
+    gr.addColorStop(0, 'rgba(' + P[0] + ',' + A + ')'); gr.addColorStop(0.28, 'rgba(' + P[1] + ',' + A * 0.96 + ')'); gr.addColorStop(0.42, 'rgba(' + P[2] + ',' + A * 0.5 + ')'); gr.addColorStop(0.7, 'rgba(' + P[3] + ',' + A * 0.15 + ')'); gr.addColorStop(1, 'rgba(' + P[3] + ',0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, rr * 2.4, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(' + P[4] + ',' + A * (0.5 + 0.4 * pu) + ')'; ctx.lineWidth = Math.max(1.5, rr * 0.06); ctx.beginPath(); ctx.arc(x, y, rr * (1.2 + 0.06 * pu), 0, TAU); ctx.stroke();
+  }
+  /* a moon, lit from the body it circles */
+  function mmoon(x, y, r, lx, ly, a) {
+    if (r < 0.35 || a < 0.02) return; if (x + r * 2 < 0 || x - r * 2 > W || y + r * 2 < 0 || y - r * 2 > H) return;
+    if (r < 2.2) { ctx.fillStyle = 'rgba(233,222,196,' + a + ')'; ctx.beginPath(); ctx.arc(x, y, Math.max(r, 0.7), 0, TAU); ctx.fill(); return; }
+    var A = a * (r > 80 ? Math.max(0.9, 80 / r) : 1);
+    var h = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 1.9); h.addColorStop(0, 'rgba(240,226,190,' + 0.17 * A + ')'); h.addColorStop(1, 'rgba(240,226,190,0)'); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, TAU); ctx.fill();
+    var gr = ctx.createRadialGradient(x + lx * r * 0.45, y + ly * r * 0.45, r * 0.06, x, y, r * 1.02);
+    gr.addColorStop(0, 'rgba(255,250,236,' + A + ')'); gr.addColorStop(0.4, 'rgba(226,210,174,' + A + ')'); gr.addColorStop(0.8, 'rgba(118,106,104,' + A + ')'); gr.addColorStop(1, 'rgba(34,30,52,' + A + ')');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function starry(p) { for (var i = 0; i < p.length; i++) if (p[i] !== 0) return false; return true; }   /* the block's own line, however deep its floors go */
+  function msystem(p, x, y, R, lx, ly, a) {
+    var ext = R * 1.35 + 60; if (a < 0.01 || x + ext < 0 || x - ext > W || y + ext < 0 || y - ext > H) return;
+    var ks = kids(p), nk = ks.length, sub = a * clamp((R - 9) / 14, 0, 1), br = R * MBETA * (0.8 + 0.045 * nk);
+    var lit = isFocus(p) || (M.tr && M.tr.B !== 'sky' && M.tr.B.length === p.length && mkey(M.tr.B) === mkey(p));
+    if (sub > 0.01 && nk && R < 60000) { ctx.strokeStyle = 'rgba(217,179,108,' + sub * (lit ? 0.36 : 0.2) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y, R, R * MQ, MTILT, 0, TAU); ctx.stroke(); }
+    var it = [], r0 = ringRot(p);
+    if (sub > 0.01 && nk) for (var k = 1; k <= 9; k++) { var an = r0 + (k - 1) * MSTEP, sn = Math.sin(an), ex = R * Math.cos(an), ey = R * MQ * sn; it.push({ k: k, sn: sn, p: 1 - 0.28 * (1 - sn) / 2, x: x + ex * MCT - ey * MST, y: y + ex * MST + ey * MCT, has: ks.indexOf(k) >= 0 }); }
+    it.sort(function (u, w) { return u.sn - w.sn; });
+    var here = inside && isFocus(p);
+    function kid(q) {
+      var Rc = R / MS * q.p, cp = p.concat([q.k]);
+      if (here) M.hits.push({ k: q.k, x: q.x, y: q.y, sn: q.sn, has: q.has, r: q.has ? Rc * MBETA * mw(cp) : 3 });
+      if (!q.has) return;
+      var dx = x - q.x, dy = y - q.y, dl = Math.hypot(dx, dy) || 1, ca = sub * (0.5 + 0.5 * (q.sn + 1) / 2);
+      if (Rc >= 9 && opens(cp)) msystem(cp, q.x, q.y, Rc, dx / dl, dy / dl, ca); else mmoon(q.x, q.y, Rc * MBETA * mw(cp), dx / dl, dy / dl, ca);
+    }
+    it.forEach(function (q) { if (q.sn <= 0) kid(q); });
+    /* the centre: the place's own body; where it holds a heart, the body gives way to the heart's system as it comes into sight */
+    var hz = heart(p), Ri = R / MS, hs = hz ? clamp((Ri - 9) / 14, 0, 1) : 0, st = starry(p);
+    if (hs < 1) { if (st) mstar(x, y, br, a * (1 - hs)); else mmoon(x, y, br, lx, ly, a * (1 - hs)); }
+    if (hz && hs < 1 && a > 0.05) { ctx.strokeStyle = 'rgba(217,179,108,' + a * (1 - hs) * 0.55 + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, Math.max(br, 3.2) * (st ? 1.75 : 1.35), 0, TAU); ctx.stroke(); }   /* a second ring: there is more within */
+    if (hs > 0) msystem(p.concat([0]), x, y, Ri, lx, ly, a * hs);
+    if (here && hz) M.hits.push({ k: 0, x: x, y: y, sn: 0.999, has: true, r: Math.max(br * (1 - hs), Ri * 0.5 * hs, 10) });
+    it.forEach(function (q) { if (q.sn > 0) kid(q); });
+  }
+  /* the stars stream past as you dive */
+  function mstars(D) {
+    var rmax = Math.hypot(W, H) * 0.62, spin = inside ? M.rot : 0, RR = function (q) { return rmax * (0.015 + Math.pow(q, 1.5)); };
+    if (M.lastD === null) M.lastD = D;
+    for (var i = 0; i < MSTARS.length; i++) {
+      var s = MSTARS[i], f1 = ((s.u + D * s.z * 0.24) % 1 + 1) % 1, f0 = ((s.u + M.lastD * s.z * 0.24) % 1 + 1) % 1, an = s.a + spin * 0.1 * s.z;
+      var r1 = RR(f1), x1 = M.cx + r1 * Math.cos(an), y1 = M.cy + r1 * Math.sin(an) * 0.92, al = Math.pow(Math.sin(Math.PI * f1), 0.55) * (0.3 + 0.7 * s.z) * (0.75 + 0.25 * Math.sin(M.t * 0.0015 + s.tw));
+      if (Math.abs(f1 - f0) < 0.4) { var r00 = RR(f0), x0 = M.cx + r00 * Math.cos(an), y0 = M.cy + r00 * Math.sin(an) * 0.92; if (Math.hypot(x1 - x0, y1 - y0) > 1.6) { ctx.strokeStyle = 'rgba(' + s.c + ',' + al * 0.8 + ')'; ctx.lineWidth = s.s; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); continue; } }
+      ctx.fillStyle = 'rgba(' + s.c + ',' + al + ')'; ctx.beginPath(); ctx.arc(x1, y1, s.s, 0, TAU); ctx.fill();
+    }
+    M.lastD = D;
+  }
+  function mshort(p) { if (p[p.length - 1] === 0) return 'the heart'; var t = story(nodeOf(p)); if (!t) return address(p); var s = t.split(' — ')[0].split(': ')[0].split(', ')[0].split(' (')[0].split(' for the ')[0].split('\n')[0]; return s.length > 26 ? s.slice(0, 25) + '…' : s; }
+  function mlabels() {
+    if (M.labelA < 0.02 || !inside) return;
+    ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    M.hits.forEach(function (h) {
+      var sl = h.k === sel, below = h.sn > -0.25;
+      if (!h.has) { ctx.strokeStyle = 'rgba(217,179,108,' + M.labelA * 0.4 + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(h.x, h.y, 3, 0, TAU); ctx.stroke(); }
+      ctx.font = '600 12px ui-monospace,Menlo,Consolas,monospace'; ctx.fillStyle = 'rgba(217,179,108,' + M.labelA * (!h.has ? 0.3 : sl ? 1 : 0.62) + ')';
+      if (h.k !== 0 || sl) ctx.fillText(String(h.k), h.x, below ? h.y + h.r + 16 : h.y - h.r - 8);
+      if (sl && h.has) {
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,110,130,' + M.labelA * 0.95 + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(h.x, h.y, h.r + 6, 0, TAU); ctx.stroke(); ctx.shadowBlur = 6;
+        ctx.font = 'italic 18px "Cormorant Garamond","EB Garamond",Georgia,serif'; ctx.fillStyle = 'rgba(239,230,210,' + M.labelA + ')'; ctx.fillText(mshort(path.concat([h.k])), h.x, h.y + h.r + 37);
+      }
+    });
+    ctx.shadowBlur = 0;
+  }
+  function drawMoons() {
+    if (!inside) return;
+    var Vw = mview(); mstars(Math.log(Vw.k / M.R0) / Math.log(MS));
+    M.hits.length = 0; msystem([], Vw.ox, Vw.oy, Vw.k, 0, -1, 1); mlabels();
+  }
+  function moonsTick(dt) {
+    M.t = performance.now();
+    if (M.tr && M.t - M.tr.t0 >= M.tr.dur) { var d = M.tr.done; M.tr = null; if (d) d(); }
+    SK.dim += (SK.to - SK.dim) * (1 - Math.exp(-dt * 3));
+    if (!inside) return;
+    if (!M.drag) M.v += (M.vT - M.v) * (1 - Math.exp(-dt * 10));
+    M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP;
+    var sw = M.tr && M.tr.swirl ? (1 - mease(clamp((M.t - M.tr.t0) / M.tr.dur, 0, 1))) * 2.6 : 0;
+    M.rot += (M.rotT + sw - M.rot) * (1 - Math.exp(-dt * 12));
+    M.labelA += ((M.tr ? 0 : 1) - M.labelA) * (1 - Math.exp(-dt * (M.tr ? 14 : 5)));
+  }
+  var typeT = null;
+  function typeOut(s) { clearInterval(typeT); var el = $('pline'), i = 0, step = Math.max(3, Math.ceil(s.length / 70)); el.textContent = ''; el.scrollTop = 0; typeT = setInterval(function () { i += step; el.textContent = s.slice(0, i); if (i >= s.length) clearInterval(typeT); }, 16); }
+  /* the card: the address growing a digit at each dive, and that place's words, whole */
+  function mcard() {
+    if (!inside) return;
+    var p = M.cardFocus || sel == null ? path : path.concat([sel]), key = wb.name + '/' + mkey(p) + '/' + (M.cardFocus ? 'f' : 's');
+    $('tup').disabled = !!M.tr; $('tup').textContent = path.length ? 'Up' : 'Back to the sky';
+    $('tin').disabled = !!M.tr || sel == null || !opens(path.concat([sel]));
+    if (key === M.cardKey) return; M.cardKey = key;
+    var w = within(p);
+    $('paddr').textContent = wb.name + (p.length ? ' · ' + address(p) : '') + (w ? '  ·  ' + w + ' within' : '');
+    typeOut(story(nodeOf(p)) || (p.length ? 'Nothing is written here.' : wb.name));
+    chipsInto($('pthreads'), placeRefs(p), 12);
+  }
+  function mnearest(val) { var best = null, bd = 99; kids(path).forEach(function (k) { var d = Math.abs(k - val); if (d < bd) { bd = d; best = k; } }); return best; }
+  function msetV(val) { M.v = M.vT = val; var k = mnearest(val); if (k != null && k !== sel) { sel = k; M.cardFocus = false; pip(MNOTE[k - 1] || 440, 0.05, 0.16); mcard(); } }
+  function mrelease() { if (sel) M.vT = sel; M.cardFocus = false; mcard(); }
+  function mpick(k) { sel = k; if (k) M.vT = k; M.cardFocus = false; pip(k ? MNOTE[k - 1] : 294, 0.05, 0.16); mcard(); }
+  function msetLevel(r0) {
+    var best = null, bs = -9; kids(path).forEach(function (k) { var s = Math.sin(r0 + (k - 1) * MSTEP); if (s > bs) { bs = s; best = k; } });
+    sel = best != null ? best : heart(path) ? 0 : null; M.v = M.vT = sel || 1; M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP; M.rot = M.rotT + mwrap(r0 - M.rotT); M.cardKey = ''; M.cardFocus = true; mcard();
+  }
+  /* coming close to a star: its places open round it as moons */
+  function enterBlock(name, json) {
+    if (inside) return;
+    var arrive = ARRIVE && ARRIVE.name === name ? ARRIVE.addr : '';   /* a thread followed here may name a place: taken before the card closes */
+    closeStar(); hideHint(); closeFind(); closeShow();
+    if (!REFS[name]) REFS[name] = scanRefs(name, json);
+    var s = starOf(name), at = s ? dest(s) : orb.tgt.slice();
+    inside = true; wb = { name: name, root: json, floor: floorOf(json) }; path = []; KC = {}; M.nodes = {}; M.cardKey = ''; M.lastD = null; M.hits.length = 0;
+    flying = true; stage.classList.add('walking');
+    glideTo({ tgt: at.slice(), dist: Math.min(orb.dist, 0.55), pitch: 0.5 }, 2.3, ease);
+    var ks = kids([]); sel = ks.length ? (ks.indexOf(1) >= 0 ? 1 : ks[0]) : heart([]) ? 0 : null; M.v = M.vT = sel || 1; M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP; M.rot = M.rotT + 2.6;
+    M.tr = { A: 'sky', B: [], t0: performance.now(), dur: CALM ? 10 : 2300, dir: 1, swirl: true, done: function () { flying = false; M.cardKey = ''; mcard(); var P = arrive ? pathIn(json, arrive) : null; if (P) { AUTO = P; autoStep(); } else if (!M.seenDive) showHint(opens([]) ? (coarse ? 'Drag to turn the moons. Tap one to read it, tap it again to go in.' : 'Drag to turn the moons. Click one to read it, click it again to go in.') : 'This block is a single line.'); } };
+    M.cardFocus = true; SK.to = DIMIN;
+    $('place').hidden = false; mcard();
+    pip(392, 0.05, 0.5); pip(587, 0.05, 0.6, 0.25); pip(784, 0.04, 0.8, 0.5);
+  }
+  /* from a star's top, Up folds the moons back into the star and returns to the sky */
+  function leaveBlock(then) {
+    if (!inside) return;
+    var name = wb.name; AUTO = null;
+    function finish() {
+      inside = false; wb = null; path = []; sel = null; flying = false; M.tr = null; M.hits.length = 0; SK.to = 1; KC = {};
+      $('place').hidden = true; stage.classList.remove('walking'); hideHint(); touchT = now();
+      var s = starOf(name); glideTo({ tgt: (s ? dest(s) : orb.tgt).slice(), dist: 1.2, pitch: 0.6 }, 1.6, easeOut);
+      if (typeof then === 'function') then();
+    }
+    if (CALM) { finish(); return; }
+    if (M.tr) return;
+    M.cardFocus = true; pip(392, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14);
+    M.tr = { A: 'sky', B: [], t0: performance.now(), dur: 1700, dir: -1, done: finish };
+    SK.to = 1; mcard();
+  }
+  /* Go in: the view falls toward the moon (or into the heart) until it is the body in the centre, its own moons standing round it */
+  function goIn(fast) {
+    if (!inside || M.tr || sel == null) return;
+    var X = path.concat([sel]); if (!opens(X)) { mpick(sel); return; }
+    M.seenDive = true; hideHint(); pip(784, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14); pip(392, 0.05, 0.6, 0.28);
+    var F = path.slice();
+    M.tr = { A: F, B: X, t0: performance.now(), dur: CALM ? 10 : fast === true ? 850 : 1500, dir: 1, done: function () { mnode(F).rot = M.rot; var nx = mnode(X), r = nx.ph + performance.now() * 0.001 * nx.om; path = X; msetLevel(r); autoStep(); } };
+    mcard();
+  }
+  /* a thread that names a place: once inside, the view goes on down a digit at a time until it stands at that place */
+  function autoStep() {
+    if (!AUTO || !inside || M.tr) return;
+    if (!AUTO.length) { AUTO = null; return; }
+    var d = AUTO.shift(), X = path.concat([d]);
+    if (nodeOf(X) === undefined) { AUTO = null; return; }
+    sel = d; if (d) M.v = M.vT = d; M.cardFocus = false; M.cardKey = '';
+    if (opens(X)) goIn(true); else { AUTO = null; mcard(); }
+  }
+  function goUp() {
+    if (!inside || M.tr) return;
+    AUTO = null;
+    if (!path.length) { leaveBlock(); return; }
+    pip(392, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14);
+    var X = path.slice(), Fp = X.slice(0, -1), nx = mnode(X), d = X[X.length - 1];
+    nx.ph = M.rot - performance.now() * 0.001 * nx.om;
+    path = Fp; M.rot = mnode(Fp).rot; sel = d;
+    if (d) M.v = M.vT = d;
+    else { var best = null, bs = -9; kids(Fp).forEach(function (k) { var sn = Math.sin(M.rot + (k - 1) * MSTEP); if (sn > bs) { bs = sn; best = k; } }); M.v = M.vT = best || 1; }   /* out of a heart: the ring stays as it was left */
+    M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP; M.rot = M.rotT + mwrap(M.rot - M.rotT); M.cardKey = ''; M.cardFocus = false;
+    mcard();
+    M.tr = { A: Fp, B: X, t0: performance.now(), dur: CALM ? 10 : 1250, dir: -1, done: function () { M.cardKey = ''; mcard(); } };
+    mcard();
+  }
+  function moonTap(x, y) {
+    if (!inside || M.tr) return;
+    var b = null, bd = 1e9; M.hits.forEach(function (h) { if (!h.has) return; var d = Math.hypot(x - h.x, y - h.y); if (d < Math.max(26, h.r + 16) && d < bd) { bd = d; b = h; } });
+    if (b) { if (b.k === sel && !M.cardFocus) goIn(); else mpick(b.k); }
+  }
+  function mzoom(dir) { var t = performance.now(); if (M.tr || t - M.lastZoom < 550) return; M.lastZoom = t; if (dir > 0) goIn(); else goUp(); }
+  /* the hand among the moons: a drag spins the orbit, a tap chooses, a pinch dives or climbs */
+  function mdown(e) { var p = at(e); M.pts[e.pointerId] = p; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no matter */ } var k = Object.keys(M.pts); if (k.length === 1) M.drag = { x: p[0], t: performance.now(), moved: false, v0: M.v }; else if (k.length === 2) { M.drag = null; var a = M.pts[k[0]], b = M.pts[k[1]]; M.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } }
+  function mmove(e) {
+    if (!M.pts[e.pointerId]) return; var p = at(e); M.pts[e.pointerId] = p; var k = Object.keys(M.pts);
+    if (M.pinch && k.length === 2) { var a = M.pts[k[0]], b = M.pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), q = d / M.pinch.d; if (q > 1.28) { mzoom(1); M.pinch.d = d; } else if (q < 0.78) { mzoom(-1); M.pinch.d = d; } }
+    else if (M.drag && !M.tr) { var dx = p[0] - M.drag.x; if (Math.abs(dx) > 8) M.drag.moved = true; if (M.drag.moved && kids(path).length) msetV(clamp(M.drag.v0 + dx / (M.R0 * MSTEP), 1, 9)); }
+  }
+  function mup(e) {
+    if (!M.pts[e.pointerId]) return; var p = M.pts[e.pointerId]; delete M.pts[e.pointerId]; if (Object.keys(M.pts).length < 2) M.pinch = null;
+    if (M.drag) { if (!M.drag.moved && performance.now() - M.drag.t < 450 && e.type === 'pointerup') moonTap(p[0], p[1]); else if (M.drag.moved) mrelease(); M.drag = null; }
+  }
+  $('tup').addEventListener('click', goUp);
+  $('tin').addEventListener('click', goIn);
+
+  /* ── exploring the sky (6.42): a finger turns it, a pinch or the wheel zooms, a tap opens a star's card ── */
+  var elStar = $('starcard'), elSName = $('sname'), elSMeta = $('smeta'), elSLine = $('sline'), elSWalk = $('swalk'), cardWake = 0;
+  var touchT = -99, pts = {}, gest = null, picked = null, LINES_READ = Object.create(null), BLOCKS = Object.create(null), READING = Object.create(null), HEAVY = 600000, lastSky = 0;
+  function at(e) { var r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (inside) { mdown(e); return; }
+    if (flying) return;
+    var p = at(e); pts[e.pointerId] = p;
+    gest = { moved: 0, t: now(), dist: 0, d0: orb.dist, many: Object.keys(pts).length > 1 };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no capture, no matter */ }
+    touchT = now(); if (glide) glide = null; stage.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (inside) { mmove(e); return; }
+    if (flying || !pts[e.pointerId] || !gest) return;
+    var p = at(e), was = pts[e.pointerId]; pts[e.pointerId] = p; touchT = now();
+    var pair = two();
+    if (pair) { var dist = Math.max(8, Math.hypot(pair[0][0] - pair[1][0], pair[0][1] - pair[1][1])); if (!gest.dist) { gest.dist = dist; gest.d0 = orb.dist; } else { orb.dist = clamp(gest.d0 * gest.dist / dist, DMIN, dmax()); maybeMoons(); } gest.moved = 99; gest.many = true; return; }
+    var dx = p[0] - was[0], dy = p[1] - was[1]; gest.moved += Math.abs(dx) + Math.abs(dy);
+    if (gest.moved > 8) { orb.yaw += dx * 0.006; orb.pitch = clamp(orb.pitch + dy * 0.005, -1.2, 1.45); hideHint(); }
+  });
+  function lift(e) {
+    if (inside) { mup(e); return; }
+    if (!pts[e.pointerId]) return;
+    var p = pts[e.pointerId]; delete pts[e.pointerId];
+    var left = Object.keys(pts).length; touchT = now();
+    if (gest && !left && !gest.many && gest.moved <= 8 && now() - gest.t < 0.7 && e.type === 'pointerup') tapSky(p[0], p[1]);
+    if (!left) { gest = null; stage.classList.remove('dragging'); } else if (gest) gest.dist = 0;
+  }
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); if (inside) { mzoom(e.deltaY < 0 ? 1 : -1); return; } if (flying) return; if (glide) glide = null; orb.dist = clamp(orb.dist * Math.exp(e.deltaY * 0.0012), DMIN, dmax()); touchT = now(); hideHint(); maybeMoons(); }, { passive: false });
+  function tapSky(x, y) {
+    basis();
+    var best = null, bd = 28, q, i;
+    for (i = 0; i < B3.length; i++) { if (unborn(B3[i])) continue; q = oproj(B3[i].p); if (!q) continue; var d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; best = B3[i]; } }
+    if (best) { if (picked && picked.name === best.name && !elStar.hidden) { walkBlock(best.name); return; } openStar(best); } else closeStar();
+  }
+  function bytesOf(name) { return Number(((index && index.bytes) || {})[name]) || 0; }
+  function kb(n) { if (n >= 1e6) return (n / 1e6).toFixed(1) + ' MB'; var k = n / 1000; return (k < 10 ? k.toFixed(1) : String(Math.round(k))) + ' KB'; }
+  function writtenAt(name) { var w = Date.parse(((index && index.touched) || {})[name] || ''); if (!w) return ''; try { return new Date(w).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } }
+  function metaOf(name) {
+    var size = bytesOf(name), w = Date.parse(((index && index.touched) || {})[name] || ''), fresh = w && serverNow() - w < 86400000, when = fresh ? ago(serverNow() - w) : writtenAt(name);
+    var here = hereAt(name).map(function (p) { return p.who + ' here, ' + ago(serverNow() - p.when); }).join('; ');
+    var st = starOf(name), bornOn = st && st.born ? dateOf(st.born) : '';
+    return (size ? kb(size) : '') + (size && when ? '  ·  ' : '') + (when ? (fresh ? 'written ' : 'last written ') + when : '') + (bornOn ? '  ·  born ' + bornOn : '') + (here ? '  ·  ' + here : '');
+  }
+  function allButton(s) {
+    var b = $('sall'), m = (s.key && GROUP[s.key]) || [];
+    b.hidden = m.length < 2 || !!(LIT && LIT.key === s.key);
+    b.textContent = (SOMEONE[s.key] ? s.key + '’s ' : 'All ') + m.length + ' stars' + (SOMEONE[s.key] ? '' : ' named ' + s.key);
+  }
+  $('sall').addEventListener('click', function () { if (picked && picked.key) light(picked.key); });
+  $('chip').addEventListener('click', unlight);
+
+  /* ── find a star by name: any part of a name; someone's or a family's whole constellation comes first ── */
+  var elFind = $('find'), elQ = $('q'), elHits = $('hits'), found = [], foundI = 0;
+  function search(text) {
+    var t = text.trim().toLowerCase(), out = []; if (!t) return out;
+    Object.keys(GROUP).filter(function (k) { return GROUP[k].length > 1 && k.toLowerCase().indexOf(t) >= 0; })
+      .sort(function (a, b) { return (b.toLowerCase() === t) - (a.toLowerCase() === t) || GROUP[b].length - GROUP[a].length; }).slice(0, 3)
+      .forEach(function (k) { out.push({ group: k, n: GROUP[k].length }); });
+    var first = [], rest = [];
+    for (var i = 0; i < B3.length; i++) { var nm = B3[i].name.toLowerCase(), at = nm.indexOf(t); if (at < 0) continue; (at === 0 || nm.charAt(at - 1) === ':' ? first : rest).push(B3[i]); }
+    var by = function (a, b) { return a.name.length - b.name.length || (a.name < b.name ? -1 : 1); };
+    first.sort(by).concat(rest.sort(by)).slice(0, 12).forEach(function (s) { out.push({ star: s }); });
+    return out;
+  }
+  function showFound() {
+    found = search(elQ.value); foundI = 0; elHits.textContent = '';
+    if (!found.length && elQ.value.trim()) { var no = document.createElement('li'); no.className = 'unone'; no.textContent = 'No star has that in its name.'; elHits.appendChild(no); return; }
+    found.forEach(function (f, i) {
+      var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+      b.textContent = f.group ? (SOMEONE[f.group] ? f.group + '’s ' + f.n + ' stars' : 'All ' + f.n + ' stars named ' + f.group) : f.star.name; if (f.group) b.className = 'grp'; if (!i) b.classList.add('on');
+      b.addEventListener('click', function () { choose(f); }); li.appendChild(b); elHits.appendChild(li);
+    });
+  }
+  function choose(f) { if (!f) return; closeFind(); if (f.group) light(f.group); else { if (LIT && !f.star.lit) unlight(); orb.dist = Math.max(orb.dist, 0.9); openStar(f.star); } }
+  function openFind() { if (inside || flying || !B3.length) return; closeShow(); elFind.hidden = false; $('findb').setAttribute('aria-expanded', 'true'); elQ.value = ''; showFound(); hideHint(); try { elQ.focus(); } catch (e) { /* no focus, no matter */ } }
+  function closeFind() { elFind.hidden = true; $('findb').setAttribute('aria-expanded', 'false'); try { elQ.blur(); } catch (e) { /* no matter */ } }
+  $('findb').addEventListener('click', function () { if (elFind.hidden) openFind(); else closeFind(); });
+  elQ.addEventListener('input', showFound);
+  elQ.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+    else if (e.key === 'Enter') { e.preventDefault(); choose(found[foundI]); }
+    else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && found.length) { e.preventDefault(); foundI = (foundI + (e.key === 'ArrowDown' ? 1 : found.length - 1)) % found.length; var bs = elHits.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', i === foundI); if (bs[foundI] && bs[foundI].scrollIntoView) bs[foundI].scrollIntoView({ block: 'nearest' }); }
+  });
+  canvas.addEventListener('pointerdown', function () { if (!elFind.hidden) closeFind(); closeShow(); });
+  /* ── Show: what is drawn over the stars, each thing switched on or off ── */
+  var elShow = $('show'), switches = elShow.querySelectorAll('input[data-show]');
+  function closeShow() { if (elShow.hidden) return; elShow.hidden = true; $('showb').setAttribute('aria-expanded', 'false'); }
+  function openShow() { if (inside || flying) return; closeFind(); for (var i = 0; i < switches.length; i++) switches[i].checked = !!SHOW[switches[i].getAttribute('data-show')]; elShow.hidden = false; $('showb').setAttribute('aria-expanded', 'true'); hideHint(); }
+  $('showb').addEventListener('click', function () { if (elShow.hidden) openShow(); else closeShow(); });
+  var arrBtns = elShow.querySelectorAll('button[data-arr]');
+  function markArrangement() { for (var i = 0; i < arrBtns.length; i++) arrBtns[i].setAttribute('aria-checked', String(arrBtns[i].getAttribute('data-arr') === ARR)); }
+  for (var ai = 0; ai < arrBtns.length; ai++) arrBtns[ai].addEventListener('click', function () { var to = this.getAttribute('data-arr'); closeShow(); setArrangement(to); });
+  markArrangement();
+  elShow.addEventListener('change', function (e) {
+    var k = e.target && e.target.getAttribute && e.target.getAttribute('data-show'); if (!k || !(k in SHOW)) return;
+    SHOW[k] = !!e.target.checked; touchT = now();
+    try { localStorage.setItem('universe.show', JSON.stringify(SHOW)); } catch (err) { /* not kept, no matter */ }
+    if (k === 'present') placePresence();
+  });
+  var elTime = $('time'), elTR = $('tr'), rpPip = 0;
+  function bornBy(T) { var lo = 0, hi = BORN.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (BORN[mid] <= T) lo = mid + 1; else hi = mid; } return lo; }
+  function rpSet(x) {
+    if (!RP) return; RP.x = clamp(x, 0, 1); RP.T = RP.t0 + RP.x * (RP.t1 - RP.t0);
+    var nn = B3.length - BORN.length + bornBy(RP.T);
+    elTR.value = String(Math.round(RP.x * 1000));
+    $('twhen').textContent = (RP.T < BORN[0] ? 'Before ' + dateOf(BORN[0]) : RP.x >= 1 ? 'Now' : dateOf(RP.T)) + ' · ' + nn.toLocaleString('en-GB') + (nn === 1 ? ' star' : ' stars');
+  }
+  function rpPlay(on) { if (!RP) return; if (on && RP.x >= 1) rpSet(0); RP.playing = on; $('tplay').textContent = on ? 'Pause' : RP.x >= 1 ? 'Again' : 'Play'; }
+  function openReplay() {
+    if (!BORN.length || inside || flying) return;
+    closeShow(); closeFind(); closeStar(); hideHint();
+    var t1 = serverNow(), t0 = BORN[0] - (t1 - BORN[0]) * 0.03;
+    RP = { x: 0, T: t0, t0: t0, t1: t1, flash: (t1 - t0) * 0.028, playing: false };
+    elTime.hidden = false; stage.classList.add('replaying'); rpSet(0); rpPlay(true); touchT = now();
+    if (!LIT) glideTo({ tgt: [0, 0, 0], dist: restFor(ARR), pitch: ARR === 'kin' ? 0.98 : 0.78 }, 1.6, ease);
+  }
+  function closeReplay() { if (!RP) return; RP = null; elTime.hidden = true; stage.classList.remove('replaying'); }
+  function rpTick(dt) {
+    if (!RP || !RP.playing || inside) return;
+    var was = bornBy(RP.T); rpSet(RP.x + dt / RP_S); var is = bornBy(RP.T);
+    if (is > was && now() - rpPip > 0.11) { rpPip = now(); pip(MNOTE[BSTARS[is - 1].name.length % 9], 0.03, 0.3); }   /* with the sound on, each arrival is a note */
+    if (RP.x >= 1) rpPlay(false);
+  }
+  $('tshow').addEventListener('click', openReplay);
+  $('tplay').addEventListener('click', function () { if (RP) rpPlay(!RP.playing); });
+  $('tclose').addEventListener('click', closeReplay);
+  elTR.addEventListener('input', function () { if (!RP) return; RP.playing = false; rpSet(Number(elTR.value) / 1000); $('tplay').textContent = RP.x >= 1 ? 'Again' : 'Play'; });
+  elShow.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeShow(); $('showb').focus(); } });
+  /* ── threads: a block points at another by writing its name, sometimes with the address of a place in it ('pool:welcome',
+        'exemplars:6', 'ahead:weft:2.7'). When a block has been read whole, every name in its words that is a block here becomes a
+        thread from its star to that one. Threads are found only for blocks that have been opened: what points AT a block cannot be
+        known without reading every block there is. ── */
+  var REFS = Object.create(null), PENDING = Object.create(null), THREAD_AUTO = 150000, CAME = null, ARRIVE = null, AUTO = null;
+  var RTOK = /[A-Za-z0-9_][A-Za-z0-9_.\-]*(?::[A-Za-z0-9_][A-Za-z0-9_.\-]*)*/g, RADDR = /^[0-9][0-9.]*$/;
+  function isAddr(x) { return RADDR.test(x); }
+  function refIn(token, me) {
+    var t = token.replace(/[.\-]+$/, ''), parts, k, c, rest;
+    if (t.indexOf(':') < 0) return t.length >= 6 && t.indexOf('-') > 0 && t !== me && BYNAME[t] ? [t, ''] : null;   /* a bare word counts only if it is hyphened: 'tree' and 'now' are blocks, and also plain English */
+    parts = t.split(':');
+    for (k = parts.length; k >= 1; k--) {
+      c = parts.slice(0, k).join(':'); if (!BYNAME[c]) continue;
+      rest = parts.slice(k);
+      if (k === 1 && !(rest.length && rest.every(isAddr))) return null;
+      return c === me ? null : [c, rest.length && rest.every(isAddr) ? rest[0] : ''];
+    }
+    return null;
+  }
+  function scanRefs(name, root) {
+    var by = Object.create(null), list = [], places = Object.create(null);
+    (function walk(n, p, depth) {
+      if (n == null || depth > 60) return;
+      if (typeof n === 'string') {
+        var m, seen = Object.create(null), pk = p.join('.'); RTOK.lastIndex = 0;
+        while ((m = RTOK.exec(n))) {
+          var r = refIn(m[0], name); if (!r) continue;
+          var o = by[r[0]]; if (!o) { o = by[r[0]] = { to: r[0], n: 0, addr: r[1] }; list.push(o); }
+          o.n++; if (!o.addr && r[1]) o.addr = r[1];
+          if (!seen[r[0]]) { seen[r[0]] = 1; (places[pk] = places[pk] || []).push({ to: r[0], addr: r[1] }); }
+        }
+        return;
+      }
+      if (typeof n !== 'object' || sealed(n)) return;
+      for (var d = 0; d <= 9; d++) { var c = n[keyOf(d)]; if (c != null) walk(c, d === 0 && typeof c === 'string' ? p : p.concat([d]), depth + 1); }   /* a place's own line belongs to the place */
+    })(root, [], 0);
+    list.sort(function (a, b) { return b.n - a.n || (a.to < b.to ? -1 : 1); });
+    return { out: list, places: places };
+  }
+  function keepBlock(name, j) {
+    if (j == null || typeof j !== 'object') j = { _: j == null ? '' : String(j) };
+    BLOCKS[name] = j; REFS[name] = scanRefs(name, j); return j;
+  }
+  function fetchBlock(name) {   /* a block read whole, once, however many ask for it at the same time */
+    if (BLOCKS[name]) { if (!REFS[name]) REFS[name] = scanRefs(name, BLOCKS[name]); return Promise.resolve(BLOCKS[name]); }
+    if (!PENDING[name]) PENDING[name] = get(WIRE + '?block=' + encodeURIComponent(name), 90000).then(function (j) { delete PENDING[name]; return sealed(j) ? j : keepBlock(name, j); }, function (e) { delete PENDING[name]; throw e; });
+    return PENDING[name];
+  }
+  /* an address as Pscale writes it, turned into the walk from the block's top: the point falls after as many digits as the block has
+     floors, a short whole number is filled out with noughts in front, and a nought is a step into a place's own line. Null if there
+     is no such place. */
+  function pathIn(root, addr) {
+    var parts = String(addr).split('.'), ip = parts[0].replace(/\D/g, ''), fp = parts.slice(1).join('').replace(/\D/g, ''), F = floorOf(root), ds, n = root, i;
+    if (!ip && !fp) return null;
+    if (ip.length <= F) while (ip.length < F) ip = '0' + ip;
+    ds = (ip + fp).split('').map(Number);
+    if (!fp) while (ds.length && ds[ds.length - 1] === 0) ds.pop();
+    if (!ds.length || ds.length > 40) return null;
+    for (i = 0; i < ds.length; i++) {
+      if (!n || typeof n !== 'object' || sealed(n)) return null;
+      n = n[keyOf(ds[i])];
+      if (n == null || (ds[i] === 0 && typeof n !== 'object')) return null;
+    }
+    return ds;
+  }
+  /* the names in the words shown for a place: its own line, wherever down its hearts that line is kept */
+  function placeRefs(p) {
+    var r = wb && REFS[wb.name], q = p.slice(), g = 0; if (!r) return [];
+    while (g++ < 24) { var hit = r.places[q.join('.')]; if (hit) return hit; var n = nodeOf(q); if (!n || typeof n !== 'object' || !n._ || typeof n._ !== 'object') return []; q.push(0); }
+    return [];
+  }
+  function chipsInto(el, list, max, back) {
+    el.textContent = '';
+    if ((!list || !list.length) && !back) { el.hidden = true; return; }
+    function chip(text, title, cls, go) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.title = title; b.addEventListener('click', go); el.appendChild(b); }
+    function word(text) { var w = document.createElement('span'); w.className = 'ulab'; w.textContent = text; el.appendChild(w); }
+    if (back) chip('\u2190 ' + back, 'Back along the thread to ' + back, 'uthr uback', function () { follow(back, ''); });
+    if (list && list.length) {
+      word('Names');
+      list.slice(0, max).forEach(function (o) { chip(o.to + (o.addr ? '  ' + o.addr : ''), 'Go to ' + o.to + (o.addr ? ', place ' + o.addr : ''), 'uthr', function () { follow(o.to, o.addr); }); });
+      if (list.length > max) word('and ' + (list.length - max) + ' more');
+    }
+    el.hidden = false; el.scrollLeft = 0;
+  }
+  ['sthreads', 'pthreads'].forEach(function (id) {   /* a mouse wheel over the row of names moves it sideways */
+    $(id).addEventListener('wheel', function (e) { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && this.scrollWidth > this.clientWidth) { this.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  });
+  function threadChips(name) { var r = REFS[name]; chipsInto($('sthreads'), r ? r.out : null, 40, CAME && CAME.to === name && starOf(CAME.from) ? CAME.from : ''); elStar.classList.toggle('threaded', !$('sthreads').hidden); }
+  /* following a thread: to the star it names; and where the thread gives an address, Go in carries on down to that very place */
+  function follow(to, addr) {
+    var s = starOf(to); if (!s || flying) return;
+    var from = inside && wb ? wb.name : picked ? picked.name : '';
+    function go() {
+      var st = starOf(to) || s;
+      CAME = from && from !== to ? { from: from, to: to } : null;
+      if (LIT && !st.lit) unlight();
+      if (RP && unborn(st)) closeReplay();
+      openStar(st, addr ? String(addr) : '', true);
+    }
+    if (inside) { if (M.tr) return; AUTO = null; path = []; M.cardKey = ''; leaveBlock(go); } else go();
+  }
+  function drawThreads(alpha) {   /* drawn with the stars: faint for every thread found this visit, brighter for those of the star in hand and those that reach it */
+    var a = alpha * clamp((SK.dim - DIMIN) / (1 - DIMIN), 0, 1); if (!SHOW.threads || a < 0.01) return;
+    var hand = picked ? picked.name : '', name, r, s, t, i, qa, qb, n = 0, inc = [];
+    ctx.lineWidth = 1; ctx.strokeStyle = '#b7a4ff'; ctx.globalAlpha = a * 0.11; ctx.beginPath();
+    for (name in REFS) {
+      r = REFS[name]; s = BYNAME[name]; if (name === hand || !s || !r.out.length || unborn(s)) continue;
+      qa = oproj(s.p); if (!qa) continue;
+      for (i = 0; i < r.out.length && n < 2000; i++) {
+        t = BYNAME[r.out[i].to]; if (!t || unborn(t)) continue; qb = oproj(t.p); if (!qb) continue;
+        if (r.out[i].to === hand) { inc.push(qa, qb); continue; }
+        ctx.moveTo(qa[0], qa[1]); ctx.lineTo(qb[0], qb[1]); n++;
+      }
+    }
+    ctx.stroke();
+    if (inc.length) { ctx.globalAlpha = a * 0.42; ctx.beginPath(); for (i = 0; i < inc.length; i += 2) { ctx.moveTo(inc[i][0], inc[i][1]); ctx.lineTo(inc[i + 1][0], inc[i + 1][1]); } ctx.stroke(); }
+    r = hand && REFS[hand]; s = hand && BYNAME[hand];
+    if (r && s && !unborn(s) && (qa = oproj(s.p))) {
+      ctx.globalAlpha = a * 0.62; ctx.lineWidth = 1.3; ctx.beginPath();
+      for (i = 0; i < r.out.length; i++) { t = BYNAME[r.out[i].to]; if (!t || unborn(t)) continue; qb = oproj(t.p); if (!qb) continue; ctx.moveTo(qa[0], qa[1]); ctx.lineTo(qb[0], qb[1]); }
+      ctx.stroke();
+    }
+  }
+  function threadMarks(alpha) {   /* the far ends of the threads of the star in hand: a small ring on each, and the names of the first dozen in sight */
+    var a = alpha * clamp((SK.dim - DIMIN) / (1 - DIMIN), 0, 1), hand = picked ? picked.name : '', r = hand && REFS[hand]; if (!SHOW.threads || !r || inside || a < 0.02) return;
+    var i, t, q, shown = 0;
+    ctx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 5; ctx.strokeStyle = '#b7a4ff'; ctx.lineWidth = 1.5; ctx.fillStyle = '#ddd3ff';
+    for (i = 0; i < r.out.length; i++) {
+      t = BYNAME[r.out[i].to]; if (!t || unborn(t)) continue; q = oproj(t.p); if (!q || q[0] < -10 || q[0] > W + 10 || q[1] < -10 || q[1] > H + 10) continue;
+      ctx.globalAlpha = a * 0.85; ctx.beginPath(); ctx.arc(q[0], q[1], 7, 0, TAU); ctx.stroke();
+      if (shown < 12 && SHOW.names) { ctx.globalAlpha = a * 0.9; ctx.fillText(t.name.length > 30 ? t.name.slice(0, 29) + '\u2026' : t.name, q[0], q[1] - 12); shown++; }
+    }
+    ctx.shadowBlur = 0;
+  }
+  function openStar(s, addr, far) {
+    picked = s; hideHint();
+    glideTo({ tgt: dest(s).slice(), dist: far ? (wide ? 1.4 : 1.2) : Math.min(orb.dist, wide ? 1.4 : 1.2) }, 1.4, ease);
+    var name = s.name, size = bytesOf(name);
+    ARRIVE = addr ? { name: name, addr: addr } : null;
+    elSName.textContent = name; elSMeta.textContent = metaOf(name); elStar.hidden = false; allButton(s); threadChips(name);
+    /* on a touch screen the click that follows the tap lands where the card has just appeared: for a third of a second the card
+       takes no presses, so the tap that opened it cannot also press its buttons */
+    elStar.style.pointerEvents = 'none'; clearTimeout(cardWake); cardWake = setTimeout(function () { elStar.style.pointerEvents = ''; }, 350);
+    elSWalk.hidden = true; walkLabel();
+    function mine() { return picked && picked.name === name; }
+    function walkLabel() {
+      var to = '';
+      if (ARRIVE && ARRIVE.name === name && BLOCKS[name]) { if (pathIn(BLOCKS[name], ARRIVE.addr)) to = ARRIVE.addr; else ARRIVE = null; }   /* an address that is not in the block is let go */
+      elSWalk.textContent = to ? 'Go in to ' + to : size > HEAVY ? 'Go in (' + kb(size) + ' to read)' : 'Go in';
+    }
+    function show(text, walkable) { if (mine()) { elSLine.textContent = text; elSWalk.hidden = !walkable; } }
+    function top(j) {
+      var line = tidy(sealed(j) ? '' : lineOf(j)).replace(/\s+/g, ' ').trim(), ok = !sealed(j);
+      if (sealed(j)) line = 'This block is sealed.'; else if (!line) line = 'Nothing is written at the top of this block.'; else if (line.length > 320) line = line.slice(0, 320).replace(/\s+\S*$/, '') + '\u2026';
+      LINES_READ[name] = [line, ok]; show(line, ok);
+    }
+    function readTop() { get(WIRE + '?block=' + encodeURIComponent(name) + '&spindle=0').then(top).catch(function () { show('Pscale could not be reached.', false); }); }
+    /* a block that is not heavy is read whole at the tap: its first line for the card, and the names in its words for its threads */
+    function whole(first) { fetchBlock(name).then(function (j) { if (first || LINES_READ[name] == null) top(j); if (mine()) { threadChips(name); walkLabel(); } }).catch(function () { if (first) readTop(); }); }
+    if (LINES_READ[name] != null) { show(LINES_READ[name][0], LINES_READ[name][1]); if (!REFS[name] && LINES_READ[name][1] && size <= THREAD_AUTO) whole(false); return; }
+    show('Reading\u2026', false);
+    if (size <= THREAD_AUTO) whole(true); else readTop();
+  }
+  function closeStar() { picked = null; elStar.hidden = true; ARRIVE = null; }
+  /* coming very close to a star by your own zoom opens it, unless it is a heavy one, which waits to be asked */
+  var MOON_NEAR = 0.3;
+  function nearestToCentre() { basis(); var best = null, bd = 70; B3.forEach(function (s) { var q = oproj(s.p); if (!q) return; var d = Math.hypot(q[0] - BAS.cx, q[1] - BAS.cy); if (d < bd) { bd = d; best = s; } }); return best; }
+  function maybeMoons() { if (inside || flying || orb.dist > MOON_NEAR) return; var s = picked || nearestToCentre(); if (s && bytesOf(s.name) <= HEAVY) walkBlock(s.name); }
+  /* every block is read whole, whatever its size, so that every place in it can be reached */
+  function walkBlock(name) {
+    function say(text) { if (picked && picked.name === name) { elSLine.textContent = text; elSWalk.hidden = true; } }
+    if (BLOCKS[name]) { if (!inside) enterBlock(name, BLOCKS[name]); return; }
+    if (READING[name]) return;
+    READING[name] = true; say(bytesOf(name) > HEAVY ? 'Reading the whole block, ' + kb(bytesOf(name)) + '\u2026' : 'Reading the block\u2026');
+    fetchBlock(name).then(function (j) {
+      delete READING[name];
+      if (sealed(j)) { say('This block is sealed.'); return; }
+      if (!inside) enterBlock(name, j);
+    }).catch(function () { delete READING[name]; if (picked && picked.name === name) { elSLine.textContent = 'Pscale could not be reached.'; elSWalk.hidden = false; } });
+  }
+  $('sclose').addEventListener('click', closeStar);
+  elSWalk.addEventListener('click', function () { if (picked) walkBlock(picked.name); });
+  function tendSky(t) {
+    var dt = Math.min(0.1, Math.max(0, t - lastSky)); lastSky = t;
+    if (CALM || flying) return;
+    if (inside) { orb.yaw += dt * 0.02; return; }
+    if (SHOW.turn && !glide && !Object.keys(pts).length && t - touchT > 3) orb.yaw += dt * 0.015;   /* left alone, the sky turns slowly */
+  }
+  function drawPicked(t) {
+    if (inside || !picked || flying) return;
+    var pq = oproj(picked.p); if (pq) { ctx.strokeStyle = 'rgba(232,201,138,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pq[0], pq[1], 17 + 2 * Math.sin(t * 2), 0, TAU); ctx.stroke(); }
+  }
+  var hintT = 0;
+  function showHint(text) { var e = $('hint'); e.textContent = text; e.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(hideHint, 14000); }
+  function hideHint() { clearTimeout(hintT); $('hint').classList.remove('on'); }
+
+  /* ── keys: among the stars, arrows turn and + and - zoom; in a block, digits choose (0 the heart), Enter goes in, Backspace climbs, Escape leaves ── */
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (e.metaKey || e.ctrlKey || e.altKey || (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))) return;
+    if (!inside) {
+      if (flying) return;
+      if (e.key === 'Escape') { if (!elShow.hidden) closeShow(); else if (!elStar.hidden) closeStar(); else if (RP) closeReplay(); else if (LIT) unlight(); return; }
+      if (e.key === '/') { e.preventDefault(); openFind(); return; }
+      if (e.key === 'a' || e.key === 'A') { e.preventDefault(); closeShow(); setArrangement(ARR === 'kin' ? 'galaxy' : 'kin'); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); orb.yaw += e.key === 'ArrowLeft' ? 0.08 : -0.08; touchT = now(); }
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); orb.pitch = clamp(orb.pitch + (e.key === 'ArrowUp' ? 0.06 : -0.06), -1.2, 1.45); touchT = now(); }
+      else if (e.key === '+' || e.key === '=' || e.key === '-') { e.preventDefault(); glide = null; orb.dist = clamp(orb.dist * (e.key === '-' ? 1.15 : 0.87), DMIN, dmax()); touchT = now(); maybeMoons(); }
+      else if (e.key === 'Enter' && picked && el === document.body) { e.preventDefault(); walkBlock(picked.name); }
+      return;
+    }
+    var ks = kids(path);
+    if (/^[0-9]$/.test(e.key)) { var d = Number(e.key); if (d ? ks.indexOf(d) >= 0 : heart(path)) { e.preventDefault(); if (sel === d && !M.cardFocus) goIn(); else mpick(d); } }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && ks.length) { e.preventDefault(); var i = ks.indexOf(sel); i = clamp((i < 0 ? 0 : i) + (e.key === 'ArrowRight' ? 1 : -1), 0, ks.length - 1); mpick(ks[i]); }
+    else if ((e.key === 'Enter' && el === document.body) || e.key === 'ArrowDown') { e.preventDefault(); goIn(); }
+    else if (e.key === 'Backspace' || e.key === 'ArrowUp') { e.preventDefault(); goUp(); }
+    else if (e.key === 'Escape') { e.preventDefault(); if (!M.tr) { path = []; M.cardKey = ''; } leaveBlock(); }
+  });
+
+  /* ── the frame ── */
+  var visible = true, raf = 0, lastF = 0;
+  function frameLoop() {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    var t = now(), dt = Math.min(0.1, Math.max(0, t - (lastF || t))); lastF = t;
+    moonsTick(Math.min(0.05, dt)); stepGlide(t); musicTick(); rpTick(dt); morphTick(t);
+    KB += ((ARR === 'kin' ? 1 : 0) - KB) * (1 - Math.exp(-dt * 1.8));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    tendSky(t); drawSky(t, 1); drawPicked(t);
+    if (inside) drawMoons();
+    raf = requestAnimationFrame(frameLoop);
+  }
+  function wake() { lastF = 0; if (!raf) raf = requestAnimationFrame(frameLoop); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && AC && soundOn && AC.state !== 'running') quiet(AC.resume()); if (!document.hidden && index && now() - lastRead > EVERY) refresh(); wake(); });
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; wake(); }).observe(stage);
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+
+  /* ── what the checks read ── */
+  window.theUniverse = {
+    state: function () { return { stars: B3.length, recent: RECENT.length, inside: inside, block: wb ? wb.name : '', floor: wb ? wb.floor : 0, path: path.slice(), sel: sel, tr: !!M.tr, flying: flying, dist: +orb.dist.toFixed(3), addr: $('paddr').textContent, line: $('pline').textContent, card: elStar.hidden ? '' : elSName.textContent + ' | ' + elSMeta.textContent + ' | ' + elSLine.textContent, walk: !elSWalk.hidden, hint: $('hint').classList.contains('on') ? $('hint').textContent : '', sound: soundOn, notice: !elNotice.hidden, hot: HOT.filter(function (s) { return serverNow() - s.wrote < HOT_S * 1000; }).map(function (s) { return s.name; }), present: PRES.map(function (p) { return { who: p.who, at: p.at, star: p.star ? p.star.name : '', ago: ago(serverNow() - p.when) }; }), presentBtn: $('present').hidden ? '' : $('present').textContent, count: $('ucount').textContent, written: LOG.written.slice(), readAgo: +(now() - lastRead).toFixed(0) }; },
+    refresh: function () { refresh(); },
+    names: function () { return { someone: Object.keys(SOMEONE).length, groups: Object.keys(GROUP).length, keyed: B3.filter(function (s) { return s.key; }).length, lit: LIT ? { key: LIT.key, n: LIT.n, lines: LIT.lines.length } : null, chip: $('chip').hidden ? '' : $('chip').textContent, all: $('sall').hidden ? '' : $('sall').textContent, findOpen: !elFind.hidden }; },
+    search: function (t) { return search(t).map(function (f) { return f.group ? '[' + f.group + ' ' + f.n + ']' : f.star.name; }); },
+    keyFor: keyFor,
+    threads: function () { var total = 0, k; for (k in REFS) total += REFS[k].out.length; function texts(id) { return $(id).hidden ? [] : [].map.call($(id).querySelectorAll('button'), function (b) { return b.textContent; }); } return { read: Object.keys(REFS).length, lines: total, card: texts('sthreads'), place: texts('pthreads'), came: CAME, arrive: ARRIVE, auto: AUTO ? AUTO.slice() : null, walk: elSWalk.hidden ? '' : elSWalk.textContent }; },
+    refs: function (name) { var r = REFS[name]; return r ? r.out.map(function (o) { return o.to + (o.addr ? ' @ ' + o.addr : '') + ' x' + o.n; }) : null; },
+    follow: function (to, addr) { follow(to, addr); },
+    arrange: function (a) { if (a) setArrangement(a); return { arr: ARR, morph: !!MORPH, kb: +KB.toFixed(2), rim: +KIN.rim.toFixed(3), rings: KIN.rings.map(function (r) { return r.label + ' ' + r.r.toFixed(2); }), sectors: KIN.sectors.map(function (c) { return c.label + ' ' + Math.round(c.a0 * 180 / Math.PI) + '-' + Math.round(c.a1 * 180 / Math.PI) + ' deg, ' + c.n + ' stars in ' + c.groups; }), names: KIN.names.map(function (n) { return n.text; }), dist: +orb.dist.toFixed(2), pitch: +orb.pitch.toFixed(2), checked: [].map.call(arrBtns, function (b) { return b.getAttribute('data-arr') + ':' + b.getAttribute('aria-checked'); }) }; },
+    where: function (name) { var s = starOf(name); if (!s) return null; var d = s.pk || [0, 0, 0]; return { key: s.key, born: s.born ? new Date(s.born).toISOString().slice(0, 10) : '', kinR: +Math.hypot(d[0], d[2]).toFixed(3), kinDeg: +((Math.atan2(d[2], d[0]) * 180 / Math.PI + 360) % 360).toFixed(1), at: s.p.map(function (v) { return +v.toFixed(3); }), galaxy: s.pg.map(function (v) { return +v.toFixed(3); }) }; },
+    born: function () { return { stamped: BORN.length, first: BORN.length ? new Date(BORN[0]).toISOString() : '', newborn: NEWBORN.length, arrived: LOG.born.slice(), replay: RP ? { x: +RP.x.toFixed(3), playing: RP.playing, label: $('twhen').textContent, btn: $('tplay').textContent, drawn: B3.filter(function (s) { return !unborn(s); }).length } : null }; },
+    scrub: function (x) { if (RP) { RP.playing = false; rpSet(x); } },
+    pretendBorn: function (name) { var j = JSON.parse(JSON.stringify(index)); j.now = { iso: new Date(serverNow()).toISOString() }; j.blocks.push(name); j.touched[name] = j.born[name] = j.now.iso; j.bytes[name] = 1200; applyIndex(j); },
+    show: function () { return { open: !elShow.hidden, on: JSON.parse(JSON.stringify(SHOW)) }; },
+    pretend: function (touched, present) { if (touched) { var j = JSON.parse(JSON.stringify(index)); j.now = { iso: new Date(serverNow()).toISOString() }; touched.forEach(function (n) { j.touched[n] = j.now.iso; }); applyIndex(j); } if (present) { PRES_RAW = present.map(function (p) { return { who: p.who, at: p.at, when: serverNow() - (p.minutes || 0) * 60000 }; }); placePresence(); } },
+    star: function (name) { basis(); var s = starOf(name), q = s && oproj(s.p); return q ? { x: q[0], y: q[1], z: q[2] } : null; },
+    look: function (name) { var s = starOf(name); if (s) { orb.tgt = s.p.slice(); orb.dist = 1.2; BAS = null; } return !!s; },
+    moons: function () { return { kids: inside ? kids(path) : [], heart: inside ? heart(path) : false, hits: M.hits.map(function (h) { return { k: h.k, has: h.has, x: Math.round(h.x), y: Math.round(h.y), r: Math.round(h.r) }; }) }; },
+    deepest: function () { if (!wb) return null; var best = []; (function walk(n, p) { if (p.length > best.length) best = p.slice(); if (!n || typeof n !== 'object' || sealed(n) || p.length > 60) return; for (var d = 0; d <= 9; d++) { var c = n[keyOf(d)]; if (c != null && (d || (typeof c === 'object' && heartOfNode(n)))) walk(c, p.concat([d])); } })(wb.root, []); return best; }
+  };
+
+  resize(); readIndex(); wake();
+})();
+</script>
+<script>
+/* ── The Approach, the game (spine:the-approach): the universe stays open; a listener keeps one line a night into their book.
+      It reads the universe only through window.theUniverse, so the walking, the moons and the threads are untouched. ── */
+(function () {
+  'use strict';
+  var U = window.theUniverse; if (!U) return;
+  var WIRE = 'https://beach.happyseaurchin.com/.well-known/pscale-beach';
+  var CALM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id) { return document.getElementById(id); }
+  function load(k, d) { try { var v = localStorage.getItem('approach.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem('approach.' + k, JSON.stringify(v)); } catch (e) { /* kept for this visit only */ } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var ROLES = [
+    { id: 'keeper', name: 'The radio keeper', line: 'Keeps an old valve radio going on a headland.', way: 'mending' },
+    { id: 'engineer', name: 'The young engineer', line: 'Listens to deep space for a living.', way: 'listening' },
+    { id: 'nurse', name: 'The night nurse', line: 'Sits with people through the long hours.', way: 'talking' },
+    { id: 'copyist', name: 'The copyist', line: 'Copies faces by hand so someone remembers them.', way: 'mending' },
+    { id: 'ferryman', name: 'The ferryman', line: 'Takes the boat across in all weathers.', way: 'carrying' }
+  ];
+  var me = load('me', null), book = load('book', []), acts = load('acts', {}), guide = load('guide', { star: false, inside: false, kept: false, done: false });
+
+  function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function night() {
+    if (!me) return 1;
+    var a = new Date(me.first), b = new Date();
+    var n = Math.floor((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000) + 1;
+    return Math.max(1, Math.min(81, n));
+  }
+  function keptTonight() { return acts[dayKey(new Date())] === 'keep'; }
+  function renderNight() {
+    var t = 'Night ' + night() + ' of 81 · ' + (keptTonight() ? 'tonight’s moment is kept' : 'tonight, keep one moment');
+    $('gnight').textContent = t; $('gnightm').textContent = t;
+  }
+  function renderGuide() {
+    var g = $('gguide');
+    g.hidden = !me || guide.done;
+    $('gstep1').classList.toggle('done', guide.star);
+    $('gstep2').classList.toggle('done', guide.inside);
+    $('gstep3').classList.toggle('done', guide.kept);
+    $('gguide-title').textContent = 'Night ' + night();
+  }
+
+  // ---- a soft sound for keeping, only when the universe's sound is on ----
+  var AC = null;
+  function chime(digits) {
+    if (!U.state().sound) return;
+    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    var t = AC.currentTime;
+    function pip(f, at, dur, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f; v.gain.setValueAtTime(0, t + at); v.gain.linearRampToValueAtTime(g, t + at + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(v); v.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.05); }
+    String(digits || '').split('').forEach(function (c, i) { pip(523 + Number(c) * 40, i * 0.13, 0.14, 0.08); });
+    pip(784, 1.5, 1.8, 0.12); pip(784 * 2.76, 1.5, 0.6, 0.03);
+  }
+
+  // ---- the card on paper: the keeper's telling, the book ----
+  var timers = [];
+  function closeCard() { timers.forEach(clearTimeout); timers = []; var c = $('gcard'); c.hidden = true; c.textContent = ''; }
+  function openCard() { closeCard(); var c = $('gcard'); c.hidden = false; c.scrollTop = 0; return c; }
+  function revealLines(card, lines) {
+    lines.forEach(function (l, i) {
+      var p = el('p', 'gln' + (l.cls ? ' ' + l.cls : ''), l.text); card.appendChild(p);
+      timers.push(setTimeout(function () { p.classList.add('on'); }, CALM ? 0 : 250 + i * 1300));
+    });
+    return CALM ? 0 : 250 + lines.length * 1300;
+  }
+  function excerpt(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; }
+
+  function telling(page) {
+    var card = openCard();
+    card.appendChild(el('p', 'gbrow', 'The keeper · night ' + page.night));
+    var left = 81 - page.night;
+    var after = revealLines(card, [
+      { text: me.name + ' kept a moment tonight, from ' + page.block + (page.addr ? ' at ' + page.addr : '') + '.' },
+      { text: '“' + excerpt(page.line, 220) + '”', cls: 'gquote' },
+      { text: 'The link carried its ten digits: ' + page.digits + '.' },
+      { text: 'It is in your book now, chosen by hand, not by the Archive.' },
+      { text: left > 0 ? 'Far out, something is ' + left + (left === 1 ? ' night' : ' nights') + ' away. Come back tomorrow night and keep another.' : 'Tonight it arrives.' }
+    ]);
+    timers.push(setTimeout(function () {
+      var row = el('div', 'grow');
+      var b1 = el('button', 'gbtn gyes', 'My book'); b1.type = 'button'; b1.addEventListener('click', showBook);
+      var b2 = el('button', 'gbtn', 'Back to the sky'); b2.type = 'button'; b2.addEventListener('click', closeCard);
+      row.appendChild(b1); row.appendChild(b2); card.appendChild(row);
+      card.appendChild(el('p', 'gsmall', 'Until tomorrow night the whole sky is still yours to walk.'));
+    }, after));
+  }
+
+  function showBook() {
+    var card = openCard();
+    card.appendChild(el('p', 'gbrow', (me ? me.name + '’s' : 'Your') + ' book'));
+    if (!book.length) card.appendChild(el('p', 'gln on', 'Empty so far. Walk into any star, find a line that matters to you, and keep it.'));
+    book.slice().reverse().forEach(function (pg) {
+      var d = el('div', 'gentry');
+      d.appendChild(el('p', 'gwhere', 'Night ' + pg.night + ' · ' + pg.block + (pg.addr ? ' · ' + pg.addr : '')));
+      d.appendChild(el('p', 'gquote', excerpt(pg.line, 320)));
+      d.appendChild(el('p', 'gdig', pg.digits));
+      var go = el('button', 'gbtn', 'Go there'); go.type = 'button'; go.style.marginTop = '8px';
+      go.addEventListener('click', function () { closeCard(); U.follow(pg.block, pg.addr || ''); });
+      d.appendChild(go); card.appendChild(d);
+    });
+    card.appendChild(el('p', 'gsmall', 'Your book is kept in this browser for now. Keeping it on the beach, under your own key, comes next.'));
+    var row = el('div', 'grow'), c = el('button', 'gbtn', 'Close'); c.type = 'button'; c.addEventListener('click', closeCard); row.appendChild(c); card.appendChild(row);
+  }
+
+  // ---- keeping a line: the place you stand on, or a star's own first line ----
+  var pending = null;
+  function settledLine(then) {
+    var last = U.state().line, still = 0, tries = 0;
+    var iv = setInterval(function () {
+      var now = U.state().line; tries++;
+      if (now === last) still++; else { still = 0; last = now; }
+      if (still >= 3 || tries > 30) { clearInterval(iv); then(now); }
+    }, 90);
+  }
+  function placeItem(line) {
+    var s = U.state(), parts = (s.addr || '').split(' · ');
+    var addr = parts.length > 1 ? parts[1].split('  ')[0].trim() : '';
+    return { block: s.block, addr: addr, line: line };
+  }
+  function cardItem() { var parts = (U.state().card || '').split(' | '); return { block: parts[0], addr: '', line: parts.slice(2).join(' | ') }; }
+  function keep(item) {
+    if (!item || !item.line || keptTonight()) return;
+    if (!me) { pending = item; showMaker(); return; }
+    acts[dayKey(new Date())] = 'keep'; save('acts', acts);
+    guide.kept = true; save('guide', guide);
+    renderNight(); renderGuide(); tick(true);
+    var n = night();
+    fetch(WIRE, { headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) { return j && j.now && j.now.address; })
+      .catch(function () { return null; })
+      .then(function (digits) {
+        digits = digits || String(Date.now()).slice(-10);
+        var page = { night: n, block: item.block, addr: item.addr, line: item.line, digits: digits, at: new Date().toISOString() };
+        book.push(page); save('book', book);
+        chime(digits); telling(page);
+        if (guide.star && guide.inside) { guide.done = true; save('guide', guide); }
+        renderGuide();
+      });
+  }
+  $('gkeep').addEventListener('click', function () { settledLine(function (line) { keep(placeItem(line)); }); });
+  $('gkeeps').addEventListener('click', function () { keep(cardItem()); });
+
+  // ---- the listener ----
+  var chosen = null;
+  function showMaker() {
+    $('gintro').hidden = true; $('gmaker').hidden = false;
+    var box = $('groles'); box.textContent = '';
+    ROLES.forEach(function (r) {
+      var b = el('button', 'grole'); b.type = 'button'; b.id = 'grole-' + r.id; b.setAttribute('aria-pressed', 'false');
+      b.appendChild(el('b', '', r.name)); b.appendChild(el('span', '', r.line)); b.appendChild(el('em', '', 'Good at ' + r.way));
+      b.addEventListener('click', function () { box.querySelectorAll('.grole').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', 'true'); chosen = r.id; check(); });
+      box.appendChild(b);
+    });
+    setTimeout(function () { $('gname').focus(); }, 60);
+  }
+  function check() { $('gbegin').disabled = !($('gname').value.trim() && chosen); }
+  $('gname').addEventListener('input', check);
+  $('gbegin').addEventListener('click', function () {
+    me = { name: $('gname').value.trim().split(/\s+/)[0], role: chosen, first: new Date().toISOString() }; save('me', me);
+    $('gmaker').hidden = true; renderNight(); renderGuide();
+    if (pending) { var p = pending; pending = null; keep(p); }
+  });
+  $('gstart').addEventListener('click', function () { save('seen', true); if (!me) showMaker(); else $('gintro').hidden = true; });
+  $('glook').addEventListener('click', function () { save('seen', true); $('gintro').hidden = true; });
+  $('gbook').addEventListener('click', function () { if (!$('gcard').hidden) closeCard(); else showBook(); });
+
+  // ---- watching the universe: the Keep buttons, and the first night's three steps ----
+  function tick(force) {
+    var s = U.state();
+    if (s.card && !s.inside && !guide.star) { guide.star = true; save('guide', guide); renderGuide(); }
+    if (s.inside && !guide.inside) { guide.inside = true; save('guide', guide); renderGuide(); }
+    var can = !keptTonight();
+    var line = (s.line || '').trim(), k = $('gkeep');
+    var keepable = s.inside && !s.tr && line && line !== 'Nothing is written here.' && line !== s.block;
+    k.hidden = !keepable; k.disabled = !can; k.textContent = can ? 'Keep' : 'Kept tonight';
+    var parts = s.card ? s.card.split(' | ') : null, ks = $('gkeeps');
+    ks.hidden = !(parts && parts[2] && !s.inside); ks.disabled = !can; ks.textContent = can ? 'Keep this line' : 'Kept tonight';
+  }
+  setInterval(tick, 350);
+
+  renderNight(); renderGuide(); tick();
+  if (!load('seen', false)) $('gintro').hidden = false;
+  window.theApproach = { state: function () { return { me: me, book: book.slice(), acts: acts, guide: guide, card: $('gcard').hidden ? '' : $('gcard').textContent, keep: !$('gkeep').hidden, keepStar: !$('gkeeps').hidden }; } };
+})();
+</script>
+
+<noscript><img class="counted" src="https://matthewbushell.goatcounter.com/count?p=/listen/" alt=""></noscript>
+</body>
+</html>
