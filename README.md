@@ -15,6 +15,10 @@ the beach too, at `spine:life-work` 8. It is not copied here.
   the reader's browser; its plan is on the beach at `film:the-approach` 6.5.
   `universe.html` is carried the same way to `/universe/`: the film page's live sky and moons alone, with no film and
   no dial, every block read whole and walked as deep as it goes (a nested underscore opens as a place's heart).
+  `listen.html` is carried the same way to `/listen/`: The Approach as a game (its design is on the beach at
+  `spine:the-approach`). It is the universe page, untouched, with a game laid over it that reads the universe only through
+  `window.theUniverse`: a listener, one line kept a night from any place in any block, the keeper's telling, and a book
+  kept in the reader's browser for now.
 - `the-approach/` — what the film's page plays, copied beside the page by the generator, in the folders of the working
   piece it was ported from (the Claude artifact 'The Approach: the radio'): `clips/` (Mara's and Tom's own moving
   pictures), `poster/` (each clip's first frame), `nar/` (the narrator: the opening o1 to o9, the story r1 to r8,
