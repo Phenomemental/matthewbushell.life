@@ -181,6 +181,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gwhisper small{display:block;font:normal 500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#9fb2d9;margin-bottom:3px;overflow-wrap:anywhere}
 .gpad{position:absolute;z-index:12;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
 .gpad .ubtn{pointer-events:auto}
+.gdock{position:absolute;z-index:12;left:calc(12px + env(safe-area-inset-left));right:calc(76px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}
+.gdock>div{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:100%;padding:6px 6px 6px 16px;border-radius:32px;background:rgba(8,12,24,.8);border:1px solid rgba(234,223,196,.35)}
+.gdockt{min-width:0;margin:0 6px 0 0;font:500 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;color:#efe6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gdockt small{display:block;font-size:10px;letter-spacing:.14em;color:#9fd8ff}
+.gdock .ubtn{min-height:44px;flex:none;padding:0 16px}
+.gfade{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s ease;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 44%,#fffdf6 0%,#f4ecda 45%,#d9d3c6 100%);font:italic 21px "Cormorant Garamond","EB Garamond",Georgia,serif;color:#5a4a33}
+.gfade.on{opacity:1;pointer-events:auto}
+.gfade.quick{transition:opacity .45s ease}
 .gkeys{position:absolute;z-index:11;left:calc(14px + env(safe-area-inset-left));bottom:calc(80px + env(safe-area-inset-bottom));margin:0;pointer-events:none;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;line-height:1.9;color:#cdbf9f;opacity:.8;text-shadow:0 0 6px #000}
 .gkeys b{display:inline-block;min-width:1.4em;padding:0 5px;margin-right:4px;border:1px solid rgba(234,223,196,.45);border-radius:4px;color:#fff3d6;font-weight:500;text-align:center}
 .gkeys span{margin-right:14px;white-space:nowrap}
@@ -234,10 +242,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     <button type="button" role="radio" aria-checked="false" data-arr="kin">Time and kin<small>out from the centre, when it was born; round the circle, whose it is</small></button>
   </div>
   <h2>SHOW</h2>
-  <label><input type="checkbox" role="switch" data-show="ripples"><span class="udot" style="border:1.5px solid #ffd9a0"></span><span>Being written<small>rings on stars written in the last ten minutes</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="ripples"><span class="udot" style="border:1.5px solid #ffd9a0"></span><span>Being written<small>rings on stars written in the last hour</small></span></label>
   <label><input type="checkbox" role="switch" data-show="glow"><span class="udot" style="background:#ffc478;box-shadow:0 0 8px #ffc478"></span><span>Recently written<small>a glow on stars written in the last three days</small></span></label>
   <label><input type="checkbox" role="switch" data-show="born"><span class="udot" style="background:linear-gradient(#fff,#fff) center/100% 1.5px no-repeat,linear-gradient(#fff,#fff) center/1.5px 100% no-repeat;border-radius:0"></span><span>Newly born<small>a spark on stars that arrived in the last day</small></span></label>
-  <label><input type="checkbox" role="switch" data-show="present"><span class="udot" style="border:2px solid #78ebe1"></span><span>Who is present<small>anyone who has said they are here</small></span></label>
+  <label><input type="checkbox" role="switch" data-show="present"><span class="udot" style="border:2px solid #78ebe1"></span><span>Who is present<small>anyone writing in the last hour, or who has said they are here</small></span></label>
   <label><input type="checkbox" role="switch" data-show="threads"><span class="udot" style="background:#b7a4ff;height:2px;border-radius:1px"></span><span>Threads<small>lines from a block you have opened to the blocks its words name</small></span></label>
   <label><input type="checkbox" role="switch" data-show="names"><span class="udot" style="background:#cdbf9f;border-radius:2px;height:3px"></span><span>Names<small>on the stars nearest you</small></span></label>
   <label><input type="checkbox" role="switch" data-show="compass"><span class="udot" style="border:1px solid #8fa2e8"></span><span>Compass<small>rings of time and names round the rim, in Time and kin</small></span></label>
@@ -295,11 +303,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <p class="gsay" id="gsay" aria-live="polite" hidden></p>
 <p class="gwhisper" id="gwhisper" aria-live="polite" hidden></p>
 <div class="gthr" id="gthr" role="slider" tabindex="0" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" hidden><div class="gthr-fill" id="gthr-fill"></div><span class="gthr-lab" id="gthr-lab">35%</span><span class="gthr-hold">STOP</span></div>
-<p class="gkeys" id="gkeys" hidden><span><b>W</b>faster</span><span><b>S</b>slower</span><span><b>1</b>&ndash;<b>9</b>set speed</span><span><b>Space</b>stop</span><br><span><b>&larr;</b><b>&rarr;</b>turn</span><span><b>&uarr;</b><b>&darr;</b>climb, dive</span><span><b>Enter</b>walk a star</span><span><b>Esc</b>leave</span></p>
+<p class="gkeys" id="gkeys" hidden><span><b>W</b>faster</span><span><b>S</b>slower</span><span><b>1</b>&ndash;<b>9</b>set speed</span><span><b>Space</b>stop</span><br><span><b>&larr;</b><b>&rarr;</b>turn</span><span><b>&uarr;</b><b>&darr;</b>climb, dive</span><span><b>Enter</b>go in, when docked</span><span><b>Esc</b>leave</span></p>
 <div class="gpad" id="gpad" hidden>
   <button type="button" class="ubtn gland" id="gland" hidden>Go in</button>
   <span></span>
 </div>
+<div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
+<div class="gfade" id="gfade" aria-live="polite"></div>
 <section class="gscreen" id="gintro" hidden>
   <div class="gin">
     <p class="gtitle">THE APPROACH</p>
@@ -370,7 +380,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         it ripples for ten minutes, and what was kept of it is let go so the next walk reads it fresh. Beside the index, the beach's
         presence block: one slot per agent, overwritten by its heartbeat, saying who stands at which block. Reading leaves no trace
         on the beach, so only those who have said they are here can be shown. ── */
-  var EVERY = 60, polling = 0, idxNow = 0, idxPerf = 0, lastRead = 0, HOT = [], HOT_S = 600, PRES_RAW = [], PRES = [], PRES_H = 6, presI = 0;
+  var EVERY = 60, polling = 0, idxNow = 0, idxPerf = 0, lastRead = 0, HOT = [], HOT_S = 3600, PRES_RAW = [], PRES = [], PRES_H = 6, presI = 0;
   function serverNow() { return idxNow + (performance.now() - idxPerf); }
   function applyIndex(j) {
     var old = index && index.touched, changed = [], n, had = null, fresh = [];
@@ -401,12 +411,36 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }).catch(function () { /* the last reading stands */ });
   }
   /* each one present is stood on the star of the block they name; a place inside a block stands on that block's star */
-  function placePresence() {
+  /* writing is being here: whoever wrote a block in the last hour stands at the block they wrote last. A block is theirs when a part
+     of its name is a handle with a passport on the beach (now:weft, daily:weft) */
+  var HANDLES = null, HANDLES_N = 0;
+  function ownerOf(name) {
+    if (!HANDLES || HANDLES_N !== B3.length) { HANDLES = {}; HANDLES_N = B3.length; B3.forEach(function (s) { if (s.name.indexOf('passport:') === 0) HANDLES[s.name.slice(9)] = 1; }); }
+    var parts = String(name).split(':'); for (var i = parts.length - 1; i >= 0; i--) if (HANDLES[parts[i]]) return parts[i];
+    return '';
+  }
+  function writers() {
+    var t = serverNow(), last = {};
+    B3.forEach(function (s) { if (!s.wrote || t - s.wrote > 3600000) return; var who = ownerOf(s.name); if (who && (!last[who] || last[who].when < s.wrote)) last[who] = { who: who, at: s.name, when: s.wrote, wrote: true }; });
+    return Object.keys(last).map(function (k) { return last[k]; });
+  }
+  function liveSummary(k) {
     var t = serverNow();
-    PRES = PRES_RAW.filter(function (p) { return p.when && t - p.when < PRES_H * 3600000 && t - p.when > -600000; }).map(function (p) {
+    if (k === 'ripples') {
+      if (HOT.length) return HOT.length + (HOT.length === 1 ? ' star' : ' stars') + ' written in the last hour: ' + HOT.slice().sort(function (a, b) { return b.wrote - a.wrote; }).slice(0, 3).map(function (s) { return s.name; }).join(', ') + (HOT.length > 3 ? ' and more' : '') + '.';
+      var newest = B3.reduce(function (a, s) { return s.wrote > (a ? a.wrote : 0) ? s : a; }, null);
+      return 'Nothing written in the last hour.' + (newest ? ' The last: ' + newest.name + ', ' + ago(t - newest.wrote) + '.' : '');
+    }
+    var on = PRES.filter(function (p) { return p.star; });
+    return on.length ? on.length + ' here: ' + on.slice(0, 4).map(function (p) { return p.who + (p.wrote ? ' (writing ' + p.star.name + ')' : ''); }).join(', ') + '.'
+                     : 'No one here in the last hour. Being here means writing a block, or an agent saying it is here.';
+  }
+  function placePresence() {
+    var t = serverNow(), seen = {};
+    PRES = PRES_RAW.concat(writers()).sort(function (a, b) { return b.when - a.when; }).filter(function (p) { if (seen[p.who]) return false; seen[p.who] = 1; return true; }).filter(function (p) { return p.when && t - p.when < PRES_H * 3600000 && t - p.when > -600000; }).map(function (p) {
       var nm = p.at, s = starOf(nm);
       while (!s && nm.lastIndexOf(':') > 0) { nm = nm.slice(0, nm.lastIndexOf(':')); s = starOf(nm); }
-      return { who: p.who, at: p.at, when: p.when, star: s };
+      return { who: p.who, at: p.at, when: p.when, star: s, wrote: !!p.wrote };
     });
     var b = $('present'); b.hidden = !SHOW.present || !PRES.some(function (p) { return p.star; }); b.textContent = 'Present: ' + PRES.length;
     if (B3.length) $('ucount').textContent = B3.length.toLocaleString('en-GB') + ' stars, read live' + (PRES.length && SHOW.present ? ' · ' + PRES.length + ' present' : '');
@@ -441,6 +475,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   var SPR = [sprite('rgba(255,255,255,1)', 'rgba(170,196,255,.2)'), sprite('rgba(255,250,240,1)', 'rgba(255,214,170,.2)'), sprite('rgba(232,240,255,1)', 'rgba(140,170,255,.22)')];
   var SPR_NEW = sprite('rgba(255,246,226,1)', 'rgba(255,196,120,.4)'), RECENT = [], RECENT_K = 0.55, RECENT_H = 72;
+  var GCORE = (function () { var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(226,236,255,.95)'); gr.addColorStop(0.72, 'rgba(160,188,255,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c; })();   /* a giant's bright core */
   function skyR(s) { return 1.2 + 2.2 * Math.pow(s.mass || 1, 0.8); }   /* a star's drawn size in the sky, from its mass */
   function beachStars() {
     var prev = null; if (MORPH) { prev = {}; B3.forEach(function (s0) { prev[s0.name] = s0; }); }   /* stars in flight between arrangements carry on from where they are */
@@ -674,10 +709,18 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     for (i = 0; i < B3.length; i++) {
       s = B3[i]; if (RP && s.born > RP.T) continue;
-      q = oproj(s.p); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+      q = oproj(s.p); var mg = s.mass >= 3.5 ? 240 : 30; if (!q || q[0] < -mg || q[0] > W + mg || q[1] < -mg || q[1] > H + mg) continue;
       if (LIT) { var nr2 = Math.min(6, 1.1 / Math.max(q[2], 0.05)), r2 = skyR(s) * (0.55 + nr2 * 0.45) * (wide ? 1 : 1.3) * (s.lit ? 1.7 : 1); ctx.globalAlpha = Math.min(1, alpha * (s.lit ? 1 : 0.16)); ctx.drawImage(s.lit ? SPR[1] : SPR[s.tint], q[0] - r2, q[1] - r2, r2 * 2, r2 * 2); if (s.lit && (q[2] < 0.9 || LIT.n <= 14)) NAMED.push([q[2], q[0], q[1] + r2 * 0.5 + 15, s.name]); continue; }
       var near = Math.min(6, 1.1 / Math.max(q[2], 0.05)), tw = 0.86 + 0.14 * Math.sin(t * s.sp + s.ph);
       var rad = skyR(s) * (0.55 + near * 0.45) * (wide ? 1 : 1.3);
+      if (s.mass >= 3.5) {   /* a giant, as in flight: its true size for how far it is, a bright core, a soft halo, and its name and weight */
+        var gb = BAS || basis(), gr = Math.max(rad, Math.min(H * 0.4, 0.0044 * s.mass * gb.S / q[2])), gp = gr * (CALM ? 1 : 1 + 0.03 * Math.sin(t * 0.8 + i));
+        ctx.globalAlpha = Math.min(0.14, alpha * 0.16); ctx.drawImage(SPR[s.tint], q[0] - gp * 6, q[1] - gp * 6, gp * 12, gp * 12);
+        ctx.globalAlpha = Math.min(1, alpha * 0.85 * tw); ctx.drawImage(SPR[s.tint], q[0] - gp * 3, q[1] - gp * 3, gp * 6, gp * 6);
+        ctx.globalAlpha = Math.min(1, alpha * (0.65 + 0.35 * tw)); ctx.drawImage(GCORE, q[0] - gp, q[1] - gp, gp * 2, gp * 2);
+        if (q[2] < 1.7 && gp > 3) NAMED.push([q[2] * 0.36, q[0], q[1] + gp + 16, s.name + ' \u00b7 ' + kb(s.size)]);
+        continue;
+      }
       ctx.globalAlpha = Math.min(1, alpha * Math.min(1, 0.38 + s.br * 0.55) * tw);
       ctx.drawImage(SPR[s.tint], q[0] - rad, q[1] - rad, rad * 2, rad * 2);
       if (q[2] < 0.62) NAMED.push([q[2], q[0], q[1] + rad * 0.5 + 15, s.name]);
@@ -709,7 +752,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     ctx.globalCompositeOperation = 'source-over';
     var tS = serverNow();
-    if (SHOW.ripples && !RP) for (i = 0; i < HOT.length; i++) {   /* written in the last ten minutes: two rings spreading from the star, fainter as the writing recedes */
+    if (SHOW.ripples && !RP) for (i = 0; i < HOT.length; i++) {   /* written in the last hour: two rings spreading from the star, fainter as the writing recedes */
       s = HOT[i]; var hk = 1 - (tS - s.wrote) / (HOT_S * 1000); if (hk <= 0) continue;
       q = oproj(s.p); if (!q || q[0] < -60 || q[0] > W + 60 || q[1] < -60 || q[1] > H + 60) continue;
       for (var w2 = 0; w2 < 2; w2++) { var ph = CALM ? 0.35 + w2 * 0.4 : ((t * 0.45 + s.ph + w2 * 0.5) % 1); ctx.globalAlpha = alpha * (1 - ph) * (0.25 + 0.75 * hk); ctx.strokeStyle = '#ffd9a0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(q[0], q[1], 6 + ph * (16 + 14 * hk), 0, TAU); ctx.stroke(); }
@@ -721,7 +764,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         var pk = clamp(1 - (tS - P.when) / (PRES_H * 3600000), 0, 1), pa = alpha * (0.35 + 0.65 * pk), pr = 12 + 2 * Math.sin(t * 2.2 + i);
         ctx.globalAlpha = pa; ctx.strokeStyle = '#78ebe1'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], pr, 0, TAU); ctx.stroke();
         ctx.fillStyle = '#78ebe1'; ctx.beginPath(); ctx.arc(q[0], q[1] - pr - 7, 3, 0, TAU); ctx.fill();
-        ctx.fillStyle = '#d6fffa'; ctx.fillText((P.who.length > 24 ? P.who.slice(0, 23) + '…' : P.who) + ' · ' + ago(tS - P.when), q[0], q[1] - pr - 16);
+        ctx.fillStyle = '#d6fffa'; ctx.fillText((P.who.length > 24 ? P.who.slice(0, 23) + '…' : P.who) + (P.wrote ? ' · writing · ' : ' · ') + ago(tS - P.when), q[0], q[1] - pr - 16);
       }
       ctx.shadowBlur = 0;
     }
@@ -823,6 +866,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       taken: function (t) { var ts = tones(t, 57, 72); ep(ts[ts.length - 1], t, 0.055, 0.9, 0); ep(ts[Math.max(0, ts.length - 3)], t + 0.5, 0.05, 1.8, 0); },
       archive: function (t) { ep(tones(t, 43, 56)[0], t, 0.065, 2.2, 0); },
       lane: function (t) { pad(tones(t, 60, 72).slice(0, 2), t, 2.4, 0.03); },
+      dock: function (t) { var ts = tones(t, 48, 64); ep(ts[0], t, 0.06, 0.5, 0); ep(ts[2] || ts[1], t + 0.12, 0.055, 1.2, 0); },
+      dive: function (t) { tones(t, 67, 96).forEach(function (m, i) { box(m, t + i * 0.07, 0.05, (i % 2 ? 0.3 : -0.3)); }); pad(tones(t, 55, 67), t, 2.2, 0.03); },
       low: function (t) { var ts = tones(t, 55, 67); ep(ts[1] || ts[0], t, 0.05, 0.6, 0); ep(ts[0], t + 0.32, 0.05, 1.2, 0); },
       keep: function (t, x) { var ds = String(x.digits || '').replace(/\D/g, '').split(''); ds.forEach(function (c, i) { box(ftom(note(5 + Number(c))), t + i * 0.16, 0.05, 0); }); var ts = tones(t, 72, 88); box(ts[ts.length - 1], t + ds.length * 0.16 + 0.4, 0.075, 0); ep(ts[0], t + ds.length * 0.16 + 0.4, 0.05, 1.8, 0); }
     };
@@ -1034,7 +1079,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     pip(392, 0.05, 0.5); pip(587, 0.05, 0.6, 0.25); pip(784, 0.04, 0.8, 0.5);
   }
   /* from a star's top, Up folds the moons back into the star and returns to the sky */
-  function leaveBlock(then) {
+  function leaveBlock(then, atOnce) {
     if (!inside) return;
     var name = wb.name; AUTO = null;
     function finish() {
@@ -1043,7 +1088,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       var s = starOf(name); glideTo({ tgt: (s ? dest(s) : orb.tgt).slice(), dist: 1.2, pitch: 0.6 }, 1.6, easeOut);
       if (typeof then === 'function') then();
     }
-    if (CALM) { finish(); return; }
+    if (CALM || atOnce) { finish(); return; }
     if (M.tr) return;
     M.cardFocus = true; pip(392, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14);
     M.tr = { A: 'sky', B: [], t0: performance.now(), dur: 1700, dir: -1, done: finish };
@@ -1070,7 +1115,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function goUp() {
     if (!inside || M.tr) return;
     AUTO = null;
-    if (!path.length) { leaveBlock(); return; }
+    if (!path.length) { if (BACK_FN) { BACK_FN(); return; } leaveBlock(); return; }
     pip(392, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14);
     var X = path.slice(), Fp = X.slice(0, -1), nx = mnode(X), d = X[X.length - 1];
     nx.ph = M.rot - performance.now() * 0.001 * nx.om;
@@ -1206,6 +1251,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     SHOW[k] = !!e.target.checked; touchT = now();
     try { localStorage.setItem('universe.show', JSON.stringify(SHOW)); } catch (err) { /* not kept, no matter */ }
     if (k === 'present') placePresence();
+    if ((k === 'ripples' || k === 'present') && SHOW[k]) showHint(liveSummary(k));   /* say what there is, or that there is nothing yet */
   });
   var elTime = $('time'), elTR = $('tr'), rpPip = 0;
   function bornBy(T) { var lo = 0, hi = BORN.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (BORN[mid] <= T) lo = mid + 1; else hi = mid; } return lo; }
@@ -1456,7 +1502,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   });
 
   /* ── the frame ── */
-  var visible = true, raf = 0, lastF = 0, HOLD = false, TOPS = {}, BACKTO = '';
+  var visible = true, raf = 0, lastF = 0, HOLD = false, TOPS = {}, BACKTO = '', BACK_FN = null;
   function frameLoop() {
     raf = 0;
     if (!visible || document.hidden || HOLD) return;
@@ -1499,8 +1545,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     pretend: function (touched, present) { if (touched) { var j = JSON.parse(JSON.stringify(index)); j.now = { iso: new Date(serverNow()).toISOString() }; touched.forEach(function (n) { j.touched[n] = j.now.iso; }); applyIndex(j); } if (present) { PRES_RAW = present.map(function (p) { return { who: p.who, at: p.at, when: serverNow() - (p.minutes || 0) * 60000 }; }); placePresence(); } },
     star: function (name) { basis(); var s = starOf(name), q = s && oproj(s.p); return q ? { x: q[0], y: q[1], z: q[2] } : null; },
     look: function (name) { var s = starOf(name); if (s) { orb.tgt = s.p.slice(); orb.dist = 1.2; BAS = null; } return !!s; },
-    backTo: function (label) { BACKTO = label || ''; M.cardKey = ''; },
-    walk: function (name) { var s = starOf(name); if (!s || inside) return false; closeStar(); picked = s; orb.tgt = dest(s).slice(); orb.dist = 0.9; BAS = null; walkBlock(name); return true; },
+    backTo: function (label, fn) { BACKTO = label || ''; BACK_FN = label && typeof fn === 'function' ? fn : null; M.cardKey = ''; },
+    leave: function () { if (inside) leaveBlock(null, true); },
+    prefetch: function (name) { if (starOf(name)) quiet(fetchBlock(name)); },
+    live: function () {
+      return { written: HOT.map(function (s) { return { name: s.name, when: s.wrote, who: ownerOf(s.name) }; }),
+               present: PRES.filter(function (p) { return p.star; }).map(function (p) { return { who: p.who, at: p.star.name, when: p.when, wrote: p.wrote }; }), now: serverNow() };
+    },
+    walk: function (name, close) { var s = starOf(name); if (!s || inside) return false; closeStar(); picked = s; orb.tgt = dest(s).slice(); orb.dist = close ? 0.55 : 0.9; if (close) { orb.pitch = 0.5; glide = null; } BAS = null; walkBlock(name); return true; },   /* close: arriving from flight, already at the star; no zoom out and back */
     moons: function () { return { kids: inside ? kids(path) : [], heart: inside ? heart(path) : false, hits: M.hits.map(function (h) { return { k: h.k, has: h.has, x: Math.round(h.x), y: Math.round(h.y), r: Math.round(h.r) }; }) }; },
     deepest: function () { if (!wb) return null; var best = []; (function walk(n, p) { if (p.length > best.length) best = p.slice(); if (!n || typeof n !== 'object' || sealed(n) || p.length > 60) return; for (var d = 0; d <= 9; d++) { var c = n[keyOf(d)]; if (c != null && (d || (typeof c === 'object' && heartOfNode(n)))) walk(c, p.concat([d])); } })(wb.root, []); return best; }
   };
@@ -1734,6 +1786,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function sprite(rgb, n) { var c = document.createElement('canvas'); c.width = c.height = n; var g = c.getContext('2d'), r = n / 2, gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.14, 'rgba(' + rgb + ',.85)'); gr.addColorStop(0.45, 'rgba(' + rgb + ',.16)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); return c; }
   function coreSprite(a, b) { var c = document.createElement('canvas'); c.width = c.height = 128; var g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, a); gr.addColorStop(0.72, b); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c; }
   var CORE = coreSprite('rgba(220,232,255,.95)', 'rgba(150,180,255,.3)'), CORE_LIT = coreSprite('rgba(255,236,196,.95)', 'rgba(255,196,120,.32)'), CORE_TAKEN = coreSprite('rgba(150,154,168,.9)', 'rgba(90,94,108,.3)');
+  function agoTxt(ms) { var m = Math.round(ms / 60000); return m < 2 ? 'just now' : m < 90 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
   function fmtSize(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.round(n / 1000) + ' KB'; }
   var SP = { engine: sprite('190,225,255', 64), taken: sprite('80,84,98', 64), gold: sprite('255,200,90', 64), dim: sprite('120,140,190', 64), lit: sprite('255,236,200', 64), fresh: sprite('255,196,110', 64), red: sprite('255,70,110', 128), dark: sprite('10,12,20', 64) };
 
@@ -1930,7 +1983,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     else if (/^[0-9]$/.test(k)) setThrottle(Number(k) / 10);
     else if (k === '+' || k === '=') setThrottle(C.throttle + 0.1);
     else if (k === '-' || k === '_') setThrottle(C.throttle - 0.1);
-    else if (k === 'enter' && near && !e.repeat) stop(near);
+    else if (k === 'enter' && dock && !e.repeat) goIn();
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'w', 'a', 's', 'd', '+', '=', '-', '_', 'enter', 'backspace'].indexOf(k) >= 0 || /^[0-9]$/.test(k)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   window.addEventListener('blur', function () { keys = {}; });
@@ -1993,7 +2046,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       }
     }
     if (Math.abs(C.throttle - brightAt) > 0.04) { brightAt = C.throttle; if (U.bright) U.bright(C.throttle); }   /* the chord opens a little with speed */
+    if (dock && !diving && !turn && !climb && !C.joy) {   /* docked: the nose turns gently to the star */
+      var dv0 = [dock.p[0] - C.p[0], dock.p[1] - C.p[1], dock.p[2] - C.p[2]], dyw = Math.atan2(dv0[2], dv0[0]), dpt = Math.atan2(dv0[1], Math.hypot(dv0[0], dv0[2]));
+      C.yaw += Math.atan2(Math.sin(dyw - C.yaw), Math.cos(dyw - C.yaw)) * Math.min(1, dt * 1.6); C.pitch += (dpt - C.pitch) * Math.min(1, dt * 1.6);
+    }
+    if (diving) { var dv1 = [diving.s.p[0] - C.p[0], diving.s.p[1] - C.p[1], diving.s.p[2] - C.p[2]]; C.yaw = Math.atan2(dv1[2], dv1[0]); C.pitch = Math.atan2(dv1[1], Math.hypot(dv1[0], dv1[2])); }
     var h = heading(), slow = C.slowT > 0 ? 0.45 : 1, low = C.charge < 0.06, want = (low ? Math.min(C.throttle, 0.2) : C.throttle) * 0.36 * slow;
+    if (dock) want = 0;
+    if (diving) want = 0.5;
     // lanes: a family's current is a tailwind. Fly along one and it speeds you the way you are already going; it never steers you
     ride = null; var bestL = 0.016;
     for (var i = 0; i < LANES.length; i++) {
@@ -2034,6 +2094,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         if (surf < nd) { nd = surf; near = s; }
       }
     }
+    // docking: stop beside a star and the craft docks; any throttle, or Undock, leaves
+    var spd = Math.hypot(C.v[0], C.v[1], C.v[2]);
+    if (dock && !diving && (C.throttle >= 0.03 || dist2(dock.p, C.p) > (dock.wr + 0.09) * (dock.wr + 0.09))) undock(t);
+    if (!dock && !diving && near && t > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); if (U.prefetch) U.prefetch(near.name); }
     // the Archive: in a rescue it races you to the family's stars; otherwise it drifts, and turns towards you when you are near
     var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
     if (MIS && MIS.state === 'on') {
@@ -2099,14 +2163,38 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       cx.globalAlpha = on2 ? Math.min(1, al * 1.5) : al * 0.75;
       cx.drawImage(tk ? SP.taken : on2 ? SP.lit : fresh ? SP.fresh : SP.dim, q2[0] - r2 * 2, q2[1] - r2 * 2, r2 * 4, r2 * 4);
     }
+    // where the beach is being written: a beam of light rising from each star written this hour, brighter the newer; who wrote it, and when
+    var lnow = LIVE.now || Date.now(), lbl = [];
+    LIVE.written.forEach(function (w) {
+      var st = BY[w.name]; if (!st) return; var k = Math.max(0, 1 - (lnow - w.when) / 3600000);
+      var a = proj(st.p), b = proj([st.p[0], st.p[1] + 0.06 + 0.1 * k, st.p[2]]); if (!a || !b) return;
+      var lg = cx.createLinearGradient(a[0], a[1], b[0], b[1]); lg.addColorStop(0, 'rgba(120,235,225,' + (0.3 + 0.6 * k).toFixed(2) + ')'); lg.addColorStop(1, 'rgba(120,235,225,0)');
+      cx.globalAlpha = 1; cx.strokeStyle = lg; cx.lineWidth = Math.max(1.2, Math.min(4, 5 / a[2])); cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
+      var pr = Math.max(6, Math.min(40, 0.012 * S / a[2])) * (CALM ? 1 : 1 + 0.15 * Math.sin(t * 3 + st.p[0] * 9));
+      cx.globalAlpha = 0.35 + 0.5 * k; cx.strokeStyle = '#78ebe1'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(a[0], a[1], pr, 0, 6.283); cx.stroke();
+      lbl.push([a[2], a[0], a[1] + pr + 18, (w.who ? w.who + ' wrote ' : 'written: ') + w.name + ' \u00b7 ' + agoTxt(lnow - w.when)]);
+    });
+    LIVE.present.forEach(function (pp) {   /* an agent that has said it is here: a small light at its star */
+      if (pp.wrote) return; var st = BY[pp.at]; if (!st) return; var a = proj(st.p); if (!a) return;
+      cx.globalAlpha = 0.85; cx.fillStyle = '#78ebe1'; cx.beginPath(); cx.moveTo(a[0], a[1] - 18); cx.lineTo(a[0] + 5, a[1] - 12); cx.lineTo(a[0], a[1] - 6); cx.lineTo(a[0] - 5, a[1] - 12); cx.closePath(); cx.fill();
+      lbl.push([a[2], a[0], a[1] + 18, pp.who + ' is here \u00b7 ' + agoTxt(lnow - pp.when)]);
+    });
+    lbl.sort(function (x, y) { return x[0] - y[0]; });
+    cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center';
+    var lboxes = [];
+    for (var li = 0; li < lbl.length && lboxes.length < 4; li++) {
+      var L0 = lbl[li]; if (L0[0] > 2.2) continue; var tw3 = cx.measureText(L0[3]).width, bx3 = [L0[1] - tw3 / 2 - 6, L0[2] - 14, L0[1] + tw3 / 2 + 6, L0[2] + 6];
+      if (bx3[1] < 90 || bx3[3] > H - 150 || lboxes.some(function (o) { return bx3[0] < o[2] && bx3[2] > o[0] && bx3[1] < o[3] && bx3[3] > o[1]; })) continue;
+      lboxes.push(bx3); cx.globalAlpha = Math.max(0.45, Math.min(0.95, 1.3 - L0[0] * 0.4)); cx.fillStyle = '#c8fff8'; cx.fillText(L0[3], L0[1], L0[2]);
+    }
     named.sort(function (x, y) { return x[0] - y[0]; });
     cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center';
-    var boxes = [];   /* nearest first; a name that would overlap one already written is left out */
-    for (var ni = 0; ni < named.length && boxes.length < 5; ni++) {
+    var boxes = lboxes.slice(), nGiant = 0;   /* nearest first; a name that would overlap one already written is left out */
+    for (var ni = 0; ni < named.length && nGiant < 5; ni++) {
       var nmd = named[ni], txt = nmd[3].name + ' \u00b7 ' + fmtSize(nmd[3].size), tw2 = cx.measureText(txt).width, ly = Math.min(H - 110, nmd[2]);
       var bx = [nmd[1] - tw2 / 2 - 6, ly - 14, nmd[1] + tw2 / 2 + 6, ly + 6];
       if (boxes.some(function (o) { return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) continue;
-      boxes.push(bx); cx.globalAlpha = Math.max(0.35, Math.min(0.9, 1.15 - nmd[0])); cx.fillStyle = '#e6dcc6'; cx.fillText(txt, nmd[1], ly);
+      boxes.push(bx); nGiant++; cx.globalAlpha = Math.max(0.35, Math.min(0.9, 1.15 - nmd[0])); cx.fillStyle = '#e6dcc6'; cx.fillText(txt, nmd[1], ly);
     }
     cx.globalAlpha = 1;
     // a rescue: rings on the family's stars, and a gold arrow to the nearest one still open
@@ -2135,7 +2223,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       }
     }
     // the name of the star you are passing
-    if (near && near.mass < 3.5) { var nq = proj(near.p); if (nq) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
+    if (dock) { var dq = proj(dock.p); if (dq) { var dr = Math.max(16, Math.min(H * 0.4, dock.wr * S / dq[2]) * 1.35); cx.globalAlpha = 0.7 + 0.2 * Math.sin(t * 3); cx.strokeStyle = '#9fd8ff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(dq[0], dq[1], dr, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; } }
+    if (near && near.mass < 3.5) { var nq = proj(near.p); if (nq && nq[0] > W * 0.15 && nq[0] < W * 0.85 && nq[1] > 130 && nq[1] < H - 160) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
     // the Archive
     var ap = proj(ARC.p);
     if (ap) {
@@ -2223,7 +2312,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function hud() {
     var lc = litCount(), cs = Object.keys(done).length, nn = Object.keys(NEW).length;
     var mis = MIS && MIS.state === 'on' ? MIS : null, ch = Math.round(C.charge * 40);
-    var key = lc + '/' + cs + '/' + nn + '/' + (near ? near.name : '') + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch;
+    var key = lc + '/' + cs + '/' + nn + '/' + (near ? near.name : '') + '/' + (dock ? 1 : 0) + (diving ? 1 : 0) + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
     if (key === hudKey) return; hudKey = key;
     // built as nodes, never as HTML: family names come from anyone on the beach
     var hd = $('ghud'), line = function (parts) { var sp = document.createElement('span'); parts.forEach(function (x, i) { if (i % 2) { var b = document.createElement('b'); b.textContent = x; sp.appendChild(b); } else sp.appendChild(document.createTextNode(x)); }); hd.appendChild(sp); };
@@ -2231,8 +2320,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     line(['LIT ', lc.toLocaleString('en-GB'), ' OF ' + STARS.length.toLocaleString('en-GB') + ' \u00b7 CONSTELLATIONS ', String(cs)]);
     if (mis) { line(['RESCUE ', mis.key.toUpperCase()]); line(['SAVED ', String(mis.lit), ' \u00b7 TAKEN ', String(mis.takenNow), ' \u00b7 LEFT ', String(openTargets().length)]); }
     else if (nn) line(['NEW STARS ', String(nn)]);
+    if (!mis && (LIVE.written.length || LIVE.present.length)) line(['WRITTEN THIS HOUR ', String(LIVE.written.length), LIVE.present.length ? ' \u00b7 HERE ' : '', LIVE.present.length ? String(LIVE.present.length) : '']);
     $('gcharge-fill').style.width = Math.round(C.charge * 100) + '%'; $('gcharge').classList.toggle('low', C.charge < 0.15);
-    var g = $('gland'); g.hidden = !near; if (near) g.textContent = 'Walk ' + near.name;
+    var dc = $('gdock'); dc.hidden = !near || !!diving;
+    if (near && !diving) { $('gdocks').textContent = dock ? 'DOCKED' : (matchMedia('(pointer: coarse)').matches ? 'BESIDE \u00b7 STOP TO DOCK' : 'BESIDE \u00b7 STOP (SPACE) TO DOCK'); $('gdockn').textContent = near.name + ' \u00b7 ' + fmtSize(near.size); $('gdockin').hidden = !dock; $('gdockout').hidden = !dock; }
   }
 
   // ---- flying, and stopping ----
@@ -2240,6 +2331,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function frame(tm) {
     raf = 0; if (!flying) return;
     var t = tm / 1000, dt = Math.min(0.05, Math.max(0, t - (lastT || t))); lastT = t;
+    if (t - liveAt > 3 && U.live) { liveAt = t; LIVE = U.live() || LIVE; }
     if (!document.hidden) { camDt = dt; step(dt, t - t0); draw(t); }
     raf = requestAnimationFrame(frame);
   }
@@ -2258,15 +2350,42 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     else setTimeout(function () { if (flying && !(MIS && MIS.state === 'on') && $('gcall').hidden) offerCall(); }, first ? 5200 : 2200);
     raf = requestAnimationFrame(frame);
   }
-  function stop(landOn) {
+  function stop(landOn, close) {
     hush();
     if (!flying) return;
+    dock = null; diving = null;
     flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
-    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys', 'gsnd'].forEach(function (id) { $(id).hidden = true; });
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys', 'gsnd', 'gdock'].forEach(function (id) { $(id).hidden = true; });
     uni.classList.remove('inflight'); U.hold(false);
-    if (landOn) { docked = { name: landOn.name, inside: false }; U.backTo('Back aboard'); setTimeout(function () { if (!U.walk(landOn.name)) { docked = null; U.follow(landOn.name, ''); } }, 60); }
+    if (landOn) { docked = { name: landOn.name, inside: false }; U.backTo('Back aboard', comeBack); setTimeout(function () { if (!U.walk(landOn.name, close)) { docked = null; veil(false); U.follow(landOn.name, ''); } }, 60); }
   }
+  // ---- docking and going in: the craft dives into the star, the light fills the screen, and you come out among its moons ----
+  var dock = null, undockT = 0, diving = null;
+  function undock(t) { dock = null; undockT = (t || 0) + 1.5; hudKey = ''; }
+  function veil(on, text, quick) { var v = $('gfade'); v.classList.toggle('quick', !!quick); v.textContent = text || ''; v.classList.toggle('on', !!on); }
+  function goIn() {
+    if (!dock || diving || !flying) return;
+    var s = dock; diving = { s: s }; hudKey = ''; sfx('dive'); hush(); veil(true);
+    setTimeout(function () {
+      diving = null; dock = null; stop(s, true);
+      var t0w = Date.now(), slowT = setTimeout(function () { veil(true, 'Reading ' + s.name + (s.size > 150000 ? ', ' + fmtSize(s.size) : '') + '\u2026'); }, 700);
+      (function wait() {
+        var st = U.state();
+        if (st.inside || Date.now() - t0w > 20000 || !docked) { clearTimeout(slowT); setTimeout(function () { veil(false); }, st.inside ? 250 : 0); return; }
+        setTimeout(wait, 100);
+      })();
+    }, 800);
+  }
+  function comeBack() {   /* Back aboard, from the block's top: into the light, and out into flight beside the star */
+    if (!docked) return;
+    var from = docked.name; veil(true, '', true);
+    setTimeout(function () { docked = null; U.backTo(''); U.leave(); resumed = from; start(); setTimeout(function () { veil(false); }, 120); }, 460);
+  }
+  $('gdockin').addEventListener('click', goIn);
+  $('gdockout').addEventListener('click', function () { if (!dock) return; C.yaw += Math.PI / 2; undock(performance.now() / 1000 - t0); setThrottle(Math.max(C.throttle, 0.3)); });
+  // the hour's writing, and who is here, read from the universe every few seconds
+  var LIVE = { written: [], present: [] }, liveAt = 0;
   // back aboard: once you come up out of the block you docked with, the flight carries on from where you docked
   var docked = null;
   setInterval(function () {
@@ -2279,7 +2398,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   $('gflyb').addEventListener('click', start);
   $('gradio').addEventListener('click', function () { if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
   $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); stop(); });
-  $('gland').addEventListener('click', function () { if (near) stop(near); });
+
   function syncSnd() { var on = !!U.state().sound, b = $('gsnd'); b.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', String(on)); }
   $('gsnd').addEventListener('click', function () {
     $('sound').click(); syncSnd();
