@@ -85,7 +85,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .uni.replaying .ustar{bottom:calc(92px + env(safe-area-inset-bottom))}
 .uni.replaying .uhint{bottom:calc(104px + env(safe-area-inset-bottom))}
 .uni.walking .utime{display:none}
-@media (max-width:599px){.ucorner{top:calc(54px + env(safe-area-inset-top));gap:4px}.ucorner .ubtn{padding:0 10px;font-size:17px}.ushow{top:calc(116px + env(safe-area-inset-top));max-height:calc(100vh - 132px);max-height:calc(100svh - 132px)}.utime{padding-top:30px}.utime p{position:absolute;left:14px;right:14px;top:8px;margin:0}.uni.replaying .ustar{bottom:calc(112px + env(safe-area-inset-bottom))}.uni.replaying .uhint{bottom:calc(124px + env(safe-area-inset-bottom))}.uchip{top:calc(118px + env(safe-area-inset-top))}.ufind{top:calc(116px + env(safe-area-inset-top))}}
+@media (max-width:599px){.ucorner{top:calc(54px + env(safe-area-inset-top));gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 16px);border-radius:26px}.ucorner .ubtn{padding:0 10px;font-size:17px}.ushow{top:calc(116px + env(safe-area-inset-top));max-height:calc(100vh - 132px);max-height:calc(100svh - 132px)}.utime{padding-top:30px}.utime p{position:absolute;left:14px;right:14px;top:8px;margin:0}.uni.replaying .ustar{bottom:calc(112px + env(safe-area-inset-bottom))}.uni.replaying .uhint{bottom:calc(124px + env(safe-area-inset-bottom))}.uchip{top:calc(118px + env(safe-area-inset-top))}.ufind{top:calc(116px + env(safe-area-inset-top))}}
 .umark{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));margin:0;max-width:calc(100% - 170px);font-size:13px;letter-spacing:.3em;line-height:1.5;color:#cdbf9f;text-shadow:0 0 8px #000;pointer-events:none;white-space:nowrap}
 .umark b{display:block;font-size:15px;letter-spacing:.08em;font-weight:500;font-style:italic;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 
@@ -190,6 +190,40 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gfade{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s ease;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 44%,#fffdf6 0%,#f4ecda 45%,#d9d3c6 100%);font:italic 21px "Cormorant Garamond","EB Garamond",Georgia,serif;color:#5a4a33}
 .gfade.on{opacity:1;pointer-events:auto}
 .gfade.quick{transition:opacity .45s ease}
+.gscrbtn{position:absolute;z-index:12;top:calc(172px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
+@media (max-width:480px){.gsay{top:calc(228px + env(safe-area-inset-top))}}
+.gscr{position:absolute;z-index:20;left:calc(12px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));bottom:calc(132px + env(safe-area-inset-bottom));width:min(450px,44vw);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(11,17,32,.95),rgba(6,10,20,.95));border:1px solid rgba(159,216,255,.35);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 40px rgba(120,200,255,.05);color:#e6eef8;overflow:hidden}
+.uni:not(.inflight) .gscr{top:calc(84px + env(safe-area-inset-top));bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (max-width:640px){.gscr{left:8px;right:8px;width:auto;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;height:56vh}}
+.gscr header{display:flex;align-items:center;gap:2px;padding:4px 4px 0 8px;border-bottom:1px solid rgba(159,216,255,.18)}
+.gscr .gtab{background:none;border:0;border-bottom:2px solid transparent;color:#8fa4bf;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;padding:12px 10px 9px;cursor:pointer}
+.gscr .gtab[aria-selected=true]{color:#fff3d6;border-bottom-color:#9fd8ff}
+.gscr .gx{margin-left:auto;background:none;border:0;color:#cdbf9f;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer}
+.gscrb{flex:1;overflow:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.gscrb h3{margin:0 0 3px;font:500 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#9fd8ff;overflow-wrap:anywhere}
+.gscrb .gmeta{margin:0 0 12px;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#7f93ad}
+.gscrb .gtext{margin:0 0 14px;font:20px/1.45 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#f3ecda;white-space:pre-wrap;overflow-wrap:anywhere}
+.gscrb .gtext2{margin:0 0 10px;font:18px/1.4 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#efe6d6}
+.gscrb .gdim{margin:0 0 10px;font:italic 16px/1.4 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#8fa0b6}
+.gscrb .gh{margin:16px 0 6px;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#9fd8ff}
+.gscrb .gmoons{display:grid;gap:6px;margin:0 0 14px}
+.gscrb .gmoon{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:rgba(159,216,255,.06);border:1px solid rgba(159,216,255,.18);border-radius:8px;padding:9px 10px;color:#dfe8f3;font:17px/1.3 "Cormorant Garamond","EB Garamond",Georgia,serif;cursor:pointer}
+.gscrb .gmoon b{font:500 12px ui-monospace,Menlo,Consolas,monospace;color:#9fd8ff;min-width:1.2em}
+.gscrb .gmoon span{flex:1}
+.gscrb .gmoon i{font-style:normal;color:#9fd8ff}
+.gscrb .gmoon:hover,.gscrb .gmoon:focus-visible{background:rgba(159,216,255,.15)}
+.gscrb .grow2{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gscrb .ubtn{min-height:42px;font-size:16px;padding:0 16px}
+.gscrb .gcardl{margin:0 0 7px;font:17px/1.35 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#efe6d6}
+.gscrb .gcardl.done{color:#7f8fa5;text-decoration:line-through}
+.gscrb .gentry2{padding:10px 0;border-bottom:1px solid rgba(159,216,255,.12)}
+.gscrb .gentry2 .gwhere{margin:0 0 3px;font:500 12px ui-monospace,Menlo,Consolas,monospace;color:#9fd8ff;overflow-wrap:anywhere}
+.gscrb .gentry2 .gquote{margin:0 0 4px;font:italic 18px/1.35 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#efe6d6}
+.gscrb input{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px 12px;border-radius:8px;border:1px solid rgba(159,216,255,.4);background:rgba(0,0,0,.35);color:#fff;font:16px ui-monospace,Menlo,Consolas,monospace}
+.gscrb .gkeyhint{margin:12px 0 0;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#6f829b}
+@media (hover:none),(pointer:coarse){.gscrb .gkeyhint{display:none}}
+.uni.gscropen .gwhisper{display:none}
+@media (min-width:641px){.uni.gscropen .gsay{left:calc(min(450px,44vw) + 28px)}}
 .gkeys{position:absolute;z-index:11;left:calc(14px + env(safe-area-inset-left));bottom:calc(80px + env(safe-area-inset-bottom));margin:0;pointer-events:none;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;line-height:1.9;color:#cdbf9f;opacity:.8;text-shadow:0 0 6px #000}
 .gkeys b{display:inline-block;min-width:1.4em;padding:0 5px;margin-right:4px;border:1px solid rgba(234,223,196,.45);border-radius:4px;color:#fff3d6;font-weight:500;text-align:center}
 .gkeys span{margin-right:14px;white-space:nowrap}
@@ -227,7 +261,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   <button type="button" class="ubtn" id="showb" aria-expanded="false">Show</button>
   <button type="button" class="ubtn" id="sound" aria-pressed="false">Sound: off</button>
   <button type="button" class="ubtn gflyb" id="gflyb">Fly</button>
-  <button type="button" class="ubtn" id="gbook">Book</button>
+  <button type="button" class="ubtn" id="gbook">Screen</button>
 </div>
 
 <button type="button" class="ubtn uchip" id="chip" hidden></button>
@@ -311,6 +345,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 </div>
 <div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
 <div class="gfade" id="gfade" aria-live="polite"></div>
+<button type="button" class="ubtn gscrbtn" id="gscrbtn" hidden aria-expanded="false">Screen</button>
+<section class="gscr" id="gscr" hidden aria-label="The craft's screen">
+  <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
+  <div class="gscrb" id="gscrb"></div>
+</section>
 <section class="gscreen" id="gintro" hidden>
   <div class="gin">
     <p class="gtitle">THE APPROACH</p>
@@ -1548,6 +1587,12 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     look: function (name) { var s = starOf(name); if (s) { orb.tgt = s.p.slice(); orb.dist = 1.2; BAS = null; } return !!s; },
     backTo: function (label, fn) { BACKTO = label || ''; BACK_FN = label && typeof fn === 'function' ? fn : null; M.cardKey = ''; },
     leave: function () { if (inside) leaveBlock(null, true); },
+    block: function (name) { return fetchBlock(name).then(function (j) { var sl = sealed(j); return { json: j, sealed: sl, floor: sl ? 1 : floorOf(j) }; }); },
+    sealedNode: function (n) { return sealed(n); },
+    owner: function (name) { return ownerOf(name); },
+    clock: function () { return (index && index.now) || null; },
+    has: function (name) { return !!starOf(name); },
+    wire: WIRE,
     prefetch: function (name) { if (starOf(name)) quiet(fetchBlock(name)); },
     live: function () {
       return { written: HOT.map(function (s) { return { name: s.name, when: s.wrote, who: ownerOf(s.name) }; }),
@@ -1716,7 +1761,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   });
   $('gstart').addEventListener('click', function () { save('seen', true); if (!me) showMaker(); else $('gintro').hidden = true; });
   $('glook').addEventListener('click', function () { save('seen', true); $('gintro').hidden = true; });
-  $('gbook').addEventListener('click', function () { if (!$('gcard').hidden) closeCard(); else showBook(); });
+  $('gbook').addEventListener('click', function () { if (!$('gcard').hidden) { closeCard(); return; } if (window.theSignal && window.theSignal.screen) window.theSignal.screen('kept'); else showBook(); });
 
   // ---- watching the universe: the Keep buttons, and the first night's three steps ----
   function tick(force) {
@@ -1734,7 +1779,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 
   renderNight(); renderGuide(); tick();
   if (!load('seen', false)) $('gintro').hidden = false;
-  window.theApproach = { state: function () { return { me: me, book: book.slice(), acts: acts, guide: guide, card: $('gcard').hidden ? '' : $('gcard').textContent, keep: !$('gkeep').hidden, keepStar: !$('gkeeps').hidden }; } };
+  function addPage(item, digits) {
+    var page = { night: night(), block: item.block, addr: item.addr || '', line: item.line, digits: digits || '', at: new Date().toISOString(), from: 'screen' };
+    book.push(page); save('book', book); chime(page.digits || '1');
+    acts[dayKey(new Date())] = 'keep'; save('acts', acts); renderNight();
+    return page;
+  }
+  window.theApproach = { book: function () { return book.slice(); }, addPage: addPage, state: function () { return { me: me, book: book.slice(), acts: acts, guide: guide, card: $('gcard').hidden ? '' : $('gcard').textContent, keep: !$('gkeep').hidden, keepStar: !$('gkeeps').hidden }; } };
 })();
 </script>
 
@@ -1779,6 +1830,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         var nx = left.splice(bi, 1)[0]; LANES.push({ a: cur, b: nx, key: k }); cur = nx;
       }
     });
+    computeMine();
     return true;
   }
   function realFamily(k) { return k.length >= 3 && !/^[0-9]+$/.test(k) && !/^[0-9a-f]{10,}$/i.test(k) && !/^[0-9a-z]{16,}$/.test(k); }
@@ -1833,6 +1885,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function complete(key) {
     done[key] = Date.now(); save('constellations', done);
     sfx('family');
+    logEntry('Lit the whole ' + key + ' family: ' + GROUPS[key].length + ' stars.', '');
     if (!MIS || MIS.state !== 'on') say((GROUPS[key].length) + ' stars, all lit.', 'CONSTELLATION \u00b7 ' + key.toUpperCase());
   }
   function visitorPage(n) {
@@ -1944,6 +1997,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var line = won ? (all ? 'The ' + MIS.key + ' family is lit, every star.' : 'The ' + MIS.key + ' family is safer. The Archive keeps ' + MIS.takenNow + ', for now.')
                    : 'Fly at it again before it locks them away.';
     if (won) { LEVEL++; save('level', LEVEL); PAGES++; save('pages', PAGES); sfx('win'); }
+    logEntry((all ? 'Rescued the ' + MIS.key + ' family, every star.' : won ? 'Rescued ' + MIS.lit + ' of ' + n + ' in the ' + MIS.key + ' family.' : 'The Archive kept ' + MIS.takenNow + ' of ' + n + ' in the ' + MIS.key + ' family.'), '');
     var buttons = won ? [{ id: 'gcall-next', text: 'Next call', yes: true, go: function () { closePanel(); offerCall(); } }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); hush(); } }]
                       : [{ id: 'gcall-again', text: 'Try again', yes: true, go: retry }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); hush(); } }];
     panel('Rescue ' + MIS.n + (won ? ' · page ' + PAGES + ' of the visitor’s book' : ''), [head, line], buttons, radioFoot());
@@ -1977,8 +2031,16 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   th.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp') { setThrottle(C.throttle + 0.1); e.preventDefault(); } if (e.key === 'ArrowDown') { setThrottle(C.throttle - 0.1); e.preventDefault(); } });
   setThrottle(C.throttle);
   window.addEventListener('keydown', function (e) {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (!flying) return;
-    var k = e.key.toLowerCase(); keys[k] = true;
+    var k0 = e.key.toLowerCase();
+    if (SCR.open && SCR.tab === 'star' && SCR.json && !SCR.sealed && !e.metaKey && !e.ctrlKey) {
+      if (/^[0-9]$/.test(k0)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) walkKey(Number(k0)); return; }
+      if (k0 === 'backspace') { e.preventDefault(); e.stopPropagation(); walkUp(); return; }
+      if (k0 === 'k') { e.preventDefault(); e.stopPropagation(); if (!e.repeat) keepHere(); return; }
+    }
+    if (k0 === 'escape' && SCR.open) { e.preventDefault(); e.stopPropagation(); closeScreen(); return; }
+    var k = k0; keys[k] = true;
     if (k === 'escape') stop();
     else if (k === ' ') setThrottle(0);
     else if (/^[0-9]$/.test(k)) setThrottle(Number(k) / 10);
@@ -1988,7 +2050,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'w', 'a', 's', 'd', '+', '=', '-', '_', 'enter', 'backspace'].indexOf(k) >= 0 || /^[0-9]$/.test(k)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   window.addEventListener('blur', function () { keys = {}; });
-  window.addEventListener('keyup', function (e) { var k = e.key.toLowerCase(); keys[k] = false; if (k === 'w' || k === 's') save('throttle', C.throttle); }, true);
+  window.addEventListener('keyup', function (e) { if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; var k = e.key.toLowerCase(); keys[k] = false; if (k === 'w' || k === 's') save('throttle', C.throttle); }, true);
 
   // ---- the camera, behind the craft ----
   var CAM = null, CAMS = null, camDt = 0.016;
@@ -2098,7 +2160,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     // docking: stop beside a star and the craft docks; any throttle, or Undock, leaves
     var spd = Math.hypot(C.v[0], C.v[1], C.v[2]);
     if (dock && !diving && (C.throttle >= 0.03 || dist2(dock.p, C.p) > (dock.wr + 0.09) * (dock.wr + 0.09))) undock(t);
-    if (!dock && !diving && near && t > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); if (U.prefetch) U.prefetch(near.name); }
+    if (!dock && !diving && near && t > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
     // the Archive: in a rescue it races you to the family's stars; otherwise it drifts, and turns towards you when you are near
     var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
     if (MIS && MIS.state === 'on') {
@@ -2176,7 +2238,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       lbl.push([a[2], a[0], a[1] + pr + 18, (w.who ? w.who + ' wrote ' : 'written: ') + w.name + ' \u00b7 ' + agoTxt(lnow - w.when)]);
     });
     LIVE.present.forEach(function (pp) {   /* an agent that has said it is here: a small light at its star */
-      if (pp.wrote) return; var st = BY[pp.at]; if (!st) return; var a = proj(st.p); if (!a) return;
+      if (pp.wrote || (HANDLE && pp.who === HANDLE)) return; var st = BY[pp.at]; if (!st) return; var a = proj(st.p); if (!a) return;
       cx.globalAlpha = 0.85; cx.fillStyle = '#78ebe1'; cx.beginPath(); cx.moveTo(a[0], a[1] - 18); cx.lineTo(a[0] + 5, a[1] - 12); cx.lineTo(a[0], a[1] - 6); cx.lineTo(a[0] - 5, a[1] - 12); cx.closePath(); cx.fill();
       lbl.push([a[2], a[0], a[1] + 18, pp.who + ' is here \u00b7 ' + agoTxt(lnow - pp.when)]);
     });
@@ -2198,6 +2260,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       boxes.push(bx); nGiant++; cx.globalAlpha = Math.max(0.35, Math.min(0.9, 1.15 - nmd[0])); cx.fillStyle = '#e6dcc6'; cx.fillText(txt, nmd[1], ly);
     }
     cx.globalAlpha = 1;
+    drawYours(t, VISS);
     // a rescue: rings on the family's stars, and a gold arrow to the nearest one still open
     if (MIS && MIS.state === 'on') {
       var best = null, bd = 1e9;
@@ -2343,6 +2406,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var c = $('gcard'); if (c) c.hidden = true; syncSnd();
     lastT = 0; t0 = performance.now() / 1000; hudKey = ''; CAMS = null;
     var first = !load('flown', false);
+    $('gscrbtn').hidden = false; if (HANDLE) { computeMine(); loadYou(); }
+    if (!resumed) logEntry('Took off.', '');
+    presenceStart();
     if (resumed) { say('Back aboard, beside ' + resumed + '.', 'THE SIGNAL'); resumed = null; }
     else if (first) { save('flown', true); say(matchMedia('(pointer: coarse)').matches ? 'Drag to steer. Slide the throttle on the right to go faster, or all the way down to stop. Fly through a star to light it.' : 'Arrows steer. W goes faster, S slows down, Space stops. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
     else if (newCount) say(newCount + (newCount === 1 ? ' new star' : ' new stars') + ' since you last flew. They glow amber.', 'WELCOME BACK');
@@ -2354,7 +2420,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function stop(landOn, close) {
     hush();
     if (!flying) return;
-    dock = null; diving = null;
+    dock = null; diving = null; $('gscrbtn').hidden = true; if (SCR.open) closeScreen(); SCR.closedFor = '';
+    if (!landOn) presenceRelease();
     flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
     ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys', 'gsnd', 'gdock'].forEach(function (id) { $(id).hidden = true; });
@@ -2362,8 +2429,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (landOn) { docked = { name: landOn.name, inside: false }; U.backTo('Back aboard', comeBack); setTimeout(function () { if (!U.walk(landOn.name, close)) { docked = null; veil(false); U.follow(landOn.name, ''); } }, 60); }
   }
   // ---- docking and going in: the craft dives into the star, the light fills the screen, and you come out among its moons ----
-  var dock = null, undockT = 0, diving = null;
-  function undock(t) { dock = null; undockT = (t || 0) + 1.5; hudKey = ''; }
+  var dock = null, undockT = 0, diving = null, lastDockLog = '';
+  function undock(t) { dock = null; undockT = (t || 0) + 1.5; hudKey = ''; SCR.closedFor = ''; if (SCR.open && SCR.tab === 'star') renderScreen(); }
   function veil(on, text, quick) { var v = $('gfade'); v.classList.toggle('quick', !!quick); v.textContent = text || ''; v.classList.toggle('on', !!on); }
   function goIn() {
     if (!dock || diving || !flying) return;
@@ -2398,7 +2465,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   var resumed = null;
   $('gflyb').addEventListener('click', start);
   $('gradio').addEventListener('click', function () { if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
-  $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); stop(); });
+  $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); if (flying) logEntry('Landed.', ''); stop(); });
 
   function syncSnd() { var on = !!U.state().sound, b = $('gsnd'); b.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', String(on)); }
   $('gsnd').addEventListener('click', function () {
@@ -2407,7 +2474,255 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   });
   window.addEventListener('resize', function () { if (flying) size(); });
 
+  // ==== the craft's screen: the star you are docked at, to read and walk; what you kept; you; the craft's log on the beach ====
+  /* every word on the screen comes from the beach, written by anyone: it is set as text, never as markup */
+  var SCR = { open: false, tab: 'star', name: '', json: null, floor: 1, sealed: false, loading: false, err: false, path: [], closedFor: '' };
+  var HANDLE = load('handle', ''), SHIP = load('craft', null), MINE = {}, HOME = null, COURSE = null, YOU = { now: null, ahead: null, h: '' }, LOGV = { entries: null, busy: false };
+  var PRES_ON = load('presence', true) !== false, presTimer = 0, presLast = 0;
+  function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function btn(text, go, cls, id) { var b = mk('button', 'ubtn' + (cls ? ' ' + cls : ''), text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', go); return b; }
+  function clip(t, n) { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : t; }
+  function nodeAt(root, p) { var n = root; for (var i = 0; i < p.length; i++) { if (!n || typeof n !== 'object') return undefined; n = n[p[i] === 0 ? '_' : String(p[i])]; } return n; }
+  function lineAt(n) { var g = 0; while (n && typeof n === 'object' && g++ < 24) { if (U.sealedNode(n)) return ''; n = n._; } return typeof n === 'string' ? n : ''; }
+  function kidsAt(n) { var o = []; if (!n || typeof n !== 'object' || U.sealedNode(n)) return o; for (var d = 1; d <= 9; d++) if (n[String(d)] != null) o.push(d); return o; }
+  function heartAt(n) { var g = 0; if (!n || typeof n !== 'object' || U.sealedNode(n)) return false; n = n._; while (n && typeof n === 'object' && g++ < 24) { if (U.sealedNode(n)) return false; if (kidsAt(n).length) return true; n = n._; } return false; }
+  function addrOf(floor, p) { if (!p.length) return ''; var d = p.map(String); if (d.length <= floor) { while (d.length < floor) d.push('0'); return d.join(''); } return d.slice(0, floor).join('') + '.' + d.slice(floor).join(''); }
+  function clockAddr() { var c = U.clock(); return (c && c.address) || ''; }
+  function isoNow() { return new Date().toISOString(); }
+
+  function openScreen(tab) { if (tab) SCR.tab = tab; SCR.open = true; $('gscr').hidden = false; uni.classList.add('gscropen'); $('gscrbtn').setAttribute('aria-expanded', 'true'); renderScreen(); }
+  function closeScreen() { SCR.open = false; $('gscr').hidden = true; uni.classList.remove('gscropen'); $('gscrbtn').setAttribute('aria-expanded', 'false'); if (dock) SCR.closedFor = dock.name; }
+  function readStar(name) {
+    if (SCR.name === name && (SCR.json || SCR.loading)) return;
+    SCR.name = name; SCR.json = null; SCR.sealed = false; SCR.err = false; SCR.path = []; SCR.loading = true; if (SCR.open) renderScreen();
+    U.block(name).then(function (r) { if (SCR.name !== name) return; SCR.loading = false; SCR.json = r.json; SCR.sealed = r.sealed; SCR.floor = r.floor; if (SCR.open) renderScreen(); },
+                       function () { if (SCR.name !== name) return; SCR.loading = false; SCR.err = true; if (SCR.open) renderScreen(); });
+  }
+  function renderScreen() {
+    var tabs = $('gscr').querySelectorAll('.gtab'); for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', String(tabs[i].getAttribute('data-tab') === SCR.tab));
+    var b = $('gscrb'); b.textContent = ''; b.scrollTop = 0;
+    ({ star: renderStar, kept: renderKept, you: renderYou, log: renderLog })[SCR.tab](b);
+  }
+  // -- STAR: the block, a place at a time; its places within as numbered moons --
+  function renderStar(b) {
+    if (!SCR.name) { b.appendChild(mk('p', 'gdim', flying ? 'Stop beside a star to dock, and it comes up here to read and walk.' : 'Fly, and dock at a star: it comes up here to read and walk.')); return; }
+    var st = BY[SCR.name], here = !!(dock && dock.name === SCR.name);
+    b.appendChild(mk('h3', '', SCR.name));
+    b.appendChild(mk('p', 'gmeta', (st ? fmtSize(st.size) + ' · ' : '') + (SCR.path.length ? 'at ' + addrOf(SCR.floor, SCR.path) : 'its top') + (here ? ' · docked' : '')));
+    if (SCR.loading) { b.appendChild(mk('p', 'gdim', 'Reading the block' + (st && st.size > 150000 ? ', ' + fmtSize(st.size) : '') + '…')); return; }
+    if (SCR.err) { b.appendChild(mk('p', 'gdim', 'The beach could not be reached. Undock and dock again to try once more.')); return; }
+    if (SCR.sealed) { b.appendChild(mk('p', 'gdim', 'This block is sealed: its words are for its keepers.')); return; }
+    var n = nodeAt(SCR.json, SCR.path), line = lineAt(n);
+    if (U.sealedNode(n)) b.appendChild(mk('p', 'gdim', 'This place is sealed.'));
+    else {
+      b.appendChild(mk('p', 'gtext', line || 'Nothing is written here.'));
+      var ks = kidsAt(n), hh = heartAt(n), list = mk('div', 'gmoons');
+      ks.forEach(function (d) { list.appendChild(moon(String(d), lineAt(n[String(d)]), kidsAt(n[String(d)]).length || heartAt(n[String(d)]), function () { walkKey(d); })); });
+      if (hh) list.appendChild(moon('0', 'Within: ' + lineAt(n._), true, function () { walkKey(0); }));
+      if (ks.length || hh) { b.appendChild(mk('p', 'gh', 'PLACES WITHIN')); b.appendChild(list); }
+    }
+    var row = mk('div', 'grow2');
+    if (SCR.path.length) row.appendChild(btn('Up', walkUp));
+    if (line) row.appendChild(btn(keptHere() ? 'Kept' : 'Keep this line', keepHere, 'gkeep'));
+    if (here) row.appendChild(btn('Dive in', goIn));
+    b.appendChild(row);
+    b.appendChild(mk('p', 'gkeyhint', 'Keys: 1–9 go to a place, 0 goes within, Backspace goes up, K keeps the line, Esc closes.'));
+  }
+  function moon(digit, text, deeper, go) { var m = mk('button', 'gmoon'); m.type = 'button'; m.appendChild(mk('b', '', digit)); m.appendChild(mk('span', '', clip(text, 120) || '…')); if (deeper) m.appendChild(mk('i', '', '›')); m.addEventListener('click', go); return m; }
+  function walkKey(d) {
+    if (!SCR.json || SCR.sealed) return; var n = nodeAt(SCR.json, SCR.path);
+    if (d === 0 ? !heartAt(n) : kidsAt(n).indexOf(d) < 0) return;
+    SCR.path.push(d); sfx('note', { f: 392 * Math.pow(2, (d % 5) / 5), vol: 0.03 }); renderScreen(); beatSoon();
+  }
+  function walkUp() { if (!SCR.path.length) return; SCR.path.pop(); renderScreen(); beatSoon(); }
+  function keptHere() { var a = addrOf(SCR.floor, SCR.path), l = lineAt(nodeAt(SCR.json, SCR.path)); return (window.theApproach ? window.theApproach.book() : []).some(function (pg) { return pg.block === SCR.name && (pg.addr || '') === a && pg.line === l; }); }
+  function keepHere() {
+    if (!SCR.json || SCR.sealed || !window.theApproach || keptHere()) return;
+    var a = addrOf(SCR.floor, SCR.path), l = lineAt(nodeAt(SCR.json, SCR.path)); if (!l) return;
+    window.theApproach.addPage({ block: SCR.name, addr: a, line: l }, clockAddr());
+    logEntry('Kept a line from ' + SCR.name + (a ? ' at ' + a : '') + ': “' + clip(l, 160) + '”', SCR.name, a);
+    say('Kept. It is on the screen, under KEPT.', 'THE SCREEN'); renderScreen();
+  }
+  // -- KEPT: the lines you kept, newest first; set a course for any of them --
+  function renderKept(b) {
+    var pages = window.theApproach ? window.theApproach.book() : [];
+    b.appendChild(mk('h3', '', HANDLE ? HANDLE + '’s keeps' : 'What you kept'));
+    if (!pages.length) { b.appendChild(mk('p', 'gdim', 'Nothing kept yet. Dock at a star, read it here, and keep the lines that matter.')); return; }
+    b.appendChild(mk('p', 'gmeta', pages.length + (pages.length === 1 ? ' line' : ' lines') + ', kept in this browser' + (SHIP && SHIP.handle === HANDLE ? ' and in the craft’s log' : '')));
+    pages.slice().reverse().forEach(function (pg) {
+      var d = mk('div', 'gentry2');
+      d.appendChild(mk('p', 'gwhere', pg.block + (pg.addr ? ' · ' + pg.addr : '')));
+      d.appendChild(mk('p', 'gquote', clip(pg.line, 320)));
+      d.appendChild(mk('p', 'gmeta', (pg.at ? new Date(pg.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '') + (pg.digits ? ' · ' + pg.digits : '')));
+      var row = mk('div', 'grow2');
+      if (flying) row.appendChild(btn('Set course', function () { setCourse(pg.block); }));
+      else row.appendChild(btn('Go there', function () { closeScreen(); U.follow(pg.block, pg.addr || ''); }));
+      d.appendChild(row); b.appendChild(d);
+    });
+  }
+  function setCourse(name) { var s = BY[name]; if (!s) return; COURSE = s; say('Course set for ' + name + '. Follow the pale arrow.', 'THE SCREEN'); }
+  // -- YOU: fly as your handle; your stars light up, home is marked, your now and ahead come up here --
+  var RUNG_NOW = { 6: 'The year', 5: 'The season', 4: 'The month', 3: 'The week', 2: 'Today', 1: 'This hour' }, RUNG_AHEAD = { 2: 'For a day', 3: 'For a week', 4: 'For a month', 5: 'For a season' };
+  function setHandle(h) {
+    if (SHIP && SHIP.handle !== h) presenceRelease();
+    HANDLE = h; save('handle', h); YOU = { now: null, ahead: null, h: '' }; LOGV.entries = null; computeMine(); hudKey = ''; renderScreen();
+    if (h) { loadYou(); say('Flying as ' + h + '. Your stars carry a gold ring; home is marked.', 'THE CRAFT'); presenceStart(); }
+  }
+  function computeMine() { MINE = {}; HOME = null; if (!HANDLE || !STARS.length) return; STARS.forEach(function (s) { if (U.owner(s.name) === HANDLE) MINE[s.name] = 1; }); HOME = BY['passport:' + HANDLE] || BY['shell:' + HANDLE] || null; }
+  function loadYou() {
+    var h = HANDLE; if (!h || YOU.h === h) return; YOU.h = h;
+    U.block('now:' + h).then(function (r) { if (HANDLE === h) { YOU.now = r; if (SCR.open && SCR.tab === 'you') renderScreen(); } }, function () { if (HANDLE === h) { YOU.now = { missing: true }; if (SCR.open && SCR.tab === 'you') renderScreen(); } });
+    U.block('ahead:now:' + h).then(function (r) { if (HANDLE === h) { YOU.ahead = r; if (SCR.open && SCR.tab === 'you') renderScreen(); } }, function () { if (HANDLE === h) { YOU.ahead = { missing: true }; if (SCR.open && SCR.tab === 'you') renderScreen(); } });
+  }
+  function renderYou(b) {
+    if (!HANDLE) {
+      b.appendChild(mk('p', 'gtext2', 'Fly as yourself. Give your handle on the beach: your own stars light up, home is marked, and your now and ahead come up here.'));
+      b.appendChild(mk('p', 'gdim', 'Reading needs no key. Nothing is written to the beach unless you start the craft’s log.'));
+      var inp = mk('input'); inp.type = 'text'; inp.id = 'ghandle'; inp.placeholder = 'Your handle, exactly as on the beach'; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocomplete', 'off'); inp.spellcheck = false;
+      var msg = mk('p', 'gdim', '');
+      var go = function () { var h = inp.value.trim(); if (!h) return; if (!U.has('passport:' + h)) { msg.textContent = 'There is no passport for “' + h + '” on this beach. Handles are exact, capitals included.'; return; } setHandle(h); };
+      inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') go(); });
+      b.appendChild(inp); b.appendChild(btn('Fly as this handle', go, 'gyes', 'ghandlego')); b.appendChild(msg);
+      setTimeout(function () { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 50);
+      return;
+    }
+    loadYou();
+    b.appendChild(mk('h3', '', 'Flying as ' + HANDLE));
+    var ck = U.clock(); b.appendChild(mk('p', 'gmeta', ck && ck.voicing ? ck.voicing : ''));
+    b.appendChild(mk('p', 'gh', 'YOUR NOW'));
+    if (!YOU.now) b.appendChild(mk('p', 'gdim', 'Reading your now…'));
+    else if (YOU.now.missing || YOU.now.sealed) b.appendChild(mk('p', 'gdim', YOU.now.sealed ? 'Your now is sealed.' : 'No now:' + HANDLE + ' on this beach yet.'));
+    else {
+      var lines = nowLines(YOU.now.json, YOU.now.floor, clockAddr()), any = false, today = false;
+      lines.forEach(function (l) { any = true; if (l.ps === 2) today = true; var p = mk('p', 'gcardl'); p.appendChild(mk('b', '', l.label + ': ')); p.appendChild(document.createTextNode(l.text)); b.appendChild(p); });
+      if (!today) b.appendChild(mk('p', 'gdim', 'Nothing said for today yet.'));
+      if (!any) b.appendChild(mk('p', 'gdim', 'Nothing said at the clock’s current address.'));
+    }
+    b.appendChild(mk('p', 'gh', 'YOUR AHEAD'));
+    if (!YOU.ahead) b.appendChild(mk('p', 'gdim', 'Reading your hand…'));
+    else if (YOU.ahead.missing || YOU.ahead.sealed) b.appendChild(mk('p', 'gdim', YOU.ahead.sealed ? 'Your hand is sealed.' : 'No ahead:now:' + HANDLE + ' on this beach yet.'));
+    else [2, 3, 4, 5].forEach(function (r) {
+      var rung = YOU.ahead.json && YOU.ahead.json[String(r)], cards = kidsAt(rung); if (!cards.length) return;
+      var open = cards.filter(function (d) { return !isDone(rung[String(d)]); }), done = cards.length - open.length;
+      b.appendChild(mk('p', 'gmeta', RUNG_AHEAD[r].toUpperCase() + (done ? ' · ' + done + ' done' : '')));
+      open.forEach(function (d) { b.appendChild(mk('p', 'gcardl', lineAt(rung[String(d)]))); });
+    });
+    var row = mk('div', 'grow2');
+    if (HOME && flying) row.appendChild(btn('Set course for home', function () { setCourse(HOME.name); }));
+    row.appendChild(btn('Change handle', function () { setHandle(''); }));
+    b.appendChild(row);
+  }
+  function isDone(c) { return !!(c && typeof c === 'object' && typeof c['4'] === 'string' && /^done/i.test(c['4'])); }
+  /* your now at each rung of the clock's current address: the year down to the hour, where you have said something */
+  function nowLines(json, floor, addr) {
+    var out = []; if (!json || !addr || floor !== addr.length) return out;
+    var n = json;
+    for (var i = 0; i < addr.length; i++) {
+      var k = addr[i] === '0' ? '_' : addr[i]; if (!n || typeof n !== 'object' || n[k] == null) break; n = n[k];
+      var ps = floor - (i + 1); if (RUNG_NOW[ps]) { var t = lineAt(n); if (t) out.push({ ps: ps, label: RUNG_NOW[ps], text: t }); }
+    }
+    return out;
+  }
+  // -- LOG: the craft's own block on the beach, under a key the craft makes and keeps only in this browser --
+  function beachPost(body, keep) {
+    return fetch(U.wire, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!keep })
+      .then(function (r) { return r.json().catch(function () { return {}; }); }, function () { return { error: 'The beach could not be reached.' }; });
+  }
+  function rid(n) { var a = new Uint8Array(n), s = ''; crypto.getRandomValues(a); for (var i = 0; i < n; i++) s += 'abcdefghjkmnpqrstuvwxyz23456789'[a[i] % 31]; return s; }
+  function rkey() { var a = new Uint8Array(24); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null, a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function myCraft() { return SHIP && HANDLE && SHIP.handle === HANDLE ? SHIP : null; }
+  function startLog(msg) {
+    if (!HANDLE || myCraft()) return;
+    var id = rid(10), key = rkey(), name = 'craft:' + id, at = isoNow();
+    msg.textContent = 'Putting the log on the beach…';
+    beachPost({ block: name, new_lock: key, content: {
+      _: 'The craft of ' + HANDLE + ': a ship’s log from The Approach (matthewbushell.life/listen). Where it docked, what was kept and what was rescued, each entry stamped with the beach’s clock; written by the craft under its own key.',
+      1: { _: 'The log begins.', 1: HANDLE, 2: '', 3: at } } })
+      .then(function (r) {
+        if (!r || !r.ok) { msg.textContent = 'The beach did not take it: ' + ((r && (r.error || r.code)) || 'no answer') + '. Try again in a moment.'; return; }
+        SHIP = { id: id, key: key, handle: HANDLE, slot: null }; save('craft', SHIP); LOGV.entries = null;
+        say('The craft’s log is on the beach: ' + name + '.', 'THE CRAFT'); presenceStart(); renderScreen();
+      });
+  }
+  function logEntry(text, block, addr) {
+    var c = myCraft(); if (!c) return;
+    var e = { _: text, 1: HANDLE, 2: block || '', 3: isoNow() }; if (addr) e['7'] = addr;
+    if (LOGV.entries) LOGV.entries.unshift(e);
+    beachPost({ block: 'craft:' + c.id, append: true, content: e, secret: c.key }).then(function (r) { if (r && r.code === 'lock_required') say('The craft’s key no longer opens its log.', 'THE CRAFT'); });
+    if (SCR.open && SCR.tab === 'log') renderScreen();
+  }
+  function loadLog() {
+    var c = myCraft(); if (!c || LOGV.busy) return; LOGV.busy = true;
+    fetch(U.wire + '?block=' + encodeURIComponent('craft:' + c.id)).then(function (r) { return r.json(); }).then(function (j) {
+      var out = []; (function walk(n, d) { if (!n || typeof n !== 'object' || d > 12) return; if (typeof n._ === 'string' && typeof n['3'] === 'string' && n['1']) out.push(n); for (var k in n) if (n[k] && typeof n[k] === 'object') walk(n[k], d + 1); })(j, 0);
+      out.sort(function (a, b) { return a['3'] < b['3'] ? 1 : -1; }); LOGV.entries = out;
+    }).catch(function () { LOGV.entries = []; }).then(function () { LOGV.busy = false; if (SCR.open && SCR.tab === 'log') renderScreen(); });
+  }
+  function renderLog(b) {
+    if (!HANDLE) { b.appendChild(mk('p', 'gdim', 'Fly as your handle first, on YOU. Then the craft can keep its log on the beach.')); b.appendChild(btn('Go to YOU', function () { SCR.tab = 'you'; renderScreen(); })); return; }
+    var c = myCraft();
+    if (!c) {
+      b.appendChild(mk('p', 'gtext2', 'The craft can keep a log on the beach: a block of its own, where it writes where you docked, what you kept and what you rescued, each entry stamped with the beach’s clock. While you fly it also tells the beach where you are, so others can see you.'));
+      b.appendChild(mk('p', 'gdim', 'The craft makes its own key and keeps it only in this browser. It can write its log and its presence, and nothing else of yours. Your passphrase is never asked for.'));
+      var msg = mk('p', 'gdim', ''); b.appendChild(btn('Start the craft’s log', function () { startLog(msg); }, 'gyes', 'gstartlog')); b.appendChild(msg); return;
+    }
+    b.appendChild(mk('h3', '', 'craft:' + c.id));
+    b.appendChild(mk('p', 'gmeta', 'The log of ' + HANDLE + '’s craft, on the beach'));
+    var pr = mk('p', 'gcardl', 'Telling the beach where you are: ' + (PRES_ON ? (c.slot ? 'on' : 'on, finding a place…') : 'off') + ' ');
+    pr.appendChild(btn(PRES_ON ? 'Turn off' : 'Turn on', function () { PRES_ON = !PRES_ON; save('presence', PRES_ON); if (PRES_ON) presenceStart(); else presenceRelease(); renderScreen(); }));
+    b.appendChild(pr);
+    b.appendChild(mk('p', 'gh', 'THE LOG'));
+    if (!LOGV.entries) { b.appendChild(mk('p', 'gdim', 'Reading the log…')); loadLog(); }
+    else if (!LOGV.entries.length) b.appendChild(mk('p', 'gdim', 'Nothing in the log yet.'));
+    else LOGV.entries.slice(0, 24).forEach(function (e) { var d = mk('div', 'gentry2'); d.appendChild(mk('p', 'gquote', e._)); d.appendChild(mk('p', 'gmeta', agoTxt(Date.now() - Date.parse(e['3'])) + (e['2'] ? ' · ' + e['2'] + (e['7'] ? ' at ' + e['7'] : '') : ''))); b.appendChild(d); });
+    b.appendChild(mk('p', 'gdim', 'The craft’s key lives only in this browser. Clearing the site’s data loses the key; the log stays on the beach.'));
+  }
+  // -- presence: the beach's own way of saying who is here; one slot, locked under the craft's key, beating while you fly --
+  function presencePlace() { return dock ? dock.name : docked ? docked.name : (near ? near.name : ''); }
+  function presenceBeat() {
+    var c = myCraft(); if (!c || !PRES_ON || (!flying && !docked)) return;
+    presLast = Date.now();
+    var at = isoNow(), place = presencePlace(), e = { _: HANDLE + ' @ ' + at + ' — present at ' + (place || 'the surface'), 1: HANDLE, 2: place, 3: at };
+    if (dock && SCR.name === dock.name && SCR.path.length) e['7'] = addrOf(SCR.floor, SCR.path);
+    if (c.slot) { beachPost({ block: 'presence', spindle: c.slot, content: e, secret: c.key }).then(function (r) { if (r && r.code === 'lock_required') { c.slot = null; save('craft', c); } }); return; }
+    fetch(U.wire + '?block=presence').then(function (r) { return r.json(); }).then(function (j) {
+      var free = null; for (var d = 1; d <= 9 && !free; d++) if (!j || j[String(d)] == null) free = String(d);
+      if (!free) return;
+      return beachPost({ block: 'presence', spindle: free, content: e, new_lock: c.key }).then(function (r) { if (r && r.ok) { c.slot = free; save('craft', c); if (SCR.open && SCR.tab === 'log') renderScreen(); } });
+    }).catch(function () {});
+  }
+  var beatT = 0; function beatSoon() { clearTimeout(beatT); if (Date.now() - presLast > 4000) beatT = setTimeout(presenceBeat, 600); }
+  function presenceStart() { clearInterval(presTimer); if (!myCraft() || !PRES_ON) return; presTimer = setInterval(presenceBeat, 20000); presenceBeat(); }
+  function presenceRelease(onLeave) { clearInterval(presTimer); var c = SHIP; if (!c || !c.slot) return; beachPost({ block: 'presence', spindle: c.slot, content: { _: '' }, secret: c.key }, onLeave); }
+  window.addEventListener('pagehide', function () { if (myCraft() && (flying || docked)) presenceRelease(true); });
+  // the screen's own controls
+  $('gscrbtn').addEventListener('click', function () { if (SCR.open) closeScreen(); else openScreen(SCR.name && dock ? 'star' : SCR.tab); });
+  $('gscrx').addEventListener('click', closeScreen);
+  Array.prototype.forEach.call($('gscr').querySelectorAll('.gtab'), function (t) { t.addEventListener('click', function () { SCR.tab = t.getAttribute('data-tab'); renderScreen(); }); });
+  // a course: a pale arrow at the edge of the screen toward a star you chose, until you dock there
+  function edgeArrow(p, color) {
+    var dvv = [p[0] - CAM.eye[0], p[1] - CAM.eye[1], p[2] - CAM.eye[2]];
+    var xx = dvv[0] * CAM.r[0] + dvv[1] * CAM.r[1] + dvv[2] * CAM.r[2], yy = dvv[0] * CAM.u[0] + dvv[1] * CAM.u[1] + dvv[2] * CAM.u[2], zz = dvv[0] * CAM.f[0] + dvv[1] * CAM.f[1] + dvv[2] * CAM.f[2];
+    var q = proj(p); if (q && q[0] > 40 && q[0] < W - 40 && q[1] > 90 && q[1] < H - 120) return q;
+    var ang = Math.atan2(-yy, xx); if (zz < 0 && Math.abs(xx) < 1e-3) ang = Math.PI / 2;
+    var ex = W / 2 + Math.cos(ang) * (W / 2 - 40), ey = H * 0.44 + Math.sin(ang) * (H * 0.44 - 100);
+    cx.save(); cx.translate(ex, ey); cx.rotate(ang); cx.globalAlpha = 0.85; cx.fillStyle = color; cx.beginPath(); cx.moveTo(16, 0); cx.lineTo(-8, -11); cx.lineTo(-3, 0); cx.lineTo(-8, 11); cx.closePath(); cx.fill(); cx.restore(); cx.globalAlpha = 1;
+    return null;
+  }
+  function drawYours(t, VISS) {
+    if (HANDLE) {
+      for (var mi = 0; mi < VISS.length; mi++) { var e2 = VISS[mi], st2 = STARS[e2[1]]; if (!MINE[st2.name] || e2[0] > 1.3) continue; cx.globalAlpha = Math.max(0.25, Math.min(0.75, 1 - e2[0] * 0.5)); cx.strokeStyle = '#ffd27a'; cx.lineWidth = 1.3; cx.beginPath(); cx.arc(e2[2][0], e2[2][1], Math.max(7, e2[3] * 1.5), 0, 6.283); cx.stroke(); }
+      if (HOME) { var hq = proj(HOME.p); if (hq && hq[0] > -20 && hq[0] < W + 20 && hq[1] > -20 && hq[1] < H + 20) { cx.globalAlpha = 0.95; cx.fillStyle = '#ffd27a'; cx.beginPath(); cx.moveTo(hq[0], hq[1] - 26); cx.lineTo(hq[0] + 7, hq[1] - 18); cx.lineTo(hq[0], hq[1] - 10); cx.lineTo(hq[0] - 7, hq[1] - 18); cx.closePath(); cx.fill(); cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillText('HOME', hq[0], hq[1] - 32); } }
+    }
+    if (COURSE) {
+      if (dock && dock.name === COURSE.name) { COURSE = null; say('Arrived.', 'THE SCREEN'); }
+      else { var cq = edgeArrow(COURSE.p, '#cfe8ff'); if (cq) { cx.globalAlpha = 0.8; cx.strokeStyle = '#cfe8ff'; cx.lineWidth = 1.5; cx.setLineDash([4, 4]); cx.beginPath(); cx.arc(cq[0], cq[1], 18 + 2 * Math.sin(t * 3), 0, 6.283); cx.stroke(); cx.setLineDash([]); cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = '#cfe8ff'; cx.fillText('COURSE · ' + COURSE.name, cq[0], cq[1] - 26); cx.globalAlpha = 1; } }
+    }
+  }
+
   window.theSignal = {
+    screen: function (tab) { openScreen(tab || 'kept'); },
+    scr: function () { return { open: SCR.open, tab: SCR.tab, name: SCR.name, path: SCR.path.slice(), loaded: !!SCR.json, handle: HANDLE, mine: Object.keys(MINE).length, home: HOME ? HOME.name : '', course: COURSE ? COURSE.name : '', craft: SHIP ? { id: SHIP.id, slot: SHIP.slot, handle: SHIP.handle } : null }; },
     docked: function () { return docked ? docked.name : ''; },
     mission: function () { return MIS ? { key: MIS.key, state: MIS.state, names: MIS.names.slice(), open: openTargets(), lit: MIS.lit, taken: MIS.takenNow, winBack: MIS.winBack } : null; },
     progress: function () { return { level: LEVEL, pages: PAGES, taken: Object.keys(taken).length, charge: +C.charge.toFixed(3), panel: $('gcall').hidden ? '' : $('gcall').textContent }; },
