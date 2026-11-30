@@ -61,7 +61,7 @@ SITE = 'https://www.matthewbushell.life'
 ASSETS = ['site.css', 'site.js', 'mark.svg', 'mark-email.png', 'favicon.svg', 'beach.js', 'door.js', 'door.css', 'tools.js', 'living.js']
 # Pages that stand outside the page map: a template carried whole to its own folder while the site is up.
 # They are in no menu and no sitemap, and read their own words live in the reader's browser.
-STANDALONE = {'the-approach': '/the-approach/', 'universe': '/universe/', 'listen': '/listen/'}
+STANDALONE = {'the-approach': '/the-approach/', 'the-approach-film': '/the-approach/film/', 'universe': '/universe/', 'listen': '/listen/'}   # the game at /the-approach/, the film beside it, and the old /listen/ sending you on
 BASE64_RUN = re.compile(r'[A-Za-z0-9+/=_-]{32,}')
 HALF = 0.5
 
@@ -597,7 +597,8 @@ def standalone(slug, path, base, root, site, spine, aside, live, preview):
     page_html = re.sub(r'\{\{([a-z_]+)\}\}', lambda m: parts.get(m.group(1), m.group(0)), tpl)
     if '{{' in DROP.sub(' ', page_html):
         raise fill.Missing('a slot in templates/%s.html was not filled' % slug)
-    page_html = version_assets(unlink(page_html, root, live), root)
+    carried = set(live) | {p.rstrip('/') for p in STANDALONE.values()}   # the pages carried this way may link to each other (the game to its film)
+    page_html = version_assets(unlink(page_html, root, carried), root)
     if preview:
         page_html = uncounted(page_html)
     problems = checks(page_html)

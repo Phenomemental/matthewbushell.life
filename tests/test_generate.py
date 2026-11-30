@@ -527,9 +527,25 @@ class TheUniversePage(Base):
             self.assertNotIn('/universe/', self.page(path), path)
 
 
+class TheGameAndItsOldAddress(Base):
+    """The game is The Approach, at /the-approach/; the film plays beside it; /listen/, where the game began, sends you on."""
+
+    def test_the_game_stands_at_the_approach_and_the_old_address_sends_you_on(self):
+        self.run_with(blocks())
+        g = self.read('the-approach/index.html')
+        self.assertIn('id="gflyb"', g)
+        self.assertIn('<link rel="canonical" href="https://phenomemental.github.io/matthewbushell.life/the-approach/">', g)
+        self.assertIn('href="%s/the-approach/film/"' % ROOT, g)
+        self.assertNotIn('{{', g)
+        old = self.read('listen/index.html')
+        self.assertIn('url=%s/the-approach/' % ROOT, old)
+        self.assertIn("location.replace('%s/the-approach/'" % ROOT, old)
+        self.assertIn('<meta name="robots" content="noindex">', old)
+
+
 class TheFilmPage(Base):
-    """The Approach stands outside the page map: carried whole to its own folder while the site is up."""
-    FILE = 'the-approach/index.html'
+    """The Approach's film stands outside the page map: carried whole to its own folder, beside the game, while the site is up."""
+    FILE = 'the-approach/film/index.html'
 
     def test_it_is_carried_with_the_sites_footer_counting_and_tools(self):
         rep = self.run_with(blocks())
@@ -538,8 +554,8 @@ class TheFilmPage(Base):
         self.assertIsNotNone(h)
         self.assertNotIn('{{', h)
         self.assertIn(VisitCounting.SCRIPT, h)
-        self.assertIn('<noscript><img class="counted" src="https://matthewbushell.goatcounter.com/count?p=/the-approach/" alt=""></noscript>', h)
-        self.assertIn('<link rel="canonical" href="https://phenomemental.github.io/matthewbushell.life/the-approach/">', h)
+        self.assertIn('<noscript><img class="counted" src="https://matthewbushell.goatcounter.com/count?p=/the-approach/film/" alt=""></noscript>', h)
+        self.assertIn('<link rel="canonical" href="https://phenomemental.github.io/matthewbushell.life/the-approach/film/">', h)
         foot = re.search(r'<footer class="foot">(.*?)</footer>', h, re.S).group(1)
         self.assertEqual(foot, re.search(r'<footer class="foot">(.*?)</footer>', self.page('/work'), re.S).group(1))
         self.assertTrue(foot.strip().endswith('<p class="made">Made by Matthew Bushell, Northampton</p>'))

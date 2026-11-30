@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Approach, Matthew Bushell</title>
+<meta name="description" content="Ten years after the screens went dark, people keep their lives on the radio. Somewhere on this dial, Mara is telling her story.">
+{{robots}}
+<link rel="canonical" href="{{site}}{{path}}">
+<meta property="og:title" content="The Approach">
+<meta property="og:description" content="Ten years after the screens went dark, people keep their lives on the radio. Somewhere on this dial, Mara is telling her story.">
+<meta property="og:url" content="{{site}}{{path}}">
+<meta name="theme-color" content="#04060b">
+<link rel="icon" href="{{root}}/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Caveat:wght@500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{root}}/assets/door.css">
+<link rel="stylesheet" href="{{root}}/assets/site.css">
+{{count}}
+<style>
+/* The film's page, version five: the radio becomes the page (film:the-approach 6.5 on Pscale).
+   The radio is the prototype 'The Approach: the radio', ported: a dial of kept lives, and Mara's story on a station that drifts.
+   Behind it the live Pscale sky; its stars open by hand, ten of them play their block's film. */
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#04060b}
+.film{--amber:#f2b65c;--brass:#8a6a3a;--ink:#efe6d6;--dim:#b9ab90;--crimson:#c8322c;--tuner:150px;
+  position:relative;height:100vh;height:100svh;overflow:hidden;background:#04060b;color:var(--ink);
+  font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.film #sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.film .tv{position:absolute;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+.film button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.film button:focus-visible{outline:2px solid #ff5d86;outline-offset:3px}
+.film [hidden]{display:none!important}
+
+/* the page's own buttons: at least 48 pixels tall, 18 to 20 pixel text (6.44) */
+.film .btn,.starcard button,.notice button,.credits .cways .btn,.credits .cclose{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:48px;margin:0;padding:0 18px;border:1.5px solid #eadfc4;border-radius:999px;background:rgba(12,14,26,.94);color:#fff8ea;
+  font-family:'Cormorant Garamond',Garamond,serif;font-size:19px;font-weight:600;font-style:normal;letter-spacing:.03em;line-height:1.1;white-space:nowrap;
+  text-decoration:none;text-shadow:none;box-shadow:0 2px 14px rgba(0,0,0,.55);cursor:pointer}
+.film .btn:hover,.starcard button:hover,.notice button:hover,.credits .cways .btn:hover,.credits .cclose:hover{background:rgba(44,50,76,.96)}
+.film .btn.red,.starcard .swalk,.credits .cways .btn.red{background:#c21d4e;border-color:#ff8aa6;color:#fff;box-shadow:0 0 26px rgba(194,29,78,.5)}
+.corner{position:absolute;z-index:8;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;gap:6px;padding:5px;border-radius:32px;background:rgba(3,5,12,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.corner .btn{padding:0 14px;font-size:18px}
+/* the title at the top, the tunings heard beneath it (the prototype's #top), and a block's address while one is walked */
+.fmark{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left));margin:0;max-width:calc(100% - 262px);font-size:13px;letter-spacing:.3em;line-height:1.5;color:#cdbf9f;text-shadow:0 0 8px #000;pointer-events:none;white-space:nowrap}
+.fmark b{display:block;font-size:17px;letter-spacing:.1em;font-weight:600;color:#ff8d9b;overflow:hidden;text-overflow:ellipsis}
+#dots{display:flex;gap:5px;letter-spacing:0;margin-top:6px}
+#dots i{width:7px;height:7px;border-radius:50%;border:1px solid #c8322c88;display:block}
+#dots i.on{background:var(--crimson);border-color:var(--crimson);box-shadow:0 0 6px var(--crimson)}
+
+/* ── the radio: the prototype's own rules, kept to its own pieces ── */
+#frame{position:fixed;left:50%;transform:translateX(-50%);top:calc(72px + env(safe-area-inset-top));width:min(calc(100vw - 20px),760px,calc(53vh * var(--ar,1.7778)));aspect-ratio:var(--ar,1.7778);transition:width .4s,aspect-ratio .4s;border-radius:6px;overflow:hidden;background:#000;opacity:0;box-shadow:0 0 40px #000;z-index:2}
+#frame.on{opacity:1}
+#frame video,#frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#frame img.drift{animation:drift 16s ease-out forwards}
+@keyframes drift{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.12) translate(-2%,-1.5%)}}
+#frame canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#px{display:none}
+#frame video{transition:filter .9s ease-out}
+#words{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100vw - 20px),660px);z-index:2;box-sizing:border-box;text-align:left;background:#04060bd0;border-radius:8px;padding:10px 12px 12px;box-shadow:0 0 30px 10px #04060bd0}
+#who{font:600 13px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:var(--amber);text-shadow:0 0 8px #c6791f;min-height:16px;margin:0 0 8px}
+#say{margin:0;font-size:22px;line-height:1.36;text-shadow:0 0 10px #000,0 1px 2px #000;min-height:3em}
+#say.big{font-size:30px;text-align:center;margin-top:12px}
+#diary{display:none;background:#0a0d14cc;border:1px solid #ffffff14;border-radius:6px;padding:12px 14px;font-family:Caveat,cursive;font-weight:500;font-size:26px;line-height:1.25;color:#fff4e2;text-shadow:0 0 6px #ffcf8a55;white-space:pre-wrap}
+#diary .date{display:block;font:500 12px ui-monospace,Menlo,monospace;color:var(--dim);letter-spacing:.08em;margin-bottom:6px}
+#over{margin-top:10px;font-style:italic;font-size:21px;line-height:1.35;color:#ffe9c9;text-shadow:0 0 8px #000,0 0 3px #000}
+#radio{position:fixed;left:0;right:0;bottom:0;box-sizing:border-box;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#04060bdd 22%,#04060b);z-index:4}
+#read{font:500 14px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--amber);letter-spacing:.08em;text-align:center;min-height:17px;margin:0 0 7px;text-shadow:0 0 9px #c6791f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#band{position:relative;height:62px;border-radius:9px;background:linear-gradient(#2a1c0e,#1a1109);border:1px solid #6b4a22;box-shadow:inset 0 0 26px #f0a04033,0 0 18px #f0a04018;overflow:hidden;cursor:ew-resize;touch-action:none;max-width:760px;margin:0 auto}
+#band i{position:absolute;bottom:0;width:1px;background:#e9b872;opacity:.5}
+#band b{position:absolute;top:6px;font:500 11px ui-monospace,Menlo,monospace;color:#f3c98d;transform:translateX(-50%);opacity:.85}
+#band u{position:absolute;bottom:0;width:3px;height:22px;background:#f2b65c;transform:translateX(-50%);border-radius:2px;opacity:.75}
+#band s{position:absolute;bottom:0;width:4px;height:30px;background:var(--crimson);transform:translateX(-50%);border-radius:2px;box-shadow:0 0 8px var(--crimson);opacity:0;transition:opacity .4s}
+#band s.strong{width:7px;height:38px;box-shadow:0 0 16px var(--crimson),0 0 34px var(--crimson)}
+#band.all u{height:34px;opacity:1;box-shadow:0 0 12px #f2b65c,0 0 26px #f2b65c}
+#band u{transition:height 1.2s,opacity 1.2s,box-shadow 1.2s}
+#needle{position:absolute;top:0;bottom:0;width:2px;background:#ff5a3c;box-shadow:0 0 10px #ff5a3c,0 0 3px #fff;left:50%}
+#btns{display:flex;gap:8px;max-width:760px;margin:9px auto 0;position:relative;z-index:1}
+#btns button,#veil button{flex:1;height:48px;border-radius:8px;border:1px solid #8a6a3a;background:#1b130a;color:#f4e3c2;font:600 19px 'Cormorant Garamond',Georgia,serif;letter-spacing:.04em}
+#btns button:disabled{opacity:.36}
+#find,#tin{background:#4a1612;border-color:#c8322c}
+#btns #tin{flex:1.7}
+#veil{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;background:radial-gradient(ellipse at center,#0b1020ee,#000 75%)}
+#veil h1{margin:0;font-weight:500;font-size:clamp(34px,9vw,60px);letter-spacing:.16em;color:var(--ink)}
+#veil p{font-style:italic;color:var(--dim);font-size:clamp(19px,4.6vw,23px);margin:16px 0 30px;max-width:24em;line-height:1.38}
+#veil button{flex:none;width:min(320px,80vw);background:#4a1612;border-color:#c8322c}
+#end{position:fixed;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000c;pointer-events:none}
+#end h2{margin:0;font-weight:500;font-size:34px;letter-spacing:.1em;color:var(--ink)}
+#end p{font-style:italic;color:var(--dim);font-size:21px;margin-top:12px}
+/* the opening (6.57): the title over black, the black lifting to the sky, the dial hidden until the narrator is done */
+#title{position:fixed;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;background:#000;transition:opacity 2.5s,background 2.5s}
+#title h1{font-weight:500;font-size:clamp(34px,9vw,64px);letter-spacing:.32em;margin:0 0 14px;padding-left:.32em;color:var(--ink)}
+#title p{font-size:20px;letter-spacing:.2em;opacity:.8;margin:0;color:var(--ink)}
+body.intro #read,body.intro #band{opacity:0;pointer-events:none;transform:translateY(40px)}
+#read,#band{transition:opacity 2s,transform 2s}
+/* the viewer's control (6.6): the radio's area catches only its real controls; Stop stays in view from Begin to the end card */
+#radio{pointer-events:none}
+#radio #band,#radio button{pointer-events:auto}
+body.intro #radio{z-index:8;background:none}
+/* the way in (6.7): before the film, the universe first; the dial waits hidden unless a block is walked */
+body.prelude:not(.walking) #read,body.prelude:not(.walking) #band{opacity:0;pointer-events:none;transform:translateY(40px)}
+body.prelude:not(.walking) #radio #band{pointer-events:none}
+#btns #play{background:#4a1612;border-color:#c8322c;color:#ffe9e4;opacity:0;transform:translateY(24px);transition:opacity 1.2s,transform 1.2s}
+#btns #play.rise{opacity:1;transform:none;animation:invite 2.4s ease-in-out 1.2s infinite}
+@keyframes invite{0%,100%{box-shadow:0 0 0 rgba(200,50,44,0)}50%{box-shadow:0 0 24px rgba(200,50,44,.8)}}
+@media (prefers-reduced-motion:reduce){#btns #play.rise{animation:none}}   /* above the title card, so Stop is in view from Begin */
+body.intro #radio #band{pointer-events:none}   /* the dial hidden in the opening sits lower, over Stop: it must not catch taps */
+#btns #stop[aria-pressed="true"]{border-color:#e0a050;color:#ffe2b0;box-shadow:0 0 14px #e0a05033}
+/* while a star's film plays or a block is walked by hand, the radio waits */
+.film.held #words{visibility:hidden}
+/* the sky lies under the radio here: the empty frame and the words let a finger through to the stars */
+#frame:not(.on),#words{pointer-events:none}
+/* nothing empty may darken the sky (6.7 ZERO): the words box has no background or shadow while it holds nothing */
+#words{transition:background-color .35s,box-shadow .35s}
+#words.empty{background:none;box-shadow:none}
+/* the nine moons (6.8): the card and the hint in the sketch's own look */
+.mcard{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(var(--tuner) + 12px);width:min(560px,calc(100% - 28px));pointer-events:none;margin:0}
+.mcard p{margin:0}
+#maddr{font-family:ui-monospace,Menlo,Consolas,monospace;color:#d9b36c;letter-spacing:.12em;font-size:14px;min-height:18px;text-shadow:0 0 8px #000}
+#mline{font-size:20px;line-height:1.28;margin-top:6px;height:78px;overflow:hidden;color:var(--ink);text-shadow:0 0 10px #000,0 0 3px #000}
+.mhint{position:absolute;z-index:5;left:16px;right:16px;bottom:calc(var(--tuner) + 116px);text-align:center;font-style:italic;font-size:19px;margin:0;pointer-events:none;color:var(--ink);text-shadow:0 0 10px #000,0 0 4px #000}
+body.walking #band b{font:600 15px ui-monospace,Menlo,Consolas,monospace;color:#d9b36c;top:7px}
+body.walking #btns #tin{background:#5a1717;border-color:#e2463f}
+.mhint:empty{display:none}
+#band b.off{opacity:.22}
+
+/* a star's card, opened by a tap on the sky; the paper card for a block's words and a film's title (6.44) */
+.film.insky #sky{cursor:grab}
+.film.insky.dragging #sky{cursor:grabbing}
+.starcard{position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--tuner) + 10px);width:min(480px,calc(100% - 24px));box-sizing:border-box;padding:14px 60px 16px 18px;border-radius:18px;
+  background:rgba(6,9,22,.95);border:1px solid rgba(238,242,255,.3);box-shadow:0 10px 40px rgba(0,0,0,.6);color:#f1ebdd;text-align:left;user-select:text;-webkit-user-select:text}
+.starcard .sname{margin:0;font-size:18px;font-weight:600;letter-spacing:.05em;color:#e8c98a;overflow-wrap:anywhere}
+.starcard .sline{margin:6px 0 0;font-size:19px;line-height:1.32;overflow-wrap:break-word;max-height:7.9em;overflow-y:auto}
+.starcard .sclose{position:absolute;top:6px;right:6px;width:48px;padding:0;font-size:26px}
+.starcard .swalk,.starcard .sfic{margin-top:12px}
+.starcard .sfic{margin-left:6px;border-color:#9ff2e6;color:#e6fffb;background:rgba(10,40,44,.94)}
+.wcard{position:absolute;z-index:6;left:0;right:0;bottom:calc(var(--tuner) + 8px);width:calc(100% - 32px);max-width:760px;margin:0 auto;box-sizing:border-box;padding:12px 16px 13px;
+  background:linear-gradient(180deg,#fbf7ee,#f2e9d8);color:#1d1a17;border-radius:4px;
+  box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(133,122,106,.5),inset 0 0 0 5px #fbf7ee,inset 0 0 0 6px rgba(133,122,106,.35);
+  font-size:22px;font-weight:500;line-height:1.35;max-height:33vh;max-height:33svh;overflow-y:auto;overscroll-behavior:contain;user-select:text;-webkit-user-select:text}
+@media (max-width:360px){.wcard{font-size:20px}}
+.wcard p{margin:0}
+.wcard .whead{display:block;font-weight:600;letter-spacing:.04em}
+.wcard .rest{color:transparent;text-shadow:none}
+.notice{position:absolute;z-index:8;left:50%;transform:translateX(-50%);bottom:calc(var(--tuner) + 10px);margin:0;width:max-content;max-width:calc(100% - 28px);padding:4px 8px 4px 18px;box-sizing:border-box;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;
+  border:1px solid rgba(238,242,255,.25);border-radius:26px;background:rgba(3,5,12,.86);font-size:19px;font-style:italic}
+.nojs{margin:18px auto 0;max-width:24em;font-style:italic;color:rgba(238,242,255,.75)}
+@media (min-width:900px) and (min-height:560px){
+  .corner{top:16px;right:20px}
+  .fmark{top:20px;left:24px}
+  .wcard{max-width:560px;padding:16px 24px}
+}
+
+/* the end credits (6.45): conventional and alive. The Pscale sky turns behind; the title; Mara and Tom gathering out of the stars,
+   each heard once; the roll, role in gold italic above the name; then the site's own tools. They roll after the end and open from the corner. */
+.credits{position:absolute;inset:0;z-index:9;background:transparent;color:#f1ebdd}
+.credits::before{content:'';position:absolute;z-index:1;left:0;right:0;top:0;height:calc(86px + env(safe-area-inset-top));background:linear-gradient(to bottom,rgba(2,3,8,.92) 50%,rgba(2,3,8,0));pointer-events:none}
+.roll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;user-select:text;-webkit-user-select:text;padding:0 18px;scrollbar-width:none}
+.roll::-webkit-scrollbar{display:none}
+.rollin{max-width:620px;margin:0 auto;padding:0 0 calc(60px + env(safe-area-inset-bottom));text-align:center;text-shadow:0 0 14px #000,0 0 4px #000}
+.cpanel{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:40px 0}
+.ctitle{margin:0;text-transform:uppercase;font-size:clamp(38px,10vw,72px);font-weight:500;letter-spacing:.2em;margin-right:-.2em;line-height:1.05;color:#f6f2ea}
+.csub{margin:16px 0 0;font-style:italic;font-size:21px;color:rgba(244,241,234,.86)}
+.credits canvas.face{position:static;inset:auto;z-index:auto;width:min(78vw,400px);height:min(78vw,400px);display:block;pointer-events:none}
+.cname{margin:18px 0 0;font-size:clamp(34px,9vw,48px);font-weight:500;letter-spacing:.04em}
+.cvoice{margin:6px 0 0;max-width:22em;font-style:italic;font-size:20px;line-height:1.35;color:rgba(244,241,234,.82)}
+.croll{padding:12vh 0 4vh}
+.croll .crl{margin:44px 0 4px;font-style:italic;font-size:19px;color:#e2bd78}
+.croll .who{margin:0;font-size:clamp(23px,6vw,28px);font-weight:500;line-height:1.3}
+.croll .who small{display:block;font-size:.78em;font-weight:400;color:rgba(244,241,234,.85)}
+.croll .live{font-variant-numeric:tabular-nums}
+.croll .quiet{margin:64px 0 0;font-style:italic;font-size:21px;line-height:1.45;color:rgba(244,241,234,.9)}
+.credits .foot{margin:10px 0 0;padding:0;border:0;font-size:19px;line-height:1.5;color:#e9e3d6}
+.credits .foot p{margin:0 0 10px}
+.credits .foot a{color:#f3c98a;text-decoration:underline;text-underline-offset:3px}
+.credits .foot .made{display:none}
+.credits .thanks{margin:0;font-size:clamp(21px,5.4vw,25px);line-height:1.4}
+.credits .thanks a{color:#f3c98a;text-decoration:underline;text-underline-offset:3px}
+.clast{min-height:70vh;min-height:70svh}
+.clast p{margin:0;font-size:clamp(25px,6.6vw,34px);line-height:1.45;font-weight:500}
+.csheet{margin:24px 0 0;padding:20px 22px 24px;border-radius:4px;background:linear-gradient(180deg,#fbf7ee,#f2e9d8);color:#1d1a17;text-align:left;text-shadow:none;
+  box-shadow:0 10px 40px rgba(0,0,0,.6),inset 0 0 0 1px rgba(133,122,106,.5),inset 0 0 0 5px #fbf7ee,inset 0 0 0 6px rgba(133,122,106,.35)}
+.csheet .sec{margin-top:26px}
+.cways{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:40px auto 0;padding:10px;border-radius:36px;background:rgba(20,22,34,.9)}
+.credits .cclose{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}
+/* the way out (6.72): 'Explore the pscale universe' stays at the foot of the credits from their first frame; the roll fades beneath it */
+.credits .cexplore{position:absolute;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));max-width:calc(100% - 28px);padding:0 22px}
+.credits .cexplore.call{animation:invite 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.credits .cexplore.call{animation:none}}
+.credits::after{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(2,3,8,.92) 50%,rgba(2,3,8,0));pointer-events:none}
+.credits .rollin{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+/* where the roll comes to rest the last line stands alone over the sky, a small mark saying there is more beneath */
+.credits .clast{position:relative;min-height:100vh;min-height:100svh}
+.credits .clast::after{content:'';position:absolute;left:50%;bottom:calc(114px + env(safe-area-inset-bottom));width:13px;height:13px;margin-left:-7px;border-right:1.5px solid rgba(244,241,234,.5);border-bottom:1.5px solid rgba(244,241,234,.5);transform:rotate(45deg)}
+.xhint{position:absolute;z-index:5;left:16px;right:16px;bottom:calc(var(--tuner) + 16px);margin:0;text-align:center;font-style:italic;font-size:20px;line-height:1.3;color:var(--ink);text-shadow:0 0 10px #000,0 0 4px #000;pointer-events:none;opacity:0;transition:opacity 1.2s}
+.xhint.on{opacity:1}
+.film.credited .xhint,.film.held .xhint{visibility:hidden}
+.film.credited .corner,.film.credited .tuner,.film.credited .wcard,.film.credited .say,.film.credited .fmark,.film.credited .front,.film.credited .starcard,.film.credited .notice,
+.film.credited .station,.film.credited .fwho,.film.credited .diary,.film.credited .centre,.film.credited .thought,.film.credited .over{visibility:hidden}
+
+.film.credited .corner,.film.credited #radio,.film.credited #words,.film.credited #frame,.film.credited #end,.film.credited .wcard,.film.credited .fmark,.film.credited .starcard,.film.credited .notice{visibility:hidden}
+</style>
+</head>
+<body>
+<main class="film" id="film" data-parts="{{root}}/the-approach/" data-voices="{{root}}/the-approach/voices/" data-credits="{{root}}/the-approach/credits/">
+<canvas id="sky" aria-hidden="true"></canvas>
+<video class="tv" id="filmv" playsinline preload="auto"></video>
+
+<p class="fmark" id="fmark">THE APPROACH<span id="dots"></span><b id="faddr"></b></p>
+<div class="corner">
+  <button type="button" class="btn" id="credit">Credits</button>
+  <button type="button" class="btn" id="sound" aria-pressed="true">Sound: on</button>
+</div>
+
+<div id="frame"><video id="v" playsinline preload="auto"></video><img id="im" alt=""><canvas id="px"></canvas><canvas id="snow" width="160" height="90"></canvas></div>
+<div id="words" aria-live="polite"><p id="who"></p><p id="say"></p><div id="diary"></div><div id="over"></div></div>
+
+<aside class="starcard" id="starcard" hidden aria-live="polite">
+  <button type="button" class="sclose" id="sclose" aria-label="Close the card">×</button>
+  <p class="sname" id="sname"></p>
+  <p class="sline" id="sline"></p>
+  <button type="button" class="swalk" id="sfilm" hidden>Play the film</button>
+  <button type="button" class="swalk" id="swalk" hidden>Walk this block</button>
+  <button type="button" class="sfic" id="sfic" hidden>Play its film</button>
+</aside>
+<article class="wcard" id="wcard" aria-live="polite" hidden><p id="wline"></p></article>
+<div class="mcard" id="mcard" hidden aria-live="polite"><p id="maddr"></p><p id="mline"></p></div>
+<p class="mhint" id="mhint"></p>
+<p class="xhint" id="xhint" aria-live="polite"></p>
+
+<div id="radio">
+  <p id="read">· · ·</p>
+  <div id="band" role="slider" aria-label="The dial" aria-valuemin="0" aria-valuemax="100" tabindex="0"><div id="needle"></div></div>
+  <div id="btns"><button type="button" id="tup" hidden>Up</button><button type="button" id="stop" aria-pressed="false" hidden>Stop</button><button type="button" id="play" hidden>Play the film</button><button type="button" id="find">Find Mara</button><button type="button" id="replay" hidden>Play the film again</button><button type="button" id="skipop" hidden>Skip the opening</button><button type="button" id="tin" hidden>Go in</button></div>
+</div>
+
+<p class="notice" id="notice" role="status" hidden><span>Pscale could not be reached.</span> <button type="button" id="again">Try again</button></p>
+
+<div id="veil"><h1>THE APPROACH</h1><p>Sound on. Headphones if you have them.</p><button type="button" id="go">Begin</button>
+  <noscript><p class="nojs">This page is a radio, and needs JavaScript to play.</p></noscript></div>
+<div id="title"><h1>THE APPROACH</h1><p>a film for humanity</p></div>
+<div id="end"><h2>She's home.</h2><p>The others are still on the air.</p></div>
+
+<section class="credits" id="credits" hidden aria-label="Credits">
+<div class="roll" id="roll">
+<div class="rollin">
+  <div class="cpanel" data-hold="4.5">
+    <p class="ctitle">The Approach</p>
+    <p class="csub" id="cchapter">chapter one</p>
+  </div>
+  <div class="cpanel" data-hold="6.5" data-face="mara">
+    <canvas class="face" width="400" height="400" aria-hidden="true"></canvas>
+    <p class="cname">Mara</p>
+    <p class="cvoice" id="cmara">heard in her own moving pictures</p>
+  </div>
+  <div class="cpanel" data-hold="6.5" data-face="tom">
+    <canvas class="face" width="400" height="400" aria-hidden="true"></canvas>
+    <p class="cname">Tom</p>
+    <p class="cvoice" id="ctom">heard in his own moving pictures</p>
+  </div>
+  <div class="croll">
+    <p class="crl">the narrator</p><p class="who">a voice called Emma</p>
+    <p class="crl">the kept lives</p><p class="who" id="clives">the people on the radio</p>
+    <p class="crl">the Archive</p><p class="who">a voice called Isabella</p>
+    <p class="crl">the visitor</p><p class="who">a voice called Onyx</p>
+    <p class="crl">story</p><p class="who">Matthew Bushell and Claude</p>
+    <p class="crl">places and faces</p><p class="who">remembered with Gemini</p>
+    <p class="crl">light, weather, sound and voices</p><p class="who">made in code by Claude</p>
+    <p class="crl">voices</p><p class="who">Kokoro, an open voice model</p>
+    <p class="crl">built on Pscale</p><div class="who" id="cpscale"><p>David Pinto</p></div>
+    <p class="crl">from pscale</p>
+    <p class="who live"><small>the block</small><span id="cblock">film:the-approach</span></p>
+    <p class="who live"><small>stars in the sky tonight</small><span id="cstars">—</span></p>
+    <p class="who live"><small>the gate</small><span id="cgate">2048313271</span></p>
+    <p class="who live"><small>read at</small><span id="cnow">—</span></p>
+    <p class="quiet">No one in this film exists.<br>Every face was remembered by a machine.</p>
+    <p class="crl">made by</p><p class="who">Matthew Bushell, Northampton</p>
+    {{foot}}
+  </div>
+  <div class="cpanel clast" data-hold="5" data-stop>
+    <p id="clast">Keep one of us.</p>
+  </div>
+  <div class="csheet">
+    <div class="tools" data-share data-comment-at="5.526"></div>
+    <section class="sec">
+      <h2 class="h2 small" style="margin-bottom:6px">{{door_head}}</h2>
+      <p class="sub" style="margin:0 auto 18px">{{door_sub}}</p>
+      <div data-tool="door">
+        <div style="display:flex;gap:8px;justify-content:center;margin-bottom:14px;flex-wrap:wrap">
+          <button type="button" class="pick" aria-pressed="true">I’m new</button>
+          <button type="button" class="pick" aria-pressed="false">I’ve been here</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px">
+          <input class="field" aria-label="Your name" placeholder="Your name" style="flex:1 1 180px;min-width:0;padding:10px">
+          <input class="field" aria-label="Three words" placeholder="Three words" style="flex:2 1 240px;min-width:0;padding:10px">
+        </div>
+        <div class="card">
+          <p class="top">New to the house</p>
+          <span class="hand">Your name</span>
+          <p class="words">three words here</p>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="cways">
+    <a class="btn" href="{{root}}/">Matthew Bushell’s site</a>
+  </div>
+</div>
+</div>
+<button type="button" class="cclose" id="cclose">Close credits</button>
+<button type="button" class="btn red cexplore" id="csky">Explore the pscale universe</button>
+</section>
+
+</main>
+
+<script>
+/* The Approach, version five: the radio becomes the page (film:the-approach 6.5).
+   The radio is the prototype 'The Approach: the radio' (18 November 2026), ported: its kept lives, Mara's tunings, the clip player,
+   the pixel-to-clear effect, the snow and the end card, word for word under its own names. Around it, kept from the live page:
+   the live Pscale sky, its stars opened by hand, ten of them playing their block's film, any block walked by hand, and the credits.
+   Plain JavaScript, no libraries. It reads Pscale and writes nothing to it. */
+(function () {
+  'use strict';
+  var WIRE = 'https://beach.happyseaurchin.com/.well-known/pscale-beach';
+  var FILM = 'film:the-approach';
+  var ARMS = ['archive', 'pool', 'spine', 'function', 'liquid', 'grain', 'passport', 'now', 'shell'];
+  var TAU = Math.PI * 2;
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('film'), canvas = $('sky'), ctx = canvas.getContext('2d');   /* drawn by the graphics chip: nothing reads it back (a block film drew every video frame into a software canvas) */
+  if (!ctx) return;
+  document.documentElement.classList.add('js');
+  var PARTS = stage.getAttribute('data-parts'), VOICES = stage.getAttribute('data-voices'), CREDITS = stage.getAttribute('data-credits');
+  var elNotice = $('notice'), elSound = $('sound');
+  var CALM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  /* the ten block films, each playing from its block's star (2.697) */
+  var FICTIONS = [
+    { block: 'spine:ai-inoculation', title: 'The Dose', file: 'fictions/spine-ai-inoculation', len: 37 },
+    { block: 'spine:community-recovery-design', title: 'The Door', file: 'fictions/spine-community-recovery-design', len: 39 },
+    { block: 'strata:keel', title: 'The Fork', file: 'fictions/strata-keel', len: 32 },
+    { block: 'archive:function:meeting-protocol:2026-10-09', title: 'The Third Point', file: 'fictions/archive-function-meeting-protocol-2026-10-09', len: 33 },
+    { block: 'guide:brighton-room', title: 'With Her Yes', file: 'fictions/guide-brighton-room', len: 34 },
+    { block: 'ways:tickets:weft', title: 'The Ticket', file: 'fictions/ways-tickets-weft', len: 32 },
+    { block: 'archive:genome:reflexive:2026-08-13', title: 'The Moving Moment', file: 'fictions/archive-genome-reflexive-2026-08-13', len: 33 },
+    { block: 'function:proposal', title: 'Go, Not Yet, Change', file: 'fictions/function-proposal', len: 33 },
+    { block: 'state-of-play:happyseaurchin', title: 'Green, But', file: 'fictions/state-of-play-happyseaurchin', len: 33 },
+    { block: 'archive:function:lero-helper:2026-10-03', title: 'Nothing Is Kept', file: 'fictions/archive-function-lero-helper-2026-10-03', len: 34 }
+  ];
+
+  /* ── small helpers ── */
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+  function easeOut(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
+  function easeIn(t) { t = clamp(t, 0, 1); return t * t * t; }
+  function lin(t) { return clamp(t, 0, 1); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rnd(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function hh(s, k) { var x = 2166136261 ^ k; for (var i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 13; x = Math.imul(x, 0x5bd1e995); x ^= x >>> 15; return (x >>> 0) / 4294967295; }
+  function now() { return performance.now() / 1000; }
+
+  /* ── reading Pscale, once on load ── */
+  var index = null, film = null, reading = 0;
+  function get(url) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+    return fetch(url, { headers: { Accept: 'application/json' }, signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) { clearTimeout(timer); return j; }, function (e) { clearTimeout(timer); throw e; });
+  }
+  function readAll() {
+    var mine = ++reading, failed = false;
+    elNotice.hidden = true;
+    var a = index ? Promise.resolve() : get(WIRE).then(function (j) {
+      if (!j || typeof j !== 'object' || !Array.isArray(j.blocks)) throw new Error('not an index');
+      index = j; beachStars();
+    }).catch(function () { failed = true; });
+    var b = film ? Promise.resolve() : get(WIRE + '?block=' + encodeURIComponent(FILM)).then(function (j) {
+      if (!j || typeof j !== 'object') throw new Error('not a block');
+      film = j; fillCredits();
+    }).catch(function () { failed = true; });
+    return Promise.all([a, b]).then(function () { if (mine === reading) elNotice.hidden = !failed; });
+  }
+  $('again').addEventListener('click', function () { readAll(); });
+  function sealed(n) { return !!n && typeof n === 'object' && n['9'] && typeof n['9'] === 'object' && n['9']._ === 'gray'; }
+  function lineOf(n) {
+    if (sealed(n)) return 'This line is sealed.';
+    var guard = 0;
+    while (n && typeof n === 'object' && guard++ < 12) n = n._;
+    return typeof n === 'string' ? n : '';
+  }
+  function tidy(s) { return String(s).replace(/\s*\((?:AHEAD|BEHIND)\b[^)]*\)/g, ''); }
+  function story(n) { return tidy(lineOf(n)).trim(); }
+
+  /* ── the live sky: every block a star from the live index, in three dimensions, turned by a finger (6.42) ── */
+  var dust = [], FILM_AT = [0.42, 0, 0.18], B3 = [];
+  (function () { var r = rnd(81); function gg() { var u = 0; for (var k = 0; k < 4; k++) u += r(); return (u - 2) * 0.9; } for (var i = 0; i < 1400; i++) dust.push([gg() * 1.6, gg() * 0.45, gg() * 1.6, 0.12 + r() * 0.3]); })();
+  function sprite(inner, outer) {
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var g2 = c.getContext('2d'), gr = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, inner); gr.addColorStop(0.1, inner); gr.addColorStop(0.32, outer); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128);
+    return c;
+  }
+  var SPR = [sprite('rgba(255,255,255,1)', 'rgba(170,196,255,.2)'), sprite('rgba(255,250,240,1)', 'rgba(255,214,170,.2)'), sprite('rgba(232,240,255,1)', 'rgba(140,170,255,.22)')];
+  var SPR_FILM = sprite('rgba(255,236,240,1)', 'rgba(226,38,92,.5)'), SPR_FIC = sprite('rgba(230,255,252,1)', 'rgba(110,235,225,.45)');
+  var SPR_NEW = sprite('rgba(255,246,226,1)', 'rgba(255,196,120,.4)'), RECENT = [], recentK = 0, RECENT_H = 72;
+  function spr64(rgb) {
+    var c = document.createElement('canvas'); c.width = c.height = 64;
+    var g2 = c.getContext('2d'), gr = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.18, 'rgba(' + rgb + ',.75)'); gr.addColorStop(0.5, 'rgba(' + rgb + ',.16)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    g2.fillStyle = gr; g2.fillRect(0, 0, 64, 64); return c;
+  }
+  var SP_B = spr64('205,222,255'), SP_W = spr64('255,214,170'), SP_A = spr64('255,196,96');
+  function beachStars() {
+    var bytes = (index && index.bytes) || {}, names = ((index && index.blocks) || []).map(function (b) { return typeof b === 'string' ? b : (b && b.name) || ''; }).filter(Boolean);
+    if (names.length && names.indexOf(FILM) < 0) names.push(FILM);
+    B3 = names.map(function (name) {
+      var kind = name.split(':')[0], arm = ARMS.indexOf(kind), r, ang, y, size = Number(bytes[name]) || 300;
+      if (arm >= 0) { r = 0.15 + 0.85 * Math.pow(hh(name, 1), 0.7); ang = arm * TAU / 9 + r * 3.2 + (hh(name, 2) - 0.5) * 0.35; y = (hh(name, 3) - 0.5) * 0.05; }
+      else { ang = hh(name, 2) * TAU; r = 0.1 + 0.95 * Math.pow(hh(name, 1), 0.5); y = (hh(name, 3) - 0.5) * 0.25; }
+      var u = hh(name, 4);
+      return { name: name, size: size, p: name === FILM ? FILM_AT.slice() : [r * Math.cos(ang), y, r * Math.sin(ang)], br: 0.25 + 1.6 * Math.min(1, Math.max(0, Math.log(Math.max(size, 50)) / Math.LN10 - 1.6)) / 3.2,
+        tint: u < 0.2 ? 2 : u < 0.62 ? 0 : 1, ph: hh(name, 5) * TAU, sp: 0.25 + u * 0.5 };
+    });
+    /* how recently each block was written, from the index's own record of when each last changed; the newest glow brightest */
+    var tch = (index && index.touched) || {}, nowT = Date.parse((index && index.now && index.now.iso) || '') || Date.now();
+    B3.forEach(function (s) { var w = Date.parse(tch[s.name] || ''), age = (nowT - w) / 3600000; s.recent = w && age >= 0 && age < RECENT_H ? Math.pow(1 - age / RECENT_H, 1.5) : 0; });
+    RECENT = B3.filter(function (s) { return s.recent > 0; });
+    FICTIONS.forEach(function (F) {
+      var st = starOf(F.block);
+      if (!st) { var q = hh(F.block, 1) * TAU; st = { name: F.block, size: 0, p: [Math.cos(q) * 0.6, 0.02, Math.sin(q) * 0.6], br: 1, tint: 0, ph: 0, sp: 0.4 }; B3.push(st); }
+      st.fic = F;
+    });
+    fillCredits();
+  }
+  var W = 0, H = 0, DPR = 1, wide = false, tunerH = 150;
+  var orb = { yaw: 0.6, pitch: 0.55, dist: 2.4, tgt: [0, 0, 0] }, glide = null, DMIN = 0.22, DMAX = 4.6, BAS = null;
+  function restDist() { return wide ? 2.5 : 2.35; }
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    wide = W >= 900 && H >= 560;
+    tunerH = Math.round($('radio').getBoundingClientRect().height) || tunerH;
+    stage.style.setProperty('--tuner', tunerH + 'px');
+    BAS = null; cardTop = -1;
+    layout();
+  }
+  function basis() {
+    var cp = Math.cos(orb.pitch), sp = Math.sin(orb.pitch), cy = Math.cos(orb.yaw), sy = Math.sin(orb.yaw), t = orb.tgt;
+    var eye = [t[0] + orb.dist * cp * cy, t[1] + orb.dist * sp, t[2] + orb.dist * cp * sy];
+    var fw = [t[0] - eye[0], t[1] - eye[1], t[2] - eye[2]], n = Math.sqrt(fw[0] * fw[0] + fw[1] * fw[1] + fw[2] * fw[2]) || 1;
+    fw = [fw[0] / n, fw[1] / n, fw[2] / n];
+    var r = [-fw[2], 0, fw[0]]; n = Math.sqrt(r[0] * r[0] + r[2] * r[2]) || 1; r = [r[0] / n, 0, r[2] / n];
+    var u = [r[1] * fw[2] - r[2] * fw[1], r[2] * fw[0] - r[0] * fw[2], r[0] * fw[1] - r[1] * fw[0]];
+    BAS = { eye: eye, f: fw, r: r, u: u, S: Math.min(W, H) * (wide ? 0.9 : 1.12), cx: W / 2, cy: seatNow() };
+    return BAS;
+  }
+  function oproj(p) {
+    var b = BAS || basis(), d0 = p[0] - b.eye[0], d1 = p[1] - b.eye[1], d2 = p[2] - b.eye[2], z = d0 * b.f[0] + d1 * b.f[1] + d2 * b.f[2];
+    if (z <= 0.01) return null;
+    return [b.cx + (d0 * b.r[0] + d1 * b.r[1] + d2 * b.r[2]) * b.S / z, b.cy - (d0 * b.u[0] + d1 * b.u[1] + d2 * b.u[2]) * b.S / z, z];
+  }
+  function starOf(name) { for (var i = 0; i < B3.length; i++) if (B3[i].name === name) return B3[i]; return null; }
+  function filmPos() { var s = starOf(FILM); return s ? s.p : FILM_AT; }
+  function glideTo(to, dur, fn, done) { glide = { from: { yaw: orb.yaw, pitch: orb.pitch, dist: orb.dist, tgt: orb.tgt.slice() }, to: to, t0: now(), dur: CALM ? 0.01 : dur, fn: fn || ease, done: done }; }
+  function stepGlide(t) {
+    if (!glide) return;
+    var k = glide.fn((t - glide.t0) / glide.dur), a = glide.from, b = glide.to, i;
+    if (b.tgt) for (i = 0; i < 3; i++) orb.tgt[i] = lerp(a.tgt[i], b.tgt[i], k);
+    if (b.dist != null) orb.dist = a.dist * Math.pow(b.dist / a.dist, k);
+    if (b.pitch != null) orb.pitch = lerp(a.pitch, b.pitch, k);
+    if (t - glide.t0 >= glide.dur) { var d = glide.done; glide = null; if (d) d(); }
+  }
+  var SK = { dim: 1 }, DIMIN = 0.3;
+  /* the sky glows a little while Mara is tuned, as the prototype's does */
+  function drawSky(t, alpha, glow) {
+    var gd = ctx.createLinearGradient(0, 0, 0, H);
+    gd.addColorStop(0, '#02040b'); gd.addColorStop(0.55, '#070d24'); gd.addColorStop(1, '#03050c');
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = gd; ctx.fillRect(0, 0, W, H);
+    var b = basis(), lift = 1 + (glow || 0) * 0.6;
+    alpha *= SK.dim;
+    if (alpha <= 0.002) return;
+    var i, s, q;
+    q = oproj([0, 0, 0]);
+    if (q) {
+      var hr = b.S / q[2] * 1.05, hz = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], hr);
+      hz.addColorStop(0, 'rgba(70,92,170,.22)'); hz.addColorStop(0.5, 'rgba(40,54,120,.08)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = alpha; ctx.fillStyle = hz; ctx.fillRect(0, 0, W, H);
+    }
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#b8c8ff';
+    for (i = 0; i < dust.length; i++) { q = oproj(dust[i]); if (!q || q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) continue; ctx.globalAlpha = Math.min(1, alpha * dust[i][3] * lift); ctx.fillRect(q[0], q[1], 1.2, 1.2); }
+    var film3 = null;
+    for (i = 0; i < B3.length; i++) {
+      s = B3[i];
+      if (s.name === FILM) { film3 = s; continue; }
+      q = oproj(s.p); if (!q || q[0] < -30 || q[0] > W + 30 || q[1] < -30 || q[1] > H + 30) continue;
+      var near = Math.min(6, 1.1 / Math.max(q[2], 0.05)), tw = 0.86 + 0.14 * Math.sin(t * s.sp + s.ph);
+      var rad = (1.4 + s.br * 3.2) * (0.55 + near * 0.45) * (wide ? 1 : 1.3) * (s.fic ? 1.9 : 1);
+      ctx.globalAlpha = Math.min(1, alpha * Math.min(1, (0.38 + s.br * 0.55) * (s.fic ? 2.2 : 1)) * tw * lift);
+      ctx.drawImage(s.fic ? SPR_FIC : SPR[s.tint], q[0] - rad, q[1] - rad, rad * 2, rad * 2);
+    }
+    if (recentK > 0.01) for (i = 0; i < RECENT.length; i++) {   /* the opening: blocks written in the last three days glow */
+      s = RECENT[i]; q = oproj(s.p); if (!q || q[0] < -40 || q[0] > W + 40 || q[1] < -40 || q[1] > H + 40) continue;
+      var nr = Math.min(6, 1.1 / Math.max(q[2], 0.05)), gr = (5 + 13 * s.recent) * (0.6 + nr * 0.4) * (wide ? 1 : 1.2);
+      ctx.globalAlpha = Math.min(1, alpha * recentK * (0.3 + 0.7 * s.recent) * (0.72 + 0.28 * Math.sin(t * 1.3 + s.ph)));
+      ctx.drawImage(SPR_NEW, q[0] - gr, q[1] - gr, gr * 2, gr * 2);
+    }
+    q = oproj(film3 ? film3.p : FILM_AT);
+    if (q) {
+      var breath = 0.5 + 0.5 * Math.sin(t * 0.9), fn = Math.min(8, 1.1 / Math.max(q[2], 0.05)), fr = (15 + 6 * breath) * (0.75 + fn * 0.35) * (wide ? 1.15 : 1);
+      ctx.globalAlpha = alpha * (0.8 + 0.2 * breath); ctx.drawImage(SPR_FILM, q[0] - fr, q[1] - fr, fr * 2, fr * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+
+  /* ════════════ THE RADIO — the prototype, word for word where the page allows ════════════ */
+  /* ---------------- the kept lives (fixed stations) ---------------- */
+  const LIVES=[
+   {f:.06,band:'96.4 FM',who:'Aoife, a night nurse',date:'2048123582 · winter, February, a Wednesday night',voice:'aoife_diary',overV:['aoife_o1','aoife_o2'],
+    text:"Mrs Keane asked again for the photo of her son. I said it was kept somewhere safe. It was on a server in Dublin. There is no server in Dublin now.\nI drew him for her on the back of a chart. She said it was a good likeness.",over:["— did she know it wasn't him?","She knew. She thanked me anyway."]},
+   {f:.17,band:'101.8 FM',who:'Oisín, nine, and his dog',date:'2048311643 · summer, July, a Monday',voice:'oisin_diary',overV:['oisin_thought'],
+    text:"Dad says Bran is old. I am keeping her in my book in case.\nI kept the bit where she sneezed in the snow. I am allowed three pages a week.",over:["If I keep her enough she won't go."]},
+   {f:.28,band:'7.140 MHz',who:'the Archive',voice:'archive',say:"Good evening. Forty-one million books are now safely kept. Your family's memories will travel whole, every day, forever. Bring your books."},
+   {f:.39,band:'88.2 FM',who:'Bríd, the neighbour',date:'2048322771 · summer, August, a Friday evening',voice:'brid_diary',overV:['brid_o1'],
+    text:"I gave them my book on Tuesday. They were very kind.\nThe summer Seán died came back to me yesterday, all of it, lovely. He wasn't in it.\nI keep thinking I must have left him somewhere.",over:["Is there anything else you would like us to keep for you, Bríd?"]},
+   {f:.50,band:'1420 MHz',who:'the visitor',pips:true,say:"2049214293\na night in spring, still to come",big:true},
+   {f:.61,band:'92.6 FM',who:'Inès, a volunteer',date:'2048211562 · spring, April, a Sunday',voice:'ines_diary',
+    text:"Copied forty-two faces today by hand. I don't know any of them.\nI give each a name in pencil on the back, in case nobody else remembers it.\nToday was mostly Marys."},
+   {f:.72,band:'104.3 FM',who:'two men on the ferry',overV:['ferry_1','ferry_2','ferry_3','ferry_4'],over:["— you handed yours in?","Had to. Work needed it.","And?","And now I can't remember if I was happy. They say I was."]},
+   {f:.83,band:'6.950 MHz',who:'Mara, on the ship',date:'2048414783 · autumn, October, a Wednesday night, at sea',voice:'mara_thought',
+    text:"Ten digits. I've been choosing them for an hour.\nEvery moment I send means a thousand I don't."}];
+  /* ---------------- Mara's story, in eight stops (film:the-approach 1.72); her station drifts after each ---------------- */
+  const CAP={station:"Mara: ‘Wait. That's not noise. It repeats. Those are numbers. Somebody made this.’",
+   address:"Mara: ‘Ten digits isn't a message, Dad. It's an address.’",
+   mara_asks:"Mara: ‘What do I do if you go away again in your head?’",tom_answer:"Tom: ‘Send me our summer, at the gate. If I get lost, that will find me.’",
+   numbers:"Mara: ‘If it talks like me, it isn't me. Numbers only, Dad.’  Tom: ‘Numbers only. I'm forgetful, love, not daft.’",
+   nights:"Tom: ‘Night one. Nothing.’",
+   helper:"‘I can't sleep.’  ‘I'm here, Mara. Tell me everything.’",
+   archive:"The Archive: ‘Bring your books. We will keep them for you. Whole. Forever.’",
+   voice:"The radio, in Mara's voice: ‘Dad, it's me. Take the chip down to the pier. They'll keep it safe.’  Tom: ‘Numbers only.’",
+   summer:"2048 · summer · July · the third week · Thursday · late afternoon · the gate",
+   shes_home:"Tom: ‘The gate. The dog. She's home.’"};
+  /* a beat: pre (a sound before the words), say and t (the narrator), mid (a sound after the words, before the clip), own (its clips, each played whole),
+     post (a sound after), read (the night, on the radio's face), today (while its clip plays, the face shows the watcher's own today in ten digits),
+     hold (no picture until its clip plays) */
+  const MARA=[
+   {f:.445,beats:[{say:['r1'],t:"For three years, Mara heard nothing from deep space but noise. Then, one night, something answered.",mid:'pips10',own:['station']}]},
+   {f:.115,beats:[{say:['r2'],t:"The signal was ten digits, over and over. Mara knew that shape. Ten digits are a path through time: the year, the season, the month, the week, the day, down to a single beat, about a quarter of an hour. She took the boat home, to tell her father first.",own:['address']},
+     {say:['r2b'],t:"The moment it named had not come yet. A night in the spring. Every block has the same shape, at every size. Something out there had learned it from our radios, and learned to count our days. And it was coming closer."}]},
+   {f:.665,beats:[{say:['r3'],t:"The great array in the north was going to answer, and they wanted Mara. Months away, across the sea. Tom would not leave the island. So she had one night to make sure she could reach him.",own:['chip']},
+     {say:['r3b'],t:"She put his book on a chip, in the back of his old radio. His whole life, in his own keeping. From anywhere, she could send ten digits, and the radio would walk him to that moment. The memory stayed with him. All she sent was where to find it. Then she asked what she was most afraid to ask.",own:['mara_asks','tom_answer']}]},
+   {f:.225,beats:[{say:['r4a'],t:"And she gave him one rule.",own:['numbers']},
+     {say:['r4'],t:"A voice can be copied. Numbers can only give him back what is already his. She left on the morning boat. He watched from the headland.",own:['dawn']}]},
+   {f:.885,beats:[{say:['r5'],t:"Every night, Tom sat by the radio. The link to the array was thin. It could carry ten digits a night, no more.",own:['nights'],read:'Night 1'},
+     {pre:'pips10',say:['r5b'],t:"On the second night, ten pips. The radio gave him back a morning from long ago: Mara, six years old, feeding the hens. He pressed the one button she had shown him, and it sent the same ten back.",post:'reply',read:'Night 2'},
+     {say:['r5c'],t:"Now she knew he was there. Autumn went. Winter came. One moment every night, and every night his answer.",own:['seasons'],read:'Night 60'}]},
+   {f:.335,beats:[{say:['r6'],t:"But Tom wasn't the only one listening. Long before the fall, the machines listened to everyone.",own:['helper'],read:'Night 64',today:true},
+     {say:['r6b'],t:"Mara was eight. She grew up telling it everything. When the companies fell, the owners kept the machines, and every word. They call themselves the Archive, and they want every book. But a book can only be given, never taken. And whoever holds your book can change what it says.",own:['archive']},
+     {say:['r6c'],t:"For a man who is forgetting, it is a kind voice. And Bríd, next door, who looked in on him every day, had given them her book in August. She said they were very kind."}]},
+   /* the seventh stop is the false voice: strong and clear where she is always faint, and it talks */
+   {f:.555,strong:true,who:'Mara?',beats:[{say:['r7'],t:"In the middle of winter, the numbers stopped. The Archive was talking over her. Night seventy. Nothing. Night ninety. Nothing. Tom no longer knew who he was waiting for. Then a voice came through that he knew.",own:['voice'],read:'Night 90'},
+     {say:['r7b'],t:"He had forgotten why. He remembered the words. Tom kept his life. And he turned the dial away from her voice, all the way to the far end."}]}];
+  const TOM={f:.94,band:'Tom’s radio',beats:[{pre:'walk',own:['summer','shes_home'],hold:true,read:'Night 97'},
+     {say:['r8'],t:"The radio found that moment in his book, and gave it back to him whole. The light. Her laugh. The dog asleep by the post. For as long as it played, he remembered everything. He remembered her.",tail:900},
+     {say:['r8b'],t:"Then Tom pressed the button. And far in the north, Mara heard ten pips come back.",post:'reply'},
+     {say:['e1'],t:"Ten digits. A father, a daughter, and a moment they both kept. It was enough to bring her home.",tail:900},
+     {say:['e1b'],t:"She came on the first boat of spring. On the night the sky had named, she and Tom stood at the gate, and looked up.",own:['gate_night'],read:'Spring',tail:1500}]};
+  const INTRO=[{id:'o1',t:"Every light you see is a star. Every star is a block."},
+   {id:'o2',t:"A block is a tree of words. At its root, one line holds the whole idea. Beneath it sit up to nine parts, and each part can hold nine more, each a step closer in. A number is a path through the tree: every digit picks a branch and goes down a level. So every memory has its place, and one number walks you straight to it, gathering the meaning of each step on the way."},
+   {id:'o3',t:"This universe of blocks is called pscale. It was here before the internet fell, and when it fell, pscale was what remained."},
+   {id:'o3a',t:"It began the way it is beginning now. AI arrived. It was kind, it never slept, and it listened. People told it what they told no one else: their fears, their grief, their own minds. It helped. And its owners kept every word."},
+   {id:'whisper',t:"‘I can't sleep.’\n‘I'm here. Tell me everything.’"},
+   {id:'o3b',t:"Then AI filled the internet. More words than anyone could read. More faces than anyone had met. Soon no one could tell a true word from a made one, or a daughter's voice from a copy. Trust went, and everything built on it. That was how the internet fell.",flood:true},
+   {id:'o4',t:"Pscale had no centre to fall. Anyone could read a block. Each person kept their own, and held the only key that could change it. That is why it survived."},
+   {id:'o5',t:"These stars are real. People are growing them now."},
+   {id:'o6',t:"This film imagines the world ten years after the fall. Old radios carry the blocks from place to place. People keep their memories and what they know in pscale, and call it their book."},
+   {id:'o7',t:"On the radio you'll hear many voices. One is Mara. She listens to deep space, at a station on the mainland. Her father Tom lives with their dog on a small island off the west coast of Ireland. His memory is fading."},
+   {id:'o8',t:"Tune the dial."},
+   {id:'o9',t:"And listen in to Mara."}];
+  const OUTRO=[{id:'e1c',t:"It had come close enough for every radio on Earth to hear. One block arrived, on every band at once. No one could own it."},
+   {id:'keep',t:"Keep one of us.",big:true,all:true},
+   {id:'e2',t:"The stars are still being written. One of them could be yours."}];
+  const ARCH=['a1','a2','a3','a4'];   /* the Archive, in the static between the stations, a little more at every stop */
+  let intro=false;
+  const GHOSTS=['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10','g11','g12'];
+  /* what the checks read: each narrator line and each clip, when they began and ended */
+  var LOG = { nar: [], told: [], ctl: [], fic: [], calls: [], invite: 0, play: 0, clips: [], lives: [], films: [], heard: [], px: 0, end: 0, t0: 0 };
+  /* ---------------- audio ---------------- */
+  let AC,master,stG,BUF={};
+  const bus={};
+  function audio(){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.95;master.connect(AC.destination);
+    const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const src=AC.createBufferSource();src.buffer=n;src.loop=true;const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2200;bp.Q.value=.45;stG=AC.createGain();stG.gain.value=0;src.connect(bp);bp.connect(stG);stG.connect(master);src.start();
+    for(const k of ['life','mara','ghost']){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5000;const gg=AC.createGain();gg.gain.value=0;gg.connect(lp);lp.connect(master);bus[k]={g:gg,lp};}
+    bus.ghost.g.gain.value=.22;{const cg=AC.createGain();cg.gain.value=1;cg.connect(master);bus.clear={g:cg};}bus.ghost.lp.frequency.value=1600;
+    /* the credits' ghost voices, low, outside the tuning */
+    const cg=AC.createGain();cg.gain.value=.05;cg.connect(master);bus.credits={g:cg};
+    const ids=[...new Set([...LIVES.flatMap(l=>[l.voice,...(l.overV||[])].filter(Boolean)),...GHOSTS,...ARCH,...[...MARA,TOM].flatMap(p=>p.beats.flatMap(b=>b.say||[])),...INTRO.map(x=>x.id),...OUTRO.map(x=>x.id)])];
+    for(const id of ids){const path=/^[roe]\d/.test(id)?PARTS+'nar/':VOICES;fetch(path+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>BUF[id]=b).catch(()=>{});}
+    vsrc=AC.createMediaElementSource($('v'));vg=AC.createGain();vg.gain.value=0;vsrc.connect(vg);vg.connect(master);}
+  let vsrc,vg;
+  const live=new Set();
+  function play(id,b,vol=1,when=0){if(!AC||!BUF[id])return null;const s=AC.createBufferSource(),q=AC.createGain();s.buffer=BUF[id];q.gain.value=vol;s.connect(q);q.connect(bus[b].g);s.start(AC.currentTime+when);live.add(s);LOG.heard.push(id);s.onended=()=>live.delete(s);return s;}
+  async function waitBuf(id,ok){for(let i=0;i<50&&!BUF[id];i++){await sleep(100);if(!ok())return false;}return !!BUF[id];}
+  function pip(f=880,vol=.1,dur=.1,when=0){if(!AC)return;const o=AC.createOscillator(),q=AC.createGain(),t=AC.currentTime+when;o.frequency.value=f;q.gain.setValueAtTime(0,t);q.gain.linearRampToValueAtTime(vol,t+.01);q.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(q);q.connect(master);o.start(t);o.stop(t+dur+.05);pipSet.add(o);o.onended=()=>pipSet.delete(o);}
+  const pipSet=new Set();
+  function thump(){if(!AC)return;const o=AC.createOscillator(),q=AC.createGain(),t=AC.currentTime;o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(34,t+1.2);q.gain.setValueAtTime(.5,t);q.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(q);q.connect(master);o.start(t);o.stop(t+1.7);}
+  /* ---------------- dial ---------------- */
+  let f=.97,dragging=false;
+  function buildBand(){const b=$('band');b.querySelectorAll('i,b,u,s').forEach(e=>e.remove());
+    for(let i=0;i<=80;i++){const e=document.createElement('i');e.style.left=(i/80*100)+'%';e.style.height=(i%5?9:18)+'px';b.appendChild(e);}
+    [[.06,'96'],[.28,'7.1'],[.5,'1420'],[.72,'104'],[.94,'']].forEach(([x,t])=>{const e=document.createElement('b');e.style.left=(x*100)+'%';e.textContent=t;b.appendChild(e);});
+    for(const L of LIVES){const e=document.createElement('u');e.style.left=(L.f*100)+'%';b.appendChild(e);}
+    const m=document.createElement('s');m.id='mmark';b.appendChild(m);}
+  const strength=fs=>Math.max(0,1-Math.abs(f-fs)/.035);
+  /* ---------------- what is showing ---------------- */
+  const fr=$('frame'),vid=$('v'),im=$('im'),sn=$('snow'),sg=sn.getContext('2d');
+  vid.addEventListener('loadedmetadata',()=>{if(vid.videoWidth){fr.style.setProperty('--ar',(vid.videoWidth/vid.videoHeight).toFixed(4));setTimeout(layout,450);}});
+  function layout(){const r=fr.getBoundingClientRect();$('words').style.top=(fr.classList.contains('on')?r.bottom+14:wordsTop())+'px';}
+  function showPic(p){if(!p){fr.classList.remove('on');vid.style.display='none';im.style.display='none';layout();return;}
+    fr.classList.add('on');if(p.clip){im.style.display='none';vid.style.display='block';}else{vid.style.display='none';if(!im.src.endsWith('img/'+p.still+'.jpg')){im.src=PARTS+'img/'+p.still+'.jpg';im.classList.remove('drift');void im.offsetWidth;im.classList.add('drift');}im.style.display='block';}layout();}
+  let typing=0,WORDSH=0;function sayText(t,big){const el=$('say'),my=++typing;el.classList.toggle('big',!!big);el.style.fontSize='';el.textContent=t;
+    if(intro&&HS.bottom>0){let fs=22;while(fs>16&&$('words').offsetHeight>H-84-(HS.bottom+14)){fs--;el.style.fontSize=fs+'px';}}
+    WORDSH=$('words').offsetHeight;el.textContent='';let i=0;(function st(){if(my!==typing)return;i=Math.min(t.length,i+2);el.textContent=t.slice(0,i);if(i<t.length)setTimeout(st,24);})();}
+  function clearWords(){typing++;$('say').textContent='';$('who').textContent='';$('diary').style.display='none';$('over').textContent='';}
+  /* ---------------- kept lives ---------------- */
+  let cur=null,curT=0;
+  async function startLife(L){cur=L;curT=performance.now();const tok=curT;clearWords();showPic(null);$('who').textContent=L.band+'  ·  '+L.who;LOG.lives.push(L.who);
+    const ok=()=>cur===L&&curT===tok;
+    if(L.text){const d=$('diary');d.style.display='block';d.innerHTML='<span class="date">'+L.date+'</span>';let i=0;const t=L.text;(function st(){if(!ok())return;i=Math.min(t.length,i+1);d.innerHTML='<span class="date">'+L.date+'</span>'+t.slice(0,i).replace(/</g,'&lt;');if(i<t.length)setTimeout(st,38);})();}
+    if(L.say)sayText(L.say,L.big);
+    if(L.pips){while(ok()){for(let k=0;k<10&&ok();k++){pip(880,.09*Math.pow(strength(L.f),1.4),.1);await sleep(230);}await sleep(2300);}return;}
+    if(L.voice&&await waitBuf(L.voice,ok)){const s=play(L.voice,'life');await sleep((BUF[L.voice].duration+.4)*1000);}
+    if(L.over){for(let k=0;k<L.over.length;k++){if(!ok())return;$('over').textContent=L.over.slice(0,k+1).join('\n');const id=L.overV&&L.overV[k];if(id&&await waitBuf(id,ok)){play(id,'life',.9);await sleep((BUF[id].duration+.25)*1000);}else await sleep(1800);}}}
+  function stopLife(){cur=null;for(const s of [...live]){try{s.stop();}catch(e){}}live.clear();clearWords();}
+  /* ---------------- Mara ---------------- */
+  let burst=0,pi=0,beat=0,mLocked=false,mRun=0,heard=0,showTom=false,done=false;
+  const curM=()=>showTom?TOM:MARA[pi];
+  function dots(){const d=$('dots');d.innerHTML='';for(let i=0;i<MARA.length+1;i++){const e=document.createElement('i');if(i<heard)e.className='on';d.appendChild(e);}}
+  let clipOn=false;
+  function setClip(name){vid.poster=PARTS+'poster/'+name+'.jpg';vid.src=PARTS+'clips/'+name+'.mp4';}
+  /* tuning in: the picture arrives as coarse blocks that resolve, blurred, into clarity; and leaves the same way */
+  const pxc=document.getElementById('px'),pxg=pxc.getContext('2d');let pxOn=0;
+  function pixelate(dir,ms){LOG.px++;return new Promise(ok=>{const t0=performance.now();pxc.style.display='block';pxOn++;const me=pxOn;
+    (function st(){if(me!==pxOn){return ok();}const u=Math.min(1,(performance.now()-t0)/ms),k=dir>0?1-u:u;const bs=Math.max(1,Math.round(2+k*k*46));
+      const W=pxc.clientWidth|0,H=pxc.clientHeight|0;if(W&&H&&vid.videoWidth){const w=Math.max(1,Math.ceil(W/bs)),h=Math.max(1,Math.ceil(H/bs));pxc.width=W;pxc.height=H;pxg.imageSmoothingEnabled=false;
+        const vw=vid.videoWidth,vh=vid.videoHeight,sc=Math.max(W/vw,H/vh),sw=W/sc,sh=H/sc;pxg.drawImage(vid,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);pxg.drawImage(pxc,0,0,w,h,0,0,W,H);}
+      if(u<1)requestAnimationFrame(st);else{if(dir>0)pxc.style.display='none';ok();}})();});}
+  async function playClipWhole(name,vol,run){clipOn=true;if(CAP[name]){if($('say').textContent!==CAP[name])sayText(CAP[name]);}else typing++,$('say').textContent='';if(!vid.src.endsWith('clips/'+name+'.mp4'))setClip(name);vid.currentTime=0;vid.loop=false;vid.muted=false;showPic({clip:name});vg.gain.value=vol;vid.style.filter='blur(14px) brightness(1.3)';
+    const rec={name,t0:Date.now(),poster:vid.poster.split('/').pop(),shown:fr.classList.contains('on'),t1:0,ended:false};LOG.clips.push(rec);
+    await vid.play().catch(()=>{});requestAnimationFrame(()=>{vid.style.filter='blur(0) brightness(1)';});pixelate(1,1400);let leaving=false;
+    await new Promise(ok=>{const tk=setInterval(()=>{if(!leaving&&vid.duration&&vid.currentTime>=vid.duration-.75){leaving=true;vid.style.filter='blur(10px) brightness(1.2)';pixelate(-1,650);}if(run!==mRun||vid.ended||(vid.duration&&vid.currentTime>=vid.duration-.12)){clearInterval(tk);ok();}},60);});pxOn++;pxc.style.display='none';vid.style.filter='';clipOn=false;
+    rec.t1=Date.now();rec.ended=run===mRun;rec.seen=vid.currentTime;}
+  async function fx(kind,run){const alive=()=>run===mRun;
+    if(kind==='count'){await sleep(2300);if(!alive())return;pip(660,.14,.3);await sleep(900);for(let k=0;k<9&&alive();k++){pip(880,.09,.1);await sleep(95);}await sleep(400);for(let k=0;k<81&&alive();k++){if(k%2===0)pip(1175,.05,.05);await sleep(19);}}
+    else if(kind==='pips'){for(let k=0;k<7&&alive();k++){pip(740,.06,.12);await sleep(620);}}
+    else if(kind==='pips10'){await sleep(600);for(let k=0;k<10&&alive();k++){pip(880,.11,.1);await sleep(230);}}
+    else if(kind==='digits'){const D='2048313271';let s='';for(let k=0;k<10&&alive();k++){await sleep(k?420:900);s+=D[k];readout(s.replace(/(.{4})(.*)/,'$1 $2'));pip(560+(+D[k])*70,.1,.12);}}
+    else if(kind==='reply'){await sleep(500);for(let k=0;k<10&&alive();k++){pip(660,.09,.1);await sleep(230);}await sleep(500);}
+    else if(kind==='walk'){const D='2048313271',W={3:'2048',4:'summer',5:'July',6:'the third week',7:'Thursday',8:'late afternoon',9:'the gate'};let s='';const w=[];typing++;$('say').textContent='';await sleep(1400);
+      for(let k=0;k<10&&alive();k++){s+=D[k];readout(s.replace(/(.{4})(.*)/,'$1 $2'));pip(880,.06+.005*k,.16);if(W[k]){w.push(W[k]);$('say').textContent=w.join(' · ');WORDSH=$('words').offsetHeight;}await sleep(k<3?340:860);}
+      await sleep(600);}
+    else if(kind==='allbands'){for(let k=0;k<3&&alive();k++){pip(440,.06,.6);await sleep(800);}}}
+  async function runBeats(run){const P=curM();
+    for(;beat<P.beats.length;beat++){const b=P.beats[beat],alive=()=>run===mRun;if(!alive())return;
+      clearWords();$('who').textContent=(showTom?'Tom’s radio':(P.who||'Mara'))+'  ·  '+bandName(P.f);
+      if(b.read)readout(b.read+'  ·  '+(showTom?'Tom’s radio':(P.who||'Mara')));
+      if(b.pre){showPic(null);await fx(b.pre,run);if(!alive())return;}
+      if(b.t)sayText(b.t,b.big);
+      if(b.pic){if(b.pic.clip){vid.src=PARTS+'clips/'+b.pic.clip+'.mp4';vid.loop=true;vid.currentTime=0;vg.gain.value=b.pic.vol||0;vid.play().catch(()=>{});}showPic(b.pic);}else if(b.own&&!b.hold){setClip(b.own[0]);vid.loop=false;vid.currentTime=0;vg.gain.value=0;vid.pause();showPic({clip:b.own[0]});}else showPic(null);
+      if(b.pic&&b.pic.then){const sw=b.pic.then,at=b.pic.at;setTimeout(()=>{if(run===mRun){burst=8;showPic({still:sw});}},at*1000);}
+      const fxP=b.fx?fx(b.fx,run):null;
+      const tell=async ids=>{for(const id of ids||[]){if(!(await waitBuf(id,alive)))continue;if(!alive())return;play(id,'mara');const rec={id,t0:Date.now(),t1:Date.now()+BUF[id].duration*1000};LOG.nar.push(rec);await sleep((BUF[id].duration+.2)*1000);}};
+      if(b.own){await tell(b.say);if(!alive())return;if(b.mid){await fx(b.mid,run);if(!alive())return;}await sleep(250);   // the telling ends before any clip is heard
+        for(const c of b.own){if(!alive())return;if(b.today)readout(sundial(Date.now()).replace(/(.{4})(.*)/,'$1 $2')+'  ·  today');
+          await playClipWhole(c,b.mute?0:1,run);if(b.today&&b.read&&alive())readout(b.read+'  ·  '+(showTom?'Tom’s radio':(P.who||'Mara')));}}
+      else await tell(b.say);
+      if(fxP)await fxP;if(!alive())return;if(b.post){await fx(b.post,run);if(!alive())return;}await sleep(b.tail||500);vid.pause();}
+    if(run!==mRun)return;
+    /* the piece is over: she drifts off */
+    heard=Math.min(MARA.length+1,heard+1);dots();vid.pause();showPic(null);
+    if(showTom){done=true;endOut();layoutButtons();mLocked=false;clearWords();const E=$('end');E.querySelector('p').style.opacity=0;E.style.display='flex';LOG.end=Date.now();await sleep(3500);E.style.display='none';await narrate(OUTRO);await sleep(800);clearWords();E.querySelector('p').style.opacity=1;E.style.display='flex';LOG.end2=Date.now();
+      /* then the end credits (6.45) */
+      setTimeout(()=>{E.style.display='none';if(!held)openCredits(true);},8000);return;}
+    pi++;beat=0;mLocked=false;
+    if(pi>=MARA.length){showTom=true;$('find').textContent='Find the numbers';sayText("Tom’s radio is on, at the far end of the dial.");}
+    else{sayText(heard<2?"Something is talking over her. She has moved along the dial. Find her again.":pi===MARA.length-1?"The numbers have stopped.":"She has been talked over again. Find her.");}
+    $('who').textContent='';for(let k=0;k<4;k++)pip(980-k*120,.05,.2,k*.18);placeMark();onDrift();}
+  function bandName(x){return (88+x*20).toFixed(1)+' MHz';}
+  let hintAt=0;function placeMark(){const m=$('mmark');if(!m)return;m.style.left=(curM().f*100)+'%';m.classList.toggle('strong',!!curM().strong);hintAt=performance.now()+(curM().strong?2500:heard<1?7000:12000);m.style.opacity=0;}
+  /* ---------------- the loop ---------------- */
+  let lastGhost=0,lastMotif=0,lostAt=0,sMnow=0;
+  function readout(s){$('read').textContent=s;}
+  function radioFrame(now){
+    $('needle').style.left=(f*100)+'%';   /* the needle always follows the hand, whatever else is happening */
+    if(intro){if(AC)stG.gain.setTargetAtTime(.035,AC.currentTime,.3);sMnow=.25;return;}   /* the opening: a breath of static under the narrator, the dial hidden */
+    if(held||!started){   /* a film is playing, a block is walked by hand, or the film has not begun: the radio waits, silent */
+      fictionOff();
+      if(cur)stopLife();if(mLocked){mLocked=false;mRun++;vid.pause();clipOn=false;if(vg)vg.gain.value=0;for(const s of [...live]){try{s.stop();}catch(e){}}showPic(null);clearWords();}
+      if(AC){const tn=AC.currentTime;bus.life.g.gain.setTargetAtTime(0,tn,.05);bus.mara.g.gain.setTargetAtTime(0,tn,.05);stG.gain.setTargetAtTime(0,tn,.05);bus.ghost.g.gain.setTargetAtTime(0,tn,.05);}
+      sMnow=0;return;}
+    if(stopped&&quietR){if(cur)stopLife();if(AC){const tn=AC.currentTime;bus.life.g.gain.setTargetAtTime(0,tn,.05);bus.mara.g.gain.setTargetAtTime(0,tn,.05);stG.gain.setTargetAtTime(0,tn,.05);bus.ghost.g.gain.setTargetAtTime(0,tn,.05);}
+      readout('stopped  ·  tap a star, or turn the dial');sMnow=0;return;}
+    const P=(done||stopped)?null:curM(),sM=P?strength(P.f):0;sMnow=sM;
+    const G=gapNow(),sF=(G&&!findSweep)?Math.max(0,1-Math.abs(f-G.f)/.035):0;sFnow=sF;fictionFrame(G,sF);   /* the gap's block fiction on the air (6.7) */
+    // fixed stations
+    let best=null,bs=0;for(const L of LIVES){const s=strength(L.f);if(s>bs){bs=s;best=L;}}
+    if(sM>bs&&sM>.05){if(cur)stopLife();}
+    else if(best&&bs>.35&&cur!==best){stopLife();startLife(best);}
+    else if(cur&&strength(cur.f)<.05){stopLife();}
+    if(AC){const tn=AC.currentTime;bus.life.g.gain.setTargetAtTime(cur?Math.pow(strength(cur.f),1.4):0,tn,.05);bus.life.lp.frequency.setTargetAtTime(600+4400*(cur?strength(cur.f):0),tn,.05);
+      bus.mara.g.gain.setTargetAtTime(Math.pow(sM,1.3),tn,.05);bus.mara.lp.frequency.setTargetAtTime(700+4300*sM,tn,.05);
+      stG.gain.setTargetAtTime(clipOn?0:.2*(1-Math.max(bs,sM,sF)),tn,.05);bus.ghost.g.gain.setTargetAtTime(clipOn?0:.22,tn,.05);}
+    // Mara lock / unlock
+    if(P&&!done){if(!mLocked&&sM>.6){onLock();mLocked=true;lostAt=0;mRun++;readout((showTom?'Tom’s radio':(P.who||'Mara'))+'  ·  '+bandName(P.f));runBeats(mRun);$('mmark').style.opacity=0;}
+      else if(mLocked&&sM<.3){if(!lostAt)lostAt=now;if(now-lostAt>700){mLocked=false;mRun++;vid.pause();clipOn=false;vg.gain.value=0;for(const s of [...live]){try{s.stop();}catch(e){}}showPic(null);clearWords();}}
+      else lostAt=0;
+      // her call, when near
+      const d=Math.abs(f-P.f);if(!mLocked&&!P.strong&&d<.14&&now-lastMotif>2600&&AC){const v=.16*Math.pow(1-d/.14,2);[784,988,1175].forEach((q,k)=>pip(q,v,.25,k*.16));lastMotif=now;}
+      if(!mLocked&&hintAt&&now>hintAt)$('mmark').style.opacity=.9;}
+    if(!mLocked&&!cur)readout(sF>.35?G.title+'  ·  '+bandName(G.f):lost&&!done?'Signal lost':'· · ·');else if(cur)readout(cur.band+'  ·  '+cur.who);
+    if(stopped&&!done&&!cur&&Math.abs(f-curM().f)<.035)readout((showTom?'Tom’s radio':'Mara')+'  ·  press Back to the film');
+    // ghosts drift in the static
+    if(AC&&!clipOn&&dragging&&Math.max(bs,sM,sF)<.2&&now-lastGhost>2800){play(Math.random()<Math.min(.85,Math.max(0,(heard-1)*.17))?ARCH[Math.floor(Math.random()*ARCH.length)]:GHOSTS[Math.floor(Math.random()*12)],'ghost',.8);lastGhost=now;}
+    // snow over the picture
+    if(fr.classList.contains('on')){const id=sg.createImageData(160,90),a=id.data,k=Math.max(1-Math.max(sM,sF),burst>0?(burst--,.8):0);for(let i=0;i<14400;i++){if(Math.random()<k*.9){const v=Math.random()*220;a[i*4]=a[i*4+1]=a[i*4+2]=v;a[i*4+3]=255*Math.min(1,k*1.4);}}sg.putImageData(id,0,0);}}
+  /* ---------------- hands ---------------- */
+  function setF(x){const b=$('band').getBoundingClientRect();f=Math.min(.995,Math.max(.005,(x-b.left)/b.width));}
+  $('band').addEventListener('pointerdown',e=>{if(inside){bandHand(e);return;}quietR=false;dialTouched();dragging=true;$('band').setPointerCapture(e.pointerId);setF(e.clientX);});
+  $('band').addEventListener('pointermove',e=>{if(inside){if(ringDrag)bandMove(e.clientX);return;}if(dragging)setF(e.clientX);});
+  $('band').addEventListener('pointerup',()=>{if(inside){bandUp();return;}dragging=false;});
+  addEventListener('keydown',e=>{if(inside||!$('credits').hidden||intro)return;if(e.key==='ArrowLeft'){quietR=false;dialTouched();f=Math.max(.005,f-.004);}if(e.key==='ArrowRight'){quietR=false;dialTouched();f=Math.min(.995,f+.004);}});
+  $('find').onclick=()=>{if(done||inside||!started)return;quietR=false;dialTouched();findSweep=true;const to=curM().f,from=f,t0=performance.now();dragging=true;(function st(){const u=Math.min(1,(performance.now()-t0)/2000),e=u*u*(3-2*u);f=from+(to-from)*e;if(u<1)requestAnimationFrame(st);else{dragging=false;findSweep=false;}})();};
+  $('go').onclick=()=>{audio();if(AC.state==='suspended')AC.resume();vid.muted=true;setClip('station');vid.play().then(()=>{vid.pause();vid.muted=false;}).catch(()=>{});
+    /* the film player is woken in the same tap */
+    const fv=$('filmv');fv.muted=true;fv.src=PARTS+FICTIONS[0].file+'.mp4';fv.play().then(()=>{fv.pause();fv.muted=false;}).catch(()=>{});
+    $('veil').style.display='none';LOG.t0=Date.now();soundLabel();begun=true;enterPrelude();};
+  function allBands(d){const b=$('band');b.classList.add('all');keepOne();setTimeout(()=>b.classList.remove('all'),(d+2.5)*1000);}
+  async function narrate(list){for(const x of list){if(!(await waitBuf(x.id,()=>true)))continue;sayText(x.t,x.big);if(x.all)allBands(BUF[x.id].duration);play(x.id,'clear');LOG.told.push({id:x.id,t0:Date.now(),t1:Date.now()+BUF[x.id].duration*1000});await sleep((BUF[x.id].duration+.55)*1000);}}
+  /* the opening, as the prototype has it, but stoppable (6.6): Stop leaves it at the line it was on, Back to the film picks that line up again */
+  let introRun=0,introAt=0,introDone=false,introStopped=false;
+  async function runIntro(resume){const tok=++introRun,ok=()=>tok===introRun;intro=true;document.body.classList.add('intro');const T=$('title');layoutButtons();
+    if(!resume){T.style.display='flex';T.style.opacity=1;burst=40;
+      if(AC){const tn=AC.currentTime;stG.gain.setValueAtTime(.25,tn);stG.gain.linearRampToValueAtTime(.04,tn+2.5);pip(523,.12,1.6,0);}
+      await sleep(3800);if(!ok())return;T.style.background='#0000';await sleep(1200);if(!ok())return;T.style.opacity=0;await sleep(1400);if(!ok())return;T.style.display='none';
+      $('words').style.display='';}
+    else T.style.display='none';
+    if(!resume&&introAt===0){for(let k=0;k<10;k++)pip(880,.07,.1,k*.23);await sleep(3100);if(!ok())return;}
+    for(;introAt<INTRO.length;introAt++){const x=INTRO[introAt];const got=await waitBuf(x.id,ok);if(!ok())return;if(!got)continue;sayText(x.t);if(x.flood)flood(BUF[x.id].duration);play(x.id,'clear');LOG.told.push({id:x.id,t0:Date.now(),t1:Date.now()+BUF[x.id].duration*1000});await sleep((BUF[x.id].duration+.55)*1000);if(!ok())return;}
+    await sleep(600);if(!ok())return;endIntro();}
+  /* the fall, heard: the kept voices pile up under the narrator, more and closer together, and are cut to silence before her last sentence */
+  const floodSet=new Set(),FLOOD_TAIL=4.4,FLOOD_TOP=.34;   /* the cut falls on 'Trust went': her last two sentences are said into silence */
+  function flood(dur){if(!AC)return;const g=AC.createGain(),lp=AC.createBiquadFilter(),t=AC.currentTime,end=t+dur-FLOOD_TAIL;lp.type='lowpass';lp.frequency.value=1900;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(FLOOD_TOP*.55,t+(end-t)*.5);g.gain.linearRampToValueAtTime(FLOOD_TOP,end);g.gain.setValueAtTime(0,end+.03);g.connect(lp);lp.connect(master);
+    const ids=[...GHOSTS,...LIVES.map(l=>l.voice).filter(Boolean)].filter(id=>BUF[id]);let n=0;
+    for(let at=.5;at<dur-FLOOD_TAIL-.3;at+=Math.max(.11,.85-at*.075)){const s=AC.createBufferSource(),q=AC.createGain();s.buffer=BUF[ids[(n++*5)%ids.length]];q.gain.value=.5;s.connect(q);q.connect(g);s.start(t+at);s.stop(end+.05);floodSet.add(s);s.onended=()=>floodSet.delete(s);}}
+  function floodOff(){floodSet.forEach(s=>{try{s.stop();}catch(e){}});floodSet.clear();}
+  function endIntro(){floodOff();clearWords();document.body.classList.remove('intro');intro=false;introDone=true;placeMark();layoutButtons();leaveHome();}
+  /* ════════════ end of the prototype's radio ════════════ */
+
+  /* the words box is wholly invisible whenever it holds nothing (6.7 ZERO): it was the dark block over the sky */
+  function wordsLook() { var e = !$('who').textContent && !$('say').textContent && !$('over').textContent && $('diary').style.display !== 'block'; $('words').classList.toggle('empty', e); }
+  if (window.MutationObserver) new MutationObserver(wordsLook).observe($('words'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['style'] });
+  wordsLook();
+
+  /* the sound control in the corner: the radio's whole level */
+  var soundOn = true;
+  function soundLabel() { elSound.textContent = soundOn ? 'Sound: on' : 'Sound: off'; elSound.setAttribute('aria-pressed', String(soundOn)); }
+  elSound.addEventListener('click', function () { soundOn = !soundOn; if (master) master.gain.setTargetAtTime(soundOn ? 0.95 : 0, AC.currentTime, 0.1); $('filmv').muted = !soundOn; if (cvoice) cvoice.muted = !soundOn; soundLabel(); });
+
+  /* ── by hand: the radio waits while a film plays or a block is walked ── */
+  var held = false, filmOn = false;
+  function hold(on) { held = on || inside || filmOn || !!credHeld; stage.classList.toggle('held', held); layoutButtons(); }
+
+  /* ── the viewer's control (6.6): Stop, Back to the film, Skip the opening, Stop this film ── */
+  var begun = false, stopped = false, quietR = false, stopAt = null;
+  function resumeAudio() { if (AC && AC.state !== 'running') quiet(AC.resume()); }
+  function filmRunning() { return begun && started && !stopped && !done; }
+  /* the film itself is playing: the opening, or Mara (or Tom) on the air; a star tapped then stops it first */
+  function filmPlaying() { return filmRunning() && (intro || mLocked || !introDone); }
+  function layoutButtons() {
+    var st = $('stop'), opening = started && !introDone;
+    st.hidden = inside || (!filmOn && (!started || done));
+    $('play').hidden = started || inside || filmOn || !inviting;
+    document.body.classList.toggle('walking', inside);
+    st.textContent = filmOn ? 'Stop this film' : stopped ? 'Back to the film' : 'Stop';
+    st.setAttribute('aria-pressed', String(stopped && !filmOn));
+    $('skipop').hidden = inside || filmOn || !opening || !introStopped;
+    $('find').hidden = inside || opening || !started || done;   /* after the end there is no one to find */
+    $('replay').hidden = !done || inside || filmOn;
+    $('tup').hidden = !inside; $('tin').hidden = !inside;
+  }
+  /* Stop: everything playing stops at once (the narrator, the clip, the static, the whispers, any pips); the radio goes quiet
+     until the dial is turned; the sky and the stars are the viewer's; the tuning that was stopped will start again from its beginning */
+  function stopFilm() {
+    if (!filmRunning()) return false;
+    stopAt = { f: f, locked: mLocked, intro: !introDone };
+    LOG.ctl.push({ k: 'stop', t: Date.now(), intro: stopAt.intro, locked: mLocked, pi: pi, introAt: introAt });
+    stopped = true; quietR = true;
+    if (intro || !introDone) { introRun++; intro = false; introStopped = true; var T = $('title'); T.style.display = 'none'; T.style.opacity = 0; document.body.classList.remove('intro'); }
+    fictionOff(); R = null; HS.back = null; HS.diving = false; diveRun++;
+    mLocked = false; mRun++; beat = 0; clipOn = false; dragging = false;
+    try { vid.pause(); } catch (e) { /* not playing */ }
+    if (vg) vg.gain.value = 0;
+    stopLife();
+    pipSet.forEach(function (o) { try { o.stop(); } catch (e) { /* already done */ } }); pipSet.clear(); floodOff();
+    pxOn++; pxc.style.display = 'none'; vid.style.filter = ''; showPic(null); clearWords();
+    if (AC) { var tn = AC.currentTime; [bus.life.g, bus.mara.g, bus.ghost.g, stG].forEach(function (g) { g.gain.cancelScheduledValues(tn); g.gain.setValueAtTime(0, tn); }); }
+    layoutButtons(); return true;
+  }
+  function glideNeedle(to, ms) { var from = f, t0 = performance.now(); dragging = true; (function st() { var u = Math.min(1, (performance.now() - t0) / ms), e = u * u * (3 - 2 * u); f = from + (to - from) * e; if (u < 1) requestAnimationFrame(st); else dragging = false; })(); }
+  /* Back to the film: the opening picks up at the line it was stopped on; otherwise the needle goes back to where the film was,
+     and the tuning that was stopped starts again from its beginning and plays on */
+  function backToFilm() {
+    if (!stopped || filmOn || inside) return;
+    resumeAudio(); stopped = false; quietR = false; hideHint();
+    var at = stopAt || { f: f };
+    LOG.ctl.push({ k: 'back', t: Date.now(), intro: !!at.intro, locked: !!at.locked, pi: pi, introAt: introAt });
+    if (at.intro && !introDone) { runIntro(true); var hp = homePose(); glideTo({ tgt: hp.tgt, dist: hp.dist, pitch: hp.pitch }, CALM ? 0.01 : 1.8, ease); }   /* back into the red star */
+    else glideNeedle(at.locked && !done ? curM().f : at.f, 900);
+    layoutButtons();
+  }
+  function skipOpening() {
+    if (introDone) return;
+    resumeAudio(); introRun++; stopLife(); introAt = INTRO.length; $('title').style.display = 'none';
+    stopped = false; quietR = false; LOG.ctl.push({ k: 'skip', t: Date.now() });
+    endIntro();
+  }
+  /* ── the way in, the red star as home, the signal lost, and the dial that turns the universe (6.7) ── */
+  var started = false, inviting = false, inviteAt = 0, nextCall = 0, pulseT = -99, touches = 0, lastWheel = 0, lost = false;
+  var R = null, handWins = false, findSweep = false, pulled = false, sFnow = 0;
+  /* the six gap fictions, each one free place before Mara's next station */
+  var GAPS = [
+    { title: 'The Third Point', block: 'archive:function:meeting-protocol:2026-10-09', f: 0.225 },
+    { title: 'The Ticket', block: 'ways:tickets:weft', f: 0.555 },
+    { title: 'With Her Yes', block: 'guide:brighton-room', f: 0.335 },
+    { title: 'The Fork', block: 'strata:keel', f: 0.775 },
+    { title: 'The Moving Moment', block: 'archive:genome:reflexive:2026-08-13', f: 0.445 },
+    { title: 'Nothing Is Kept', block: 'archive:function:lero-helper:2026-10-03', f: 0.885 }
+  ];
+  GAPS.forEach(function (g) { FICTIONS.forEach(function (x) { if (x.block === g.block) g.F = x; }); });
+  function gapNow() { return lost && started && !done && !stopped && heard >= 1 && heard <= GAPS.length ? GAPS[heard - 1] : null; }
+  /* the sundial's ten digits (pscale sundial 3.1): year, season, month of season, seven-day band, day of band, ninth of the day, ninth of that; UTC */
+  function sundial(ms) {
+    var t = new Date(ms), h = t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600 + t.getUTCMilliseconds() / 3.6e6;
+    var g = Math.min(8, Math.floor(h / (24 / 9))), b = Math.min(8, Math.floor((h - g * 24 / 9) / (24 / 81))), m = t.getUTCMonth(), d = t.getUTCDate();
+    return String(t.getUTCFullYear()) + (Math.floor(m / 3) + 1) + (m % 3 + 1) + (Math.floor((d - 1) / 7) + 1) + ((d - 1) % 7 + 1) + (g + 1) + (b + 1);
+  }
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function writtenAt(name) {
+    var ix = index || {}, iso = (ix.born || {})[name] || (ix.touched || {})[name], ms = iso ? Date.parse(iso) : 0;
+    if (ms) { var dt = new Date(ms); return { addr: sundial(ms), when: dt.getUTCDate() + ' ' + MONTHS[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear() }; }
+    var m = /(\d{4})-(\d{2})-(\d{2})/.exec(name);   /* no record of its writing: the date in its name, to the day */
+    if (m) { var dd = Date.UTC(+m[1], +m[2] - 1, +m[3]); return { addr: sundial(dd).slice(0, 8) + '00', when: (+m[3]) + ' ' + MONTHS[+m[2] - 1] + ' ' + m[1] }; }
+    return null;
+  }
+  var FIRST = {};
+  function firstLine(name) {
+    if (!FIRST[name]) FIRST[name] = get(WIRE + '?block=' + encodeURIComponent(name) + '&spindle=0').then(function (j) {
+      var line = tidy(sealed(j) ? '' : lineOf(j)).replace(/\s+/g, ' ').trim(); return line.length > 220 ? line.slice(0, 220).replace(/\s+\S*$/, '') + '…' : line;
+    }).catch(function () { delete FIRST[name]; return ''; });
+    return FIRST[name];
+  }
+  /* before the film: the universe is the viewer's, the red star in the centre; the invitation rises by itself or after a few touches */
+  /* Begin draws the viewer in (6.73): the view sets off for the red star at once and comes in slowly, the star growing and its moons opening
+     round it; as it arrives the star calls and 'Play the film' rises. The viewer's hand on the sky stops it at any moment (the glide is
+     dropped at the first touch, as every glide is), and the invitation still comes at its time or after three touches. */
+  var NEAR_D = 0.52, APPROACH_S = 10;
+  function enterPrelude() {
+    document.body.classList.add('prelude'); touches = 0; layoutButtons(); musicOn();
+    inviteAt = now() + (CALM ? 0.3 : APPROACH_S - 1.6);
+    glideTo({ tgt: filmPos().slice(), dist: NEAR_D, pitch: 0.5 }, APPROACH_S, function (u) { u = clamp(u, 0, 1); return u * u * (3 - 2 * u); });
+  }
+  /* ── the sound of the universe before the film (6.73): made in code, nothing loaded. A low held chord that beats slowly against itself,
+        glass tones that swell and fade above it and hang in a long echo, a breath of air, and now and then three far pips, as if
+        something out there were answering. It is in G, so Mara's three-note call (G, B, D) rings true over it; the one strange note is a
+        C sharp that comes and goes. It starts at Begin and goes when Play is pressed; it is never under the narrator or a clip. ── */
+  function buildMusic(ac, out, far) {
+    var t0 = ac.currentTime, live = [], g = ac.createGain(); g.gain.value = 0; g.connect(out);
+    function keep(n) { live.push(n); return n; }
+    /* the space: two delays feeding each other, one to each ear */
+    var send = ac.createGain(), dA = ac.createDelay(2), dB = ac.createDelay(2), fA = ac.createGain(), fB = ac.createGain(), soft = ac.createBiquadFilter(), wet = ac.createGain();
+    dA.delayTime.value = 0.47; dB.delayTime.value = 0.71; fA.gain.value = 0.56; fB.gain.value = 0.56; soft.type = 'lowpass'; soft.frequency.value = 2400; wet.gain.value = 0.7;
+    send.connect(soft); soft.connect(dA); dA.connect(fA); fA.connect(dB); dB.connect(fB); fB.connect(dA);
+    var pan = function (v) { if (!ac.createStereoPanner) return null; var p = ac.createStereoPanner(); p.pan.value = v; return p; };
+    var pA = pan(-0.75), pB = pan(0.75);
+    if (pA) { dA.connect(pA); pA.connect(wet); dB.connect(pB); pB.connect(wet); } else { dA.connect(wet); dB.connect(wet); }
+    wet.connect(g);
+    /* one voice: an oscillator whose loudness breathes between (1 - depth) and 1 of vol, at its own slow rate, starting part-way through its breath */
+    function voice(type, hz, vol, rate, depth, turn, where, dry, echo, into) {
+      var o = keep(ac.createOscillator()), a = ac.createGain(), l = keep(ac.createOscillator()), ld = ac.createGain();
+      o.type = type; o.frequency.value = hz; a.gain.value = vol * (1 - depth / 2); l.frequency.value = rate; ld.gain.value = vol * depth / 2;
+      l.connect(ld); ld.connect(a.gain); o.connect(a);
+      var p = where ? pan(where) : null, end = a; if (p) { a.connect(p); end = p; }
+      if (dry) { var d = ac.createGain(); d.gain.value = dry; end.connect(d); d.connect(into || g); }
+      if (echo) { var e = ac.createGain(); e.gain.value = echo; end.connect(e); e.connect(send); }
+      o.start(t0); l.start(t0 + turn / rate);
+      return o;
+    }
+    /* the held chord, low enough to feel and high enough for a phone to carry: G and D, each doubled a hair apart so they beat */
+    var warm = ac.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 760; warm.Q.value = 0.4; warm.connect(g);
+    voice('sine', 98.00, 0.060, 0.031, 0.5, 0.10, 0, 1, 0, warm);
+    voice('triangle', 196.00, 0.060, 0.047, 0.6, 0.55, -0.3, 1, 0.15, warm);
+    voice('triangle', 196.62, 0.060, 0.041, 0.6, 0.20, 0.3, 1, 0.15, warm);
+    voice('triangle', 293.66, 0.034, 0.053, 0.8, 0.70, -0.15, 1, 0.2, warm);
+    voice('triangle', 294.37, 0.034, 0.037, 0.8, 0.35, 0.15, 1, 0.2, warm);
+    voice('sine', 392.00, 0.034, 0.033, 0.9, 0.45, -0.4, 1, 0.3, null);    /* the same two notes an octave up, where a phone's speaker begins */
+    voice('sine', 392.83, 0.034, 0.039, 0.9, 0.90, 0.4, 1, 0.3, null);
+    voice('sine', 587.33, 0.024, 0.045, 1, 0.15, 0.1, 1, 0.4, null);
+    /* the glass: each tone rises out of nothing and sinks back in its own time, and hangs in the echo */
+    voice('sine', 783.99, 0.050, 0.043, 1, 0.75, -0.5, 0.5, 1, null);
+    voice('sine', 1174.66, 0.036, 0.061, 1, 0.30, 0.55, 0.5, 1, null);
+    voice('sine', 880.00, 0.030, 0.052, 1, 0.05, 0.2, 0.5, 1, null);
+    voice('sine', 1567.98, 0.016, 0.071, 1, 0.50, -0.2, 0.4, 1, null);
+    voice('sine', 1108.73, 0.030, 0.029, 1, 0.80, 0.4, 0.5, 1, null);   /* the strange note */
+    /* a breath of air, its colour drifting */
+    var nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 3), ac.sampleRate), nd = nb.getChannelData(0), seed = 7;
+    for (var i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823.5 - 1; }
+    var ns = keep(ac.createBufferSource()), bp = ac.createBiquadFilter(), ng = ac.createGain(), bl = keep(ac.createOscillator()), bd = ac.createGain();
+    ns.buffer = nb; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = 720; bp.Q.value = 1.6; ng.gain.value = 0.02;
+    bl.frequency.value = 0.027; bd.gain.value = 330; bl.connect(bd); bd.connect(bp.frequency);
+    ns.connect(bp); bp.connect(ng); ng.connect(g); var ne = ac.createGain(); ne.gain.value = 0.5; ng.connect(ne); ne.connect(send); ns.start(t0); bl.start(t0);
+    /* three far pips, into the echo only */
+    function pips(at) {
+      for (var k = 0; k < 3; k++) {
+        var o = ac.createOscillator(), a = ac.createGain(), t = at + k * 0.21; o.frequency.value = 1567.98;
+        a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(0.03, t + 0.012); a.gain.exponentialRampToValueAtTime(0.0004, t + 0.26);
+        o.connect(a); a.connect(send); o.start(t); o.stop(t + 0.3);
+      }
+    }
+    (far || []).forEach(function (s) { pips(t0 + s); });
+    return {
+      gain: g, pips: pips,
+      level: function (v, tc) { g.gain.setTargetAtTime(v, ac.currentTime, tc); },
+      stop: function () { var t = ac.currentTime + 0.05; live.forEach(function (n) { try { n.stop(t); } catch (e) { /* already stopped */ } }); setTimeout(function () { try { g.disconnect(); } catch (e) { /* gone */ } }, 400); }
+    };
+  }
+  /* the prelude's sound comes in at Begin and goes at Play; it steps back under a walk, and stands aside for a block film or the credits */
+  var MUSIC = null, MUSIC_V = 1.2, musicAt = -1, farT = 0;
+  function musicOn() { if (!AC || MUSIC) return; MUSIC = buildMusic(AC, master, null); musicAt = -1; farT = now() + 3.5; }   /* the first far pips come during the approach; Mara's call answers them as it ends */
+  function musicTick() {
+    if (!MUSIC) return;
+    var want = (begun && !started && !filmOn && elCredits.hidden) ? (inside ? 0.4 : 1) * MUSIC_V : 0;
+    if (want !== musicAt) { MUSIC.level(want, musicAt < 0 ? 1.3 : 0.5); musicAt = want; }
+    if (want > 0 && !inside && now() > farT) { MUSIC.pips(AC.currentTime + 0.05); farT = now() + 10 + Math.random() * 6; }
+  }
+  function musicEnd() { if (!MUSIC) return; var m = MUSIC; MUSIC = null; m.level(0, 0.4); setTimeout(function () { m.stop(); }, 3200); }
+  function callMara() { pulseT = now(); nextCall = now() + 25; LOG.calls.push(Date.now()); if (AC && soundOn) [784, 988, 1175].forEach(function (q, k) { pip(q, 0.12, 0.3, k * 0.16); }); }
+  function invite() { if (inviting || started) return; inviting = true; LOG.invite = Date.now(); var p = $('play'); layoutButtons(); requestAnimationFrame(function () { p.classList.add('rise'); }); callMara(); }
+  function preludeFrame(t) { if (!begun || started) return; if (!inviting && (t > inviteAt || touches >= 3)) invite(); else if (inviting && t > nextCall && !inside && !filmOn) callMara(); }
+  /* ── the film begins in the red star (6.82). While the film itself plays (the opening, each tuning of Mara, Tom's radio) the view is
+        close on the red star, and the star wears its moons: the places of the film's own block, drawn with the walk's own moons (6.8)
+        but only to be looked at: no digits, no card, the band unchanged. Away from her (the dial the viewer's, the signal lost, the end)
+        the view is the wide sky as before. The moons belong to the star: wherever it stands on screen, however far, they are drawn round
+        it at the size that distance gives, and they fold into its light as the view draws away. ── */
+  var HOME_D = 0.36, DIVE_MID = 0.7, diveRun = 0;
+  var HS = { rot: 0.9, swirl: 0, a: 0, k: 0, x: 0, y: 0, R: 0, bottom: 0, seatY: -1, kind: 'clear', back: null, diving: false };
+  function homeR() { return Math.min(W * (wide ? 0.2 : 0.385), H * (wide ? 0.28 : 0.2)); }   /* the orbit's radius on screen at home */
+  /* the two seats the star takes when the view is close: clear above the words (the opening, and Tom's last telling), or behind the picture */
+  function clearSeat() { var Rh = homeR(), top = 76 + 0.7 * Rh, slack = (H - tunerH - 8) - (top + 0.6 * Rh + 14 + 200); return top + Math.max(0, slack) * 0.3; }
+  function picSeat() { var r = fr.getBoundingClientRect(), st = stage.getBoundingClientRect(); return r.top - st.top + r.height / 2; }
+  function seatNow() { var w = H * (wide ? 0.42 : 0.38); return HS.k > 0 && HS.seatY > 0 ? lerp(w, HS.seatY, HS.k) : w; }
+  /* how far the view has come in from the wide sky to its close view of the red star: 0 wide, 1 home */
+  function closeK() {
+    if (!started || inside || (!intro && !introDone)) return 0;   /* through the second and a half before the title the star stays where the viewer was watching it; it takes its seat under the black */
+    var p = filmPos(), d = Math.hypot(orb.tgt[0] - p[0], orb.tgt[1] - p[1], orb.tgt[2] - p[2]);
+    return clamp(Math.log(restDist() / orb.dist) / Math.log(restDist() / HOME_D), 0, 1) * clamp(1 - d / 0.12, 0, 1);
+  }
+  function homeTick(dt) {
+    if (!stopped && !HS.back && !done) HS.kind = (intro || !introDone || (mLocked && !fr.classList.contains('on'))) ? 'clear' : 'pic';
+    var want = HS.kind === 'clear' ? clearSeat() : picSeat();
+    HS.seatY = HS.seatY < 0 ? want : HS.seatY + (want - HS.seatY) * (1 - Math.exp(-dt * 5));
+    HS.k += (closeK() - HS.k) * (1 - Math.exp(-dt * 8)); if (HS.k < 0.002) HS.k = 0; BAS = null;
+    HS.rot += dt * (0.045 + HS.swirl); HS.swirl *= Math.exp(-dt * 1.5);   /* the orbit turns slowly; it wheels as the view arrives */
+  }
+  /* the words sit beneath the star's moons whenever those are in clear view, and never run under the radio */
+  function wordsTop() {
+    var usual = Math.max(70, H * 0.22);
+    if (HS.a < 0.02) return usual;
+    var under = Math.max(usual, HS.bottom + 14), lim = H - (intro ? 76 : tunerH) - 8 - (WORDSH || 0);
+    return Math.round(lerp(usual, Math.max(70, Math.min(under, Math.max(usual, lim))), smooth01(HS.a)));
+  }
+  function homeMoons(dt) {
+    HS.a = 0;
+    var q = !inside ? oproj(filmPos()) : null;
+    if (q) {
+      var a = clamp((0.95 - q[2]) / 0.35, 0, 1);
+      var Rr = homeR() * HOME_D / q[2];
+      if (a > 0.01 && q[0] + 1.3 * Rr > 0 && q[0] - 1.3 * Rr < W && q[1] + 0.75 * Rr > 0 && q[1] - 0.75 * Rr < H) {
+        var keep = { wb: wb, path: path, rot: M.rot };
+        wb = { name: FILM, root: film || {}, film: true }; path = []; M.rot = HS.rot;
+        msystem([], q[0], q[1], Rr, 0, -1, a);
+        var ks = kids([]);
+        if (ks.length) for (var k9 = 1; k9 <= 9; k9++) if (ks.indexOf(k9) < 0) { var an = HS.rot + (k9 - 1) * MSTEP, ex = Rr * Math.cos(an), ey = Rr * MQ * Math.sin(an); ctx.strokeStyle = 'rgba(217,179,108,' + (0.45 * a).toFixed(3) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q[0] + ex * MCT - ey * MST, q[1] + ex * MST + ey * MCT, 3, 0, TAU); ctx.stroke(); }
+        var pu = (now() - pulseT) / 1.8;   /* the call, seen: a crimson ripple running out along the orbit's own plane */
+        if (pu >= 0 && pu < 1) { ctx.strokeStyle = 'rgba(232,96,110,' + (0.75 * (1 - pu) * a).toFixed(3) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q[0], q[1], Rr * (0.3 + 0.95 * pu), Rr * (0.3 + 0.95 * pu) * MQ, MTILT, 0, TAU); ctx.stroke(); }
+        wb = keep.wb; path = keep.path; M.rot = keep.rot;
+        HS.a = a; HS.x = q[0]; HS.y = q[1]; HS.R = Rr; HS.bottom = q[1] + 0.6 * Rr;
+      }
+    }
+    if (!fr.classList.contains('on')) { var wt = wordsTop() + 'px', we = $('words'); if (we.style.top !== wt) we.style.top = wt; }
+  }
+  /* leaving home: from here the wide sky is where the view rests, and it draws back to it over two and a half seconds */
+  function leaveHome() {
+    handWins = false; glide = null;
+    R = { tgt: filmPos().slice(), dist: restDist(), yaw: orb.yaw, pitch: 0.55, w0: {} };
+    HS.back = { t0: now(), dur: CALM ? 0.01 : 2.6, from: { tgt: orb.tgt.slice(), dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch } };
+  }
+  /* the end: as 'She's home' shows, the view draws back from the red star to the whole sky, and the last two lines are told there */
+  function endOut() { HS.back = null; var wp = widePose(); glideTo({ tgt: wp.tgt, dist: wp.dist, pitch: wp.pitch }, CALM ? 0.01 : 7, ease); }
+  /* Play: the view dives into the red star, and the opening is told from there */
+  function startFilm() {
+    if (started || !begun) return;
+    resumeAudio(); started = true; inviting = false; LOG.play = Date.now(); hideHint();
+    document.body.classList.remove('prelude'); document.body.classList.add('intro'); $('play').classList.remove('rise');   /* the dial stays hidden from Play to the end of the opening */
+    if (filmOn) stopHand(); if (inside) leaveBlock(true); closeStar(); handWins = false; R = null; HS.back = null; layoutButtons();
+    /* the dive (6.82): the view rushes at the red star and the title cuts in over black; under the black it holds; as the black lifts
+       it is still arriving, the star swelling and its moons wheeling into place; it rests there, close, and the opening is told from there */
+    var mine = ++diveRun; HS.diving = true;
+    musicEnd();
+    glideTo({ tgt: filmPos().slice(), dist: Math.min(orb.dist, Math.max(HOME_D * 1.1, Math.min(orb.dist * 0.8, DIVE_MID))), pitch: 0.5 }, CALM ? 0.01 : 1.4, function (u) { u = clamp(u, 0, 1); return u * u; });   /* from far it rushes to 0.7 as before; from near it still moves in at once */
+    setTimeout(function () { if (started && !stopped && !intro && !introDone) runIntro(false); }, CALM ? 20 : 1400);
+    setTimeout(function () { if (mine !== diveRun) return; HS.diving = false; if (started && !stopped && intro) { HS.swirl = 1.5; var hp = homePose(); glideTo({ tgt: hp.tgt, dist: hp.dist, pitch: hp.pitch }, CALM ? 0.01 : 3.6, easeOut); } }, CALM ? 30 : 4900);
+  }
+  $('play').addEventListener('click', startFilm);
+  $('sfilm').addEventListener('click', startFilm);
+  /* the red star is home: while the film itself plays the view rests on it */
+  function homePose(base) { return { tgt: filmPos().slice(), dist: done ? restDist() : HOME_D, yaw: base ? base.yaw : orb.yaw, pitch: done ? 0.55 : 0.5 }; }
+  function widePose() { return { tgt: filmPos().slice(), dist: restDist(), yaw: orb.yaw, pitch: 0.55 }; }
+  function camHome() { return started && !stopped && !inside && !filmOn && (intro || mLocked); }   /* after the end nothing pulls the view home (6.72) */
+  function restHome(t) {
+    if (!camHome() || glide || HS.diving || Object.keys(pts).length || t - touchT < 3) return;
+    var hp = homePose(), d = Math.hypot(orb.tgt[0] - hp.tgt[0], orb.tgt[1] - hp.tgt[1], orb.tgt[2] - hp.tgt[2]);
+    if (d > 0.02 || Math.abs(Math.log(orb.dist / hp.dist)) > 0.05 || Math.abs(orb.pitch - hp.pitch) > 0.05) glideTo({ tgt: hp.tgt, dist: hp.dist, pitch: hp.pitch }, 2.2, ease);
+  }
+  function onLock() { lost = false; fictionOff(); R = null; HS.back = null; handWins = false; LOG.lock = (LOG.lock || 0) + 1; var hp = homePose(); glideTo({ tgt: hp.tgt, dist: hp.dist, pitch: hp.pitch }, 1.1, ease); }
+  function onDrift() { lost = true; leaveHome(); var G = gapNow(); if (G) firstLine(G.block); }   /* her station drifts: the view draws back out to the wide sky */
+  /* the dial turns the universe: the gap's fiction star and the red star are anchors, pulled toward in step with the needle */
+  function smooth01(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  function anchorsNow() {
+    var A = [], G = gapNow(), s = G && starOf(G.block);
+    if (s) A.push({ kind: 'fic', p: s.p, w: smooth01(1 - Math.abs(f - G.f) / 0.07) });
+    if (!done && !stopped) A.push({ kind: 'home', w: smooth01(1 - Math.abs(f - curM().f) / 0.07) });
+    return A;
+  }
+  function poseLerp(a, b, w) { return { tgt: [lerp(a.tgt[0], b.tgt[0], w), lerp(a.tgt[1], b.tgt[1], w), lerp(a.tgt[2], b.tgt[2], w)], dist: a.dist * Math.pow(b.dist / a.dist, w), yaw: lerp(a.yaw, b.yaw, w), pitch: lerp(a.pitch, b.pitch, w) }; }
+  function captureRest() { HS.back = null; R = { tgt: orb.tgt.slice(), dist: orb.dist, yaw: orb.yaw, pitch: orb.pitch, w0: {} }; anchorsNow().forEach(function (a) { R.w0[a.kind] = a.w; }); }
+  function dialTouched() { if (handWins || !R) { handWins = false; captureRest(); } }
+  function pullOn() { return started && !stopped && !mLocked && !done && !intro && introDone && !inside && !filmOn && !flying && !handWins && !glide; }
+  function pullFrame(dt) {
+    if (!pullOn()) return false;
+    if (!R) captureRest();
+    var pose = R;
+    anchorsNow().forEach(function (a) {
+      var w0 = R.w0[a.kind] || 0, w = a.w <= w0 ? 0 : (a.w - w0) / (1 - w0 || 1);   /* taken up from where the view was, never snapping */
+      if (w <= 0) return;
+      var to = a.kind === 'fic' ? { tgt: a.p.slice(), dist: Math.max(0.45, R.dist * 0.55), yaw: R.yaw + 0.55, pitch: Math.max(0.22, R.pitch - 0.12) } : homePose(R);
+      pose = poseLerp(pose, to, w);
+    });
+    if (HS.back) { var kb = ease((now() - HS.back.t0) / HS.back.dur); if (kb >= 1) HS.back = null; else pose = poseLerp(HS.back.from, pose, kb); }   /* drawing back from the red star, wherever the needle then stands */
+    orb.tgt = pose.tgt; orb.dist = pose.dist; orb.yaw = pose.yaw; orb.pitch = pose.pitch;
+    if (!CALM) R.yaw += dt * 0.015;   /* the slow turn goes on underneath */
+    return true;
+  }
+  /* the gap's fiction on the air: blocky and blurred when weak, whole and clean when held, its sound rising as the static falls */
+  var fic = { on: false, G: null, pos: {}, stay: '', bs: 0, typing: 0 };
+  vid.addEventListener('ended', function () { if (fic.on && fic.G) { var b = fic.G.block; LOG.fic.push({ block: b, ended: true, t: Date.now() }); fic.pos[b] = 0; fictionOff(); fic.stay = b; } });
+  function fictionOn(G) {
+    fic.on = true; fic.G = G; fic.typed = false; fic.typing++;
+    if (!vid.src.endsWith(G.F.file + '.mp4')) { vid.removeAttribute('poster'); vid.src = PARTS + G.F.file + '.mp4'; }
+    try { vid.currentTime = fic.pos[G.block] || 0; } catch (e) { /* not loaded yet */ }
+    vid.loop = false; vid.muted = false; if (vg) vg.gain.value = 0; clipOn = false;
+    showPic({ clip: G.F.file }); quiet(vid.play());
+    LOG.fic.push({ block: G.block, on: true, t: Date.now() });
+  }
+  function fictionOff() {
+    if (!fic.on) return;
+    fic.on = false; fic.typing++;
+    try { if (fic.G) fic.pos[fic.G.block] = vid.currentTime; vid.pause(); } catch (e) { /* nothing */ }
+    if (vg) vg.gain.value = 0; pxc.style.display = 'none'; vid.style.filter = ''; fic.bs = 0; showPic(null); clearWords(); fic.G = null;
+  }
+  function typeFiction(G) {
+    fic.typed = true; var my = ++fic.typing, w = writtenAt(G.block), d = $('diary');
+    clearWords(); $('who').textContent = G.title + '  ·  ' + G.block;
+    var head = '<span class="date">' + (w ? w.addr + ' · written ' + w.when : '') + '</span>';
+    d.style.display = 'block'; d.innerHTML = head;
+    firstLine(G.block).then(function (line) { var i = 0; (function st() { if (my !== fic.typing || !fic.on) return; i = Math.min(line.length, i + 1); d.innerHTML = head + line.slice(0, i).replace(/&/g, '&amp;').replace(/</g, '&lt;'); if (i < line.length) setTimeout(st, 30); })(); });
+  }
+  function fictionFrame(G, s) {
+    if (!G || s <= 0) { fictionOff(); fic.stay = ''; return; }
+    if (fic.stay === G.block) return;   /* it played to its end: it plays again once the needle has left and come back */
+    if (!fic.on || fic.G !== G) { fictionOff(); fictionOn(G); }
+    if (s > 0.35 && (!fic.typed || !$('who').textContent)) typeFiction(G);   /* a kept life fading out nearby clears the words: they are typed again */
+    if (vg && AC) vg.gain.setTargetAtTime(Math.pow(s, 1.3), AC.currentTime, 0.05);
+    vid.style.filter = s >= 0.97 ? '' : 'blur(' + ((1 - s) * 14).toFixed(1) + 'px) brightness(' + (1 + 0.3 * (1 - s)).toFixed(2) + ')';
+    if (s < 0.97 && vid.videoWidth) {
+      var bsz = Math.max(1, Math.round(2 + (1 - s) * (1 - s) * 46)), Wc = pxc.clientWidth | 0, Hc = pxc.clientHeight | 0;
+      pxc.style.display = 'block'; fic.bs = bsz;
+      if (Wc && Hc) {
+        var w = Math.max(1, Math.ceil(Wc / bsz)), h = Math.max(1, Math.ceil(Hc / bsz)), vw = vid.videoWidth, vh = vid.videoHeight, sc = Math.max(Wc / vw, Hc / vh), sw = Wc / sc, sh = Hc / sc;
+        if (pxc.width !== Wc) pxc.width = Wc; if (pxc.height !== Hc) pxc.height = Hc;
+        pxg.imageSmoothingEnabled = false; pxg.drawImage(vid, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, w, h); pxg.drawImage(pxc, 0, 0, w, h, 0, 0, Wc, Hc);
+      }
+    } else { pxc.style.display = 'none'; fic.bs = 0; }
+  }
+  $('stop').addEventListener('click', function () { resumeAudio(); if (filmOn) { stopHand(); layoutButtons(); return; } if (stopped) backToFilm(); else stopFilm(); });
+  $('skipop').addEventListener('click', skipOpening);
+
+  /* the paper card: a block's words, a film's title */
+  var elCard = $('wcard'), elLine = $('wline'), ctyping = 0, cardTop = -1;
+  function typeInto(el, text, ms, mine) {
+    var a = document.createElement('span'), b = document.createElement('span'); b.className = 'rest';
+    b.textContent = text; el.appendChild(a); el.appendChild(b);
+    var i = 0;
+    (function step() { if (ctyping !== mine) return; i = Math.min(text.length, i + 2); a.textContent = text.slice(0, i); b.textContent = text.slice(i); if (i < text.length) setTimeout(step, CALM ? 0 : ms); })();
+  }
+  function card(head, text) {
+    var mine = ++ctyping;
+    elLine.textContent = '';
+    if (!head && !text) { elCard.hidden = true; return; }
+    if (head) { var h = document.createElement('strong'); h.className = 'whead'; h.textContent = head; elLine.appendChild(h); }
+    if (text) typeInto(elLine, text, 26, mine);
+    elCard.hidden = false; elCard.scrollTop = 0; cardTop = -1;
+  }
+
+  /* ── the run for hand journeys (a flight into a star, the ring opening) ── */
+  var hrun = 0;
+  function nap(ms, r) { if (r === undefined) r = hrun; return new Promise(function (ok, no) { setTimeout(function () { if (r === hrun) ok(); else no('stop'); }, ms); }); }
+  function tween(o, key, to, ms, r, fn) {
+    if (r === undefined) r = hrun; fn = fn || ease;
+    var a = o[key], t0 = performance.now();
+    return new Promise(function (ok, no) { (function st() { if (r !== hrun) return no('stop'); var t = (performance.now() - t0) / ms; o[key] = a + (to - a) * fn(Math.min(1, t)); if (t < 1) requestAnimationFrame(st); else ok(); })(); });
+  }
+  function quiet(p) { if (p && p.catch) p.catch(function () {}); return p; }
+  function stopHand() { hrun++; filmStop(); fly = null; V.ringS = 1; }
+
+  /* ── a block's film, from its star: tuned in from static, then drawn whole so its words can be read ── */
+  var oc = document.createElement('canvas'), og = oc.getContext('2d', { willReadFrequently: true }), MASKS = {}, tuned = null, elFilm = $('filmv');
+  function maskFor(aspect) {
+    var cols = aspect >= 1 ? 160 : Math.round(120 * aspect), rows = aspect >= 1 ? Math.round(160 / aspect) : 120, key = cols + 'x' + rows;
+    if (!MASKS[key]) {
+      var n = cols * rows, RND = new Float32Array(n), EDGE = new Float32Array(n);
+      for (var i = 0; i < n; i++) RND[i] = Math.random();
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) { var d = Math.min(x, y, cols - 1 - x, rows - 1 - y); EDGE[y * cols + x] = d < 8 ? 1 - d / 8 : 0; }
+      MASKS[key] = { cols: cols, rows: rows, RND: RND, EDGE: EDGE };
+    }
+    return MASKS[key];
+  }
+  function picRect(aspect) {
+    var st = stage.getBoundingClientRect(), top = wide ? 74 : 78, bottom = (elCard.hidden ? $('radio') : elCard).getBoundingClientRect().top - st.top - 10;
+    var maxW = wide ? Math.min(W * 0.72, 1100) : W, h = Math.max(80, bottom - top), w = Math.min(maxW, h * aspect); h = w / aspect;
+    return { x: (W - w) / 2, y: top + (Math.max(80, bottom - top) - h) / 2, w: w, h: h, W: W, H: H };
+  }
+  function drawTuned(T, nowMs) {
+    var el = T.el; if (el.readyState < 2) return;
+    if (T.R.W !== W || T.R.H !== H) T.R = picRect(el.videoWidth / el.videoHeight || 16 / 9);
+    var R = T.R, M = maskFor(R.w / R.h), rev = T.rev;
+    if (rev >= 1) { ctx.drawImage(el, R.x, R.y, R.w, R.h); return; }   /* whole, with no border of static, so its words read (2.697) */
+    if (oc.width !== M.cols || oc.height !== M.rows) { oc.width = M.cols; oc.height = M.rows; }
+    og.clearRect(0, 0, M.cols, M.rows); og.drawImage(el, 0, 0, M.cols, M.rows);
+    var id = og.getImageData(0, 0, M.cols, M.rows), a = id.data, ph = Math.floor(nowMs / 90) * 0.37;
+    for (var i = 0; i < M.cols * M.rows; i++) { var q = (M.RND[i] + ph) % 1; if (q > rev * (1 - M.EDGE[i] * 0.9)) { if (Math.random() < 0.05) { var v = 60 + Math.random() * 170; a[i * 4] = a[i * 4 + 1] = a[i * 4 + 2] = v; a[i * 4 + 3] = 200; } else a[i * 4 + 3] = 0; } }
+    og.putImageData(id, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(oc, R.x, R.y, R.w, R.h); ctx.imageSmoothingEnabled = true;
+  }
+  function filmStop() { elFilm._tok = (elFilm._tok || 0) + 1; try { elFilm.pause(); } catch (e) { /* not playing */ } tuned = null; if (filmOn) { filmOn = false; quietR = false; card(''); hold(false); resumeAudio(); } }
+  async function playFilm(F) {
+    if (filmPlaying()) stopFilm(); stopHand(); closeStar(); var r = hrun;   /* in a gap nothing of the film plays, so nothing is stopped (6.7) */
+    filmOn = true; hold(true);
+    card('', F.title + '. A film made from the block ' + F.block + '.');
+    var rec = { title: F.title, t0: Date.now(), seen: 0, ended: false }; LOG.films.push(rec);
+    try {
+      elFilm.muted = !soundOn; elFilm.volume = 1; elFilm.src = PARTS + F.file + '.mp4';
+      var tok = elFilm._tok = (elFilm._tok || 0) + 1;
+      await new Promise(function (ok) { var fin = function () { ok(); }; elFilm.addEventListener('playing', fin, { once: true }); setTimeout(fin, 4000); var g2 = elFilm.play(); if (g2 && g2.catch) g2.catch(function (e) { if (e && e.name === 'NotAllowedError') { elFilm.muted = true; quiet(elFilm.play()); } }); });
+      if (r !== hrun || elFilm._tok !== tok) return;
+      await nap(80, r);
+      tuned = { el: elFilm, rev: 0, R: picRect(elFilm.videoWidth / elFilm.videoHeight || 16 / 9) };
+      await tween(tuned, 'rev', 1, 700, r, lin);
+      await new Promise(function (ok, no) {
+        var seen = -1, still0 = performance.now();
+        (function st() {
+          if (r !== hrun) return no('stop');
+          if (elFilm.currentTime > rec.seen) rec.seen = elFilm.currentTime;
+          if (elFilm.ended || (elFilm.duration && elFilm.currentTime > elFilm.duration - 0.25)) { rec.ended = true; return ok(); }
+          if (elFilm.currentTime !== seen) { seen = elFilm.currentTime; still0 = performance.now(); } else if (performance.now() - still0 > 8000) return ok();
+          setTimeout(st, 150);
+        })();
+      });
+      tuned.rev = 0.99; await tween(tuned, 'rev', 0, 420, r, lin);
+    } catch (e) { /* a new hand took over */ }
+    if (r === hrun) { tuned = null; elFilm.pause(); filmOn = false; quietR = false; card(''); hold(false); resumeAudio(); }
+  }
+
+  /* ── walking a block by hand: its real branches in a ring around the point we stand on; the band shows their digits ── */
+  var inside = false, wb = null, path = [], sel = null, fly = null, flying = false, flyAt = null, radioF = 0.97, ringDrag = false;
+  var V = { ringS: 1, bloom: 0, b: 0 };
+  function nodeOf(p) { var n = wb && wb.root; for (var i = 0; i < p.length; i++) { if (!n || typeof n !== 'object' || sealed(n) || n[String(p[i])] == null) return undefined; n = n[String(p[i])]; } return n; }
+  function inCut(p) { return !!(wb && wb.film && p.length >= 2 && p[0] === 7 && p[1] === 2); }
+  function kids(p) { var n = nodeOf(p), out = []; if (!n || typeof n !== 'object' || sealed(n)) return out; var top = inCut(p) ? 8 : 9; for (var d = 1; d <= top; d++) if (n[String(d)] != null) out.push(d); return out; }
+  function address(p) { return p.length ? p[0] + (p.length > 1 ? '.' + p.slice(1).join('') : '') : ''; }
+  function titleOf(line) {
+    var parts = line.match(/[^.!?]+[.!?]+["'’”]?(\s+|$)/g), title = '', i = 0;
+    if (!parts) return { title: line, sub: '' };
+    while (i < parts.length && (title + parts[i]).trim().length <= 34) title += parts[i++];
+    if (!title) title = parts[i++];
+    return { title: title.trim(), sub: parts.slice(i).join('').trim() };
+  }
+  function headOf(line) { var m = /^(.{2,42}?)\s+—\s/.exec(line); return m ? m[1] : titleOf(line).title; }
+  function firstWords(n, max) { var w = story(n).replace(/["“”]/g, '').replace(/(^|\s)[‘']+|[’']+(?=\s|$)/g, '$1').split(/[.:,;—(!?]/)[0].trim().split(/\s+/); max = max || 5; return w.slice(0, max).join(' ') + (w.length > max ? '…' : ''); }
+  function fOf(i, n) { return (i + 0.5) / n; }
+  function setAddr() { var p = sel != null ? path.concat([sel]) : path; $('faddr').textContent = inside ? (wb.film ? address(p) || 'film:the-approach' : wb.name + (p.length ? ' ' + address(p) : '')) : ''; $('dots').hidden = inside; }
+  function needleAt(v) { f = v; $('needle').style.left = (clamp(f, 0.005, 0.995) * 100) + '%'; }
+  function update() { if (inside) mcard(); else { $('tup').disabled = true; $('tin').disabled = true; } stage.classList.toggle('insky', !inside && !flying); }
+
+  /* ── the nine moons (6.8): a block's places drawn round its star as moons on one tilted orbit: the walk made visible.
+        The look and the motion are the sketch 'The Approach: nine moons' (version 1795029782-9f65), carried into the live sky;
+        the data, the reads and the limits are the page's own walk. ── */
+  var MSTEP = TAU / 9, MS = 4.6, MBETA = 0.25, MQ = 0.40, MTILT = -0.22, MCT = Math.cos(MTILT), MST = Math.sin(MTILT), KSKY = 4, MPAD = 26;
+  var MNOTE = [392, 440, 494, 587, 659, 784, 880, 988, 1175];
+  var M = { rot: 0, rotT: 0, v: 1, vT: 1, selLive: 0, tr: null, labelA: 0, seenDive: false, nodes: {}, hits: [], lastD: null, cardKey: '', cardFocus: true, drag: null, pts: {}, pinch: null, lastZoom: 0, cx: 0, cy: 0, R0: 100, t: 0 };
+  var MSTARS = []; (function () { var r = rnd(11); for (var i = 0; i < 280; i++) MSTARS.push({ a: r() * TAU, u: r(), z: 0.25 + r() * 0.75, s: 0.5 + r() * 1.2, tw: r() * TAU, c: r() < 0.16 ? '255,226,190' : '208,218,255' }); })();
+  function mkey(p) { return p.join('.'); }
+  function mnode(p) { var k = mkey(p); if (!M.nodes[k]) { var h = hash((wb ? wb.name : '') + '/' + k); M.nodes[k] = { ph: (h % 6283) / 1000, om: (0.07 + ((h >>> 8) % 1000) / 1000 * 0.13) * (((h >>> 20) & 1) ? -1 : 1), rot: 0 }; } return M.nodes[k]; }
+  function mnk(p) { return kids(p).length; }
+  function mw(p) { return 0.8 + 0.045 * mnk(p); }
+  function onFocusPath(p) { if (p.length > path.length) return false; for (var i = 0; i < p.length; i++) if (path[i] !== p[i]) return false; return true; }
+  function isFocus(p) { return p.length === path.length && onFocusPath(p); }
+  function ringRot(p) { var n = mnode(p); return isFocus(p) ? M.rot : onFocusPath(p) ? n.rot : n.ph + M.t * 0.001 * n.om; }
+  function mframe(p) { if (!p.length) return { x: 0, y: 0, R: 1 }; var up = p.slice(0, -1), P = mframe(up), a = ringRot(up) + (p[p.length - 1] - 1) * MSTEP, sn = Math.sin(a), pp = 1 - 0.28 * (1 - sn) / 2, ex = P.R * Math.cos(a), ey = P.R * MQ * sn; return { x: P.x + ex * MCT - ey * MST, y: P.y + ex * MST + ey * MCT, R: P.R / MS * pp }; }
+  function mcam(c) { if (c === 'sky') return { x: 0, y: 0, k: M.sky0 ? M.sky0.k : KSKY }; var q = mframe(c); return { x: q.x, y: q.y, k: M.R0 / q.R }; }
+  function mease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function mwrap(a) { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; }
+  function mview() {
+    if (!M.tr) { var c = mcam(inside ? path : 'sky'); return { ox: M.cx - c.x * c.k, oy: M.cy - c.y * c.k, k: c.k }; }
+    var A = mcam(M.tr.A), B = mcam(M.tr.B), e = mease(clamp((M.t - M.tr.t0) / M.tr.dur, 0, 1)); if (M.tr.dir < 0) e = 1 - e;
+    var k = A.k * Math.pow(B.k / A.k, e), m0x = M.cx + (B.x - A.x) * A.k, m0y = M.cy + (B.y - A.y) * A.k, mx = m0x + (M.cx - m0x) * e, my = m0y + (M.cy - m0y) * e;
+    var o = { ox: mx - B.x * k, oy: my - B.y * k, k: k };
+    if (M.sky0 && M.tr.A === 'sky') { o.ox += (M.sky0.x - M.cx) * (1 - e); o.oy += (M.sky0.y - M.cy) * (1 - e); }
+    return o;
+  }
+  /* the star itself, swelling as you arrive: crimson for the film's own star, sea-green for a block film's, warm white for any other */
+  function mstar(x, y, r, a) {
+    var rr = Math.max(r, 3.2), pu = 0.5 + 0.5 * Math.sin(M.t * 0.003), A = a * (rr > 60 ? Math.max(0.74, 60 / rr) : 1);
+    if (x + rr * 2.4 < 0 || x - rr * 2.4 > W || y + rr * 2.4 < 0 || y - rr * 2.4 > H) return;
+    var s = wb && starOf(wb.name), P = wb && wb.film ? ['255,252,246', '255,236,236', '244,120,146', '200,50,60', '255,130,150'] : s && s.fic ? ['246,255,252', '230,255,250', '120,235,222', '40,150,140', '140,240,228'] : ['255,252,246', '255,246,232', '240,208,156', '190,142,74', '242,210,160'];
+    var gr = ctx.createRadialGradient(x, y, 0, x, y, rr * 2.4);
+    gr.addColorStop(0, 'rgba(' + P[0] + ',' + A + ')'); gr.addColorStop(0.28, 'rgba(' + P[1] + ',' + A * 0.96 + ')'); gr.addColorStop(0.42, 'rgba(' + P[2] + ',' + A * 0.5 + ')'); gr.addColorStop(0.7, 'rgba(' + P[3] + ',' + A * 0.15 + ')'); gr.addColorStop(1, 'rgba(' + P[3] + ',0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, rr * 2.4, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(' + P[4] + ',' + A * (0.5 + 0.4 * pu) + ')'; ctx.lineWidth = Math.max(1.5, rr * 0.06); ctx.beginPath(); ctx.arc(x, y, rr * (1.2 + 0.06 * pu), 0, TAU); ctx.stroke();
+  }
+  /* a moon, lit from the body it circles */
+  function mmoon(x, y, r, lx, ly, a) {
+    if (r < 0.35 || a < 0.02) return; if (x + r * 2 < 0 || x - r * 2 > W || y + r * 2 < 0 || y - r * 2 > H) return;
+    if (r < 2.2) { ctx.fillStyle = 'rgba(233,222,196,' + a + ')'; ctx.beginPath(); ctx.arc(x, y, Math.max(r, 0.7), 0, TAU); ctx.fill(); return; }
+    var A = a * (r > 80 ? Math.max(0.9, 80 / r) : 1);
+    var h = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 1.9); h.addColorStop(0, 'rgba(240,226,190,' + 0.17 * A + ')'); h.addColorStop(1, 'rgba(240,226,190,0)'); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(x, y, r * 1.9, 0, TAU); ctx.fill();
+    var gr = ctx.createRadialGradient(x + lx * r * 0.45, y + ly * r * 0.45, r * 0.06, x, y, r * 1.02);
+    gr.addColorStop(0, 'rgba(255,250,236,' + A + ')'); gr.addColorStop(0.4, 'rgba(226,210,174,' + A + ')'); gr.addColorStop(0.8, 'rgba(118,106,104,' + A + ')'); gr.addColorStop(1, 'rgba(34,30,52,' + A + ')');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  function msystem(p, x, y, R, lx, ly, a) {
+    var ext = R * 1.35 + 60; if (x + ext < 0 || x - ext > W || y + ext < 0 || y - ext > H) return;
+    var ks = kids(p), nk = ks.length, sub = a * clamp((R - 9) / 14, 0, 1), br = R * MBETA * (0.8 + 0.045 * nk);
+    var lit = isFocus(p) || (M.tr && M.tr.B !== 'sky' && M.tr.B.length === p.length && mkey(M.tr.B) === mkey(p));
+    if (sub > 0.01 && nk && R < 60000) { ctx.strokeStyle = 'rgba(217,179,108,' + sub * (lit ? 0.36 : 0.2) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(x, y, R, R * MQ, MTILT, 0, TAU); ctx.stroke(); }
+    var it = [], r0 = ringRot(p);
+    if (sub > 0.01) for (var k = 1; k <= 9; k++) { var an = r0 + (k - 1) * MSTEP, sn = Math.sin(an), ex = R * Math.cos(an), ey = R * MQ * sn; it.push({ k: k, sn: sn, p: 1 - 0.28 * (1 - sn) / 2, x: x + ex * MCT - ey * MST, y: y + ex * MST + ey * MCT, has: ks.indexOf(k) >= 0 }); }
+    it.sort(function (u, w) { return u.sn - w.sn; });
+    var here = inside && isFocus(p);
+    function kid(q) {
+      var Rc = R / MS * q.p, cp = p.concat([q.k]);
+      if (here) M.hits.push({ k: q.k, x: q.x, y: q.y, sn: q.sn, has: q.has, r: q.has ? Rc * MBETA * mw(cp) : 3 });
+      if (!q.has) return;
+      var dx = x - q.x, dy = y - q.y, dl = Math.hypot(dx, dy) || 1, ca = sub * (0.5 + 0.5 * (q.sn + 1) / 2);
+      if (Rc >= 9 && mnk(cp)) msystem(cp, q.x, q.y, Rc, dx / dl, dy / dl, ca); else mmoon(q.x, q.y, Rc * MBETA * mw(cp), dx / dl, dy / dl, ca);
+    }
+    it.forEach(function (q) { if (q.sn <= 0) kid(q); });
+    if (!p.length) mstar(x, y, br, a); else mmoon(x, y, br, lx, ly, a);
+    it.forEach(function (q) { if (q.sn > 0) kid(q); });
+  }
+  /* the stars stream past as you dive */
+  function mstars(D) {
+    var rmax = Math.hypot(W, H) * 0.62, spin = inside ? M.rot : 0, RR = function (q) { return rmax * (0.015 + Math.pow(q, 1.5)); };
+    if (M.lastD === null) M.lastD = D;
+    for (var i = 0; i < MSTARS.length; i++) {
+      var s = MSTARS[i], f1 = ((s.u + D * s.z * 0.24) % 1 + 1) % 1, f0 = ((s.u + M.lastD * s.z * 0.24) % 1 + 1) % 1, an = s.a + spin * 0.1 * s.z;
+      var r1 = RR(f1), x1 = M.cx + r1 * Math.cos(an), y1 = M.cy + r1 * Math.sin(an) * 0.92, al = Math.pow(Math.sin(Math.PI * f1), 0.55) * (0.3 + 0.7 * s.z) * (0.75 + 0.25 * Math.sin(M.t * 0.0015 + s.tw));
+      if (Math.abs(f1 - f0) < 0.4) { var r00 = RR(f0), x0 = M.cx + r00 * Math.cos(an), y0 = M.cy + r00 * Math.sin(an) * 0.92; if (Math.hypot(x1 - x0, y1 - y0) > 1.6) { ctx.strokeStyle = 'rgba(' + s.c + ',' + al * 0.8 + ')'; ctx.lineWidth = s.s; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); continue; } }
+      ctx.fillStyle = 'rgba(' + s.c + ',' + al + ')'; ctx.beginPath(); ctx.arc(x1, y1, s.s, 0, TAU); ctx.fill();
+    }
+    M.lastD = D;
+  }
+  function mshort(p) { var t = story(nodeOf(p)); if (!t) return address(p); var s = t.split(' — ')[0].split(': ')[0].split(', ')[0].split(' (')[0].split(' for the ')[0]; return s.length > 26 ? s.slice(0, 25) + '…' : s; }
+  function mlabels() {
+    if (M.labelA < 0.02 || !inside) return;
+    ctx.textAlign = 'center'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    M.hits.forEach(function (h) {
+      var sl = h.k === M.selLive, below = h.sn > -0.25;
+      if (!h.has) { ctx.strokeStyle = 'rgba(217,179,108,' + M.labelA * 0.4 + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(h.x, h.y, 3, 0, TAU); ctx.stroke(); }
+      ctx.font = '600 12px ui-monospace,Menlo,Consolas,monospace'; ctx.fillStyle = 'rgba(217,179,108,' + M.labelA * (!h.has ? 0.3 : sl ? 1 : 0.62) + ')'; ctx.fillText(String(h.k), h.x, below ? h.y + h.r + 16 : h.y - h.r - 8);
+      if (sl && h.has) {
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,110,130,' + M.labelA * 0.95 + ')'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(h.x, h.y, h.r + 6, 0, TAU); ctx.stroke(); ctx.shadowBlur = 6;
+        ctx.font = 'italic 18px "Cormorant Garamond","EB Garamond",Georgia,serif'; ctx.fillStyle = 'rgba(239,230,210,' + M.labelA + ')'; ctx.fillText(mshort(path.concat([h.k])), h.x, h.y + h.r + 37);
+      }
+    });
+    ctx.shadowBlur = 0;
+  }
+  function drawMoons() {
+    if (!inside) return;
+    var Vw = mview(); mstars(Math.log(Vw.k / M.R0) / Math.log(MS));
+    M.hits.length = 0; msystem([], Vw.ox, Vw.oy, Vw.k, 0, -1, 1); mlabels();
+  }
+  function moonsTick(dt) {
+    M.t = performance.now();
+    if (M.tr && M.t - M.tr.t0 >= M.tr.dur) { var d = M.tr.done; M.tr = null; if (d) d(); }
+    if (!inside) return;
+    if (!M.drag && !ringDrag) M.v += (M.vT - M.v) * (1 - Math.exp(-dt * 10));
+    M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP;
+    var sw = M.tr && M.tr.swirl ? (1 - mease(clamp((M.t - M.tr.t0) / M.tr.dur, 0, 1))) * 2.6 : 0;
+    M.rot += (M.rotT + sw - M.rot) * (1 - Math.exp(-dt * 12));
+    M.labelA += ((M.tr ? 0 : 1) - M.labelA) * (1 - Math.exp(-dt * (M.tr ? 14 : 5)));
+    var bw = $('band').clientWidth || 300, px = MPAD + (M.v - 1) / 8 * (bw - 2 * MPAD); f = px / bw;   /* the needle stands on the dial's place among the nine */
+  }
+  /* the band: the digits 1 to 9, the empty places faint */
+  function moonBand() {
+    var b = $('band'), bw = b.clientWidth || 300, ks = kids(path); b.querySelectorAll('i,b,u,s').forEach(function (e) { e.remove(); });
+    for (var j = 0; j <= 32; j++) { var e = document.createElement('i'); e.style.left = (MPAD + j / 32 * (bw - 2 * MPAD)) + 'px'; e.style.height = (j % 4 ? 10 : 24) + 'px'; e.style.opacity = j % 4 ? 0.4 : 0.8; b.appendChild(e); }
+    for (var k = 1; k <= 9; k++) { var m = document.createElement('b'); m.textContent = String(k); m.style.left = (MPAD + (k - 1) / 8 * (bw - 2 * MPAD)) + 'px'; if (ks.indexOf(k) < 0) m.className = 'off'; b.appendChild(m); }
+  }
+  var mtypeT = null;
+  function mtype(s) { clearInterval(mtypeT); var el = $('mline'), i = 0; el.textContent = ''; mtypeT = setInterval(function () { i += 3; el.textContent = s.slice(0, i); if (i >= s.length) clearInterval(mtypeT); }, 16); }
+  /* the card: the address growing a digit at each dive, and that place's own first line, typed */
+  function mcard() {
+    if (!inside) return;
+    var cur2 = sel || M.selLive, p = M.cardFocus || !cur2 ? path : path.concat([cur2]), key = wb.name + '/' + mkey(p) + '/' + (M.cardFocus ? 'f' : 's');
+    $('tup').disabled = !!M.tr; $('tin').disabled = !!M.tr || !cur2 || !mnk(path.concat([cur2]));
+    stage.classList.remove('insky'); setAddr();
+    if (key === M.cardKey) return; M.cardKey = key;
+    $('maddr').textContent = wb.name + (p.length ? ' · ' + address(p) : '');
+    var line = story(nodeOf(p)); mtype(line || (p.length ? 'Nothing is written here.' : wb.name));
+    $('mhint').textContent = !M.seenDive ? 'Turn the dial to spin the moons. Tap a moon, then Go in.' : '';
+    readout(wb.name + (p.length ? ' · ' + address(p) : ''));
+  }
+  function mnearest(val) { var best = 0, bd = 99; kids(path).forEach(function (k) { var d = Math.abs(k - val); if (d < bd) { bd = d; best = k; } }); return best; }
+  function msetV(val, live) { M.v = M.vT = val; var k = mnearest(val); if (k && k !== M.selLive) { M.selLive = k; M.cardFocus = false; pip(MNOTE[k - 1] || 440, 0.05, 0.16); mcard(); } }
+  function mrelease() { if (M.selLive) sel = M.selLive; M.vT = sel || M.vT; M.cardFocus = false; mcard(); }
+  function mpick(k) { sel = M.selLive = k; M.vT = k; M.cardFocus = false; pip(MNOTE[k - 1] || 440, 0.05, 0.16); mcard(); }
+  function msetLevel(r0) {
+    var best = 0, bs = -9; kids(path).forEach(function (k) { var s = Math.sin(r0 + (k - 1) * MSTEP); if (s > bs) { bs = s; best = k; } });
+    sel = M.selLive = best || 1; M.v = M.vT = sel; M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP; M.rot = M.rotT + mwrap(r0 - M.rotT); M.cardKey = ''; M.cardFocus = true; mcard();
+  }
+  /* coming close to a star: its places open round it as moons */
+  function enterBlock(name, json) {
+    if (inside) return;
+    closeStar(); card(''); radioF = f; stopHand(); hideHint();
+    var s = starOf(name), at = name === FILM ? filmPos() : s ? s.p : orb.tgt.slice();
+    inside = true; wb = { name: name, root: json, film: name === FILM }; path = []; M.nodes = {}; M.cardKey = ''; M.lastD = null;
+    flying = true; hold(true);
+    glideTo({ tgt: at.slice(), dist: Math.min(orb.dist, 0.55), pitch: 0.5 }, CALM ? 0.01 : 2.3, ease);
+    M.cx = W / 2; M.cy = H * (wide ? 0.42 : 0.38); M.R0 = Math.min(W * 0.39, H * 0.25);
+    var ks = kids([]); sel = M.selLive = ks.indexOf(1) >= 0 ? 1 : (ks[0] || 1); M.v = M.vT = sel; M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP; 
+    var hand = name === FILM && HS.a > 0.5;   /* the film's moons already in sight: no second arrival, they carry on from where they stand */
+    M.sky0 = hand ? { k: HS.R, x: HS.x, y: HS.y } : null; M.rot = hand ? M.rotT + mwrap(HS.rot - M.rotT) : M.rotT + 2.6;
+    M.tr = { A: 'sky', B: [], t0: performance.now(), dur: CALM ? 10 : hand ? 900 : 2300, dir: 1, swirl: !hand, done: function () { flying = false; M.cardKey = ''; mcard(); update(); } };
+    M.cardFocus = true; quiet(tween(SK, 'dim', DIMIN, 900));
+    moonBand(); $('mcard').hidden = false; mcard();
+    pip(392, 0.05, 0.5); pip(587, 0.05, 0.6, 0.25); pip(784, 0.04, 0.8, 0.5);
+    LOG.moons = LOG.moons || []; LOG.moons.push({ name: name, t: Date.now() });
+  }
+  /* from a star's top, Up folds the moons back into the star and returns to the sky */
+  function leaveBlock(instant) {
+    if (!inside) return;
+    var name = wb.name;
+    function finish() {
+      inside = false; wb = null; path = []; sel = null; flying = false; M.tr = null; M.hits.length = 0; SK.dim = 1;
+      $('mcard').hidden = true; $('mhint').textContent = ''; setAddr(); buildBand(); needleAt(radioF); placeMark(); hold(false); touchT = now(); update();
+      var s = starOf(name); if (!instant) glideTo({ tgt: (name === FILM ? filmPos() : s ? s.p : orb.tgt).slice(), dist: 1.2, pitch: 0.55 }, 1.6, easeOut);
+    }
+    if (instant || CALM) { finish(); return; }
+    if (M.tr) return;
+    M.cardFocus = true; pip(392, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14);
+    M.sky0 = null; M.tr = { A: 'sky', B: [], t0: performance.now(), dur: 1700, dir: -1, done: finish };
+    quiet(tween(SK, 'dim', 1, 1500)); update();
+  }
+  /* Go in: the view falls toward the moon until it is the body in the centre, its own moons standing round it */
+  function goIn() {
+    if (!inside || M.tr) return;
+    var d = sel || M.selLive; if (!d) return;
+    var X = path.concat([d]); if (!mnk(X)) { mpick(d); return; }
+    M.seenDive = true; pip(784, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14); pip(392, 0.05, 0.6, 0.28);
+    var F = path.slice();
+    M.tr = { A: F, B: X, t0: performance.now(), dur: 1500, dir: 1, done: function () { mnode(F).rot = M.rot; var nx = mnode(X), r = nx.ph + performance.now() * 0.001 * nx.om; path = X; moonBand(); msetLevel(r); } };
+    update();
+  }
+  function goUp() {
+    if (!inside || M.tr) return;
+    if (!path.length) { leaveBlock(); return; }
+    pip(392, 0.05, 0.3); pip(587, 0.05, 0.4, 0.14);
+    var X = path.slice(), Fp = X.slice(0, -1), nx = mnode(X);
+    nx.ph = M.rot - performance.now() * 0.001 * nx.om;
+    path = Fp; M.rot = mnode(Fp).rot; sel = M.selLive = X[X.length - 1]; M.v = M.vT = sel; M.rotT = Math.PI / 2 - (M.v - 1) * MSTEP; M.cardKey = ''; M.cardFocus = false;
+    moonBand(); mcard();
+    M.tr = { A: Fp, B: X, t0: performance.now(), dur: 1250, dir: -1, done: function () { M.cardKey = ''; mcard(); } };
+  }
+  function bandX(x) { var r = $('band').getBoundingClientRect(); return clamp((x - r.left - MPAD) / (r.width - 2 * MPAD), 0, 1); }
+  function bandHand(e) { ringDrag = true; try { $('band').setPointerCapture(e.pointerId); } catch (err) { /* no capture, no matter */ } if (!M.tr) msetV(1 + bandX(e.clientX) * 8, true); }
+  function bandMove(x) { if (!M.tr) msetV(1 + bandX(x) * 8, true); }
+  function bandUp() { if (ringDrag) { ringDrag = false; mrelease(); } }
+  function moonTap(x, y) {
+    if (!inside || M.tr) return;
+    var b = null, bd = 1e9; M.hits.forEach(function (h) { if (!h.has) return; var d = Math.hypot(x - h.x, y - h.y); if (d < Math.max(26, h.r + 16) && d < bd) { bd = d; b = h; } });
+    if (b) { if (b.k === sel) goIn(); else mpick(b.k); }
+  }
+  function mzoom(dir) { var t = performance.now(); if (M.tr || t - M.lastZoom < 550) return; M.lastZoom = t; if (dir > 0) goIn(); else goUp(); }
+  /* the hand among the moons: a drag spins the orbit, a tap chooses, a pinch dives or climbs */
+  function mdown(e) { var p = at(e); M.pts[e.pointerId] = p; try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no matter */ } var k = Object.keys(M.pts); if (k.length === 1) M.drag = { x: p[0], t: performance.now(), moved: false, v0: M.v }; else if (k.length === 2) { M.drag = null; var a = M.pts[k[0]], b = M.pts[k[1]]; M.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; } }
+  function mmove(e) {
+    if (!M.pts[e.pointerId]) return; var p = at(e); M.pts[e.pointerId] = p; var k = Object.keys(M.pts);
+    if (M.pinch && k.length === 2) { var a = M.pts[k[0]], b = M.pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), q = d / M.pinch.d; if (q > 1.28) { mzoom(1); M.pinch.d = d; } else if (q < 0.78) { mzoom(-1); M.pinch.d = d; } }
+    else if (M.drag && !M.tr) { var dx = p[0] - M.drag.x; if (Math.abs(dx) > 8) M.drag.moved = true; if (M.drag.moved) msetV(clamp(M.drag.v0 + dx / (M.R0 * MSTEP), 1, 9), true); }
+  }
+  function mup(e) {
+    if (!M.pts[e.pointerId]) return; var p = M.pts[e.pointerId]; delete M.pts[e.pointerId]; if (Object.keys(M.pts).length < 2) M.pinch = null;
+    if (M.drag) { if (!M.drag.moved && performance.now() - M.drag.t < 450 && e.type === 'pointerup') moonTap(p[0], p[1]); else if (M.drag.moved) mrelease(); M.drag = null; }
+  }
+  $('tup').addEventListener('click', goUp);
+  $('tin').addEventListener('click', goIn);
+  function glowAt(x, y, r, sp, a) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(sp, x - r, y - r, r * 2, r * 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
+
+  /* ── exploring the sky (6.42): a finger turns it, a pinch or the wheel zooms, a tap opens a star's card.
+        A block the index lists as larger than 40 KB shows its name and size only, never downloaded. ── */
+  var elStar = $('starcard'), elSName = $('sname'), elSLine = $('sline'), elSWalk = $('swalk'), elSFic = $('sfic'), cardWake = 0;
+  var touchT = -99, pts = {}, gest = null, picked = null, LINES_READ = {}, BLOCKS = {}, BIG = 40000, lastSky = 0, tapIn = null;
+  function at(e) { var r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function two() { var k = Object.keys(pts); return k.length >= 2 ? [pts[k[0]], pts[k[1]]] : null; }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (inside) { mdown(e); return; }
+    if (flying) return;
+    var p = at(e); pts[e.pointerId] = p; handWins = true; if (begun && !started) touches++;
+    gest = { moved: 0, t: now(), dist: 0, d0: orb.dist, many: Object.keys(pts).length > 1 };
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* no capture, no matter */ }
+    touchT = now(); if (glide) glide = null; stage.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (inside) { mmove(e); return; }
+    if (flying || !pts[e.pointerId] || !gest) return;
+    var p = at(e), was = pts[e.pointerId]; pts[e.pointerId] = p; touchT = now();
+    var pair = two();
+    if (pair) { var dist = Math.max(8, Math.hypot(pair[0][0] - pair[1][0], pair[0][1] - pair[1][1])); if (!gest.dist) { gest.dist = dist; gest.d0 = orb.dist; } else { orb.dist = clamp(gest.d0 * gest.dist / dist, DMIN, DMAX); maybeMoons(); } gest.moved = 99; gest.many = true; return; }
+    var dx = p[0] - was[0], dy = p[1] - was[1]; gest.moved += Math.abs(dx) + Math.abs(dy);
+    if (gest.moved > 8) { orb.yaw += dx * 0.006; orb.pitch = clamp(orb.pitch + dy * 0.005, -1.2, 1.45); }
+  });
+  function lift(e) {
+    if (inside) { mup(e); return; }
+    if (!pts[e.pointerId]) return;
+    var p = pts[e.pointerId]; delete pts[e.pointerId];
+    var left = Object.keys(pts).length; touchT = now();
+    if (gest && !left && !gest.many && gest.moved <= 8 && now() - gest.t < 0.7 && !inside && e.type === 'pointerup') tapSky(p[0], p[1]);
+    if (!left) { gest = null; stage.classList.remove('dragging'); } else if (gest) gest.dist = 0;
+  }
+  canvas.addEventListener('pointerup', lift);
+  canvas.addEventListener('pointercancel', lift);
+  canvas.addEventListener('contextmenu', function (e) { if (!inside) e.preventDefault(); });
+  canvas.addEventListener('wheel', function (e) { if (inside) { e.preventDefault(); mzoom(e.deltaY < 0 ? 1 : -1); return; } if (flying) return; e.preventDefault(); handWins = true; if (begun && !started && now() - lastWheel > 0.6) touches++; lastWheel = now(); orb.dist = clamp(orb.dist * Math.exp(e.deltaY * 0.0012), DMIN, DMAX); touchT = now(); maybeMoons(); }, { passive: false });
+  function tapSky(x, y) {
+    basis();
+    var best = null, bd = 28, q = oproj(filmPos()), i;
+    if (q && HS.a > 0.5 && Math.hypot(q[0] - x, q[1] - y) >= 44 && Math.abs(x - q[0]) < HS.R * 1.25 && Math.abs(y - q[1]) < HS.R * 0.62) { if (filmPlaying()) stopFilm(); closeStar(); walkBlock(FILM); return; }
+    if (q && Math.hypot(q[0] - x, q[1] - y) < 44) best = starOf(FILM) || { name: FILM, p: FILM_AT.slice(), size: 0 };
+    else for (i = 0; i < B3.length; i++) { if (B3[i].name === FILM) continue; q = oproj(B3[i].p); if (!q) continue; var d = Math.hypot(q[0] - x, q[1] - y) - (B3[i].fic ? 10 : 0); if (d < bd) { bd = d; best = B3[i]; } }
+    if (best) { if (filmPlaying()) stopFilm(); if (picked && picked.name === best.name && !elStar.hidden) { walkBlock(best.name); return; } openStar(best); } else closeStar();   /* a star tapped while the film itself plays stops it first (6.6); in a gap it simply opens */
+  }
+  function bytesOf(name) { return Number(((index && index.bytes) || {})[name]) || 0; }
+  function openStar(s) {
+    picked = s; hideHint();
+    glideTo({ tgt: s.p.slice(), dist: Math.min(orb.dist, s.name === FILM ? NEAR_D : wide ? 1.4 : 1.2) }, s.name === FILM ? 1.8 : 1.4, ease);   /* the film's own star comes near enough for its moons to show */
+    var name = s.name, size = bytesOf(name), isFilm = name === FILM;
+    elSName.textContent = s.fic ? name + '  ·  ' + s.fic.title : name; elStar.hidden = false;
+    /* on a touch screen the click that follows the tap lands where the card has just appeared: for a third of a second the card takes
+       no presses, so the tap that opened it cannot also press its close button or 'Walk this block' */
+    elStar.style.pointerEvents = 'none'; clearTimeout(cardWake); cardWake = setTimeout(function () { elStar.style.pointerEvents = ''; }, 350);
+    elSWalk.textContent = isFilm ? 'Walk into the film' : 'Walk this block'; elSWalk.hidden = !isFilm; elSFic.hidden = !s.fic;
+    $('sfilm').hidden = !(isFilm && begun && !started); if (isFilm && begun && !started) invite();
+    function show(text, walkable) { if (picked && picked.name === name) { elSLine.textContent = text; if (!isFilm) elSWalk.hidden = !walkable; } }
+    if (isFilm) { show('The film is the radio. Its block can be walked here by hand.', true); return; }
+    if (size > BIG) { show('A large block (' + kb(size) + '). Its places open as moons, read a branch at a time.', true); return; }
+    if (LINES_READ[name] != null) { show(LINES_READ[name][0], LINES_READ[name][1]); return; }
+    show('Reading…', false);
+    get(WIRE + '?block=' + encodeURIComponent(name) + '&spindle=0').then(function (j) {
+      var line = tidy(sealed(j) ? '' : lineOf(j)).replace(/\s+/g, ' ').trim(), ok = !sealed(j);
+      if (sealed(j)) line = 'This block is sealed.'; else if (!line) line = 'Nothing is written at the top of this block.'; else if (line.length > 200) line = line.slice(0, 200).replace(/\s+\S*$/, '') + '…';
+      LINES_READ[name] = [line, ok]; show(line, ok);
+    }).catch(function () { show(s.fic ? s.fic.title + ', a film made from this block.' : 'Pscale could not be reached.', false); });
+  }
+  function kb(n) { var k = n / 1000; return (k < 10 ? k.toFixed(1) : String(Math.round(k))) + ' KB'; }
+  function closeStar() { picked = null; elStar.hidden = true; }
+  /* the moons show only when the viewer has come close by their own zoom or tap, and never while the film itself plays */
+  var MOON_NEAR = 0.3;
+  function moonsAllowed() { return !filmPlaying() && !filmOn && !inside; }
+  function nearestToCentre() { basis(); var best = null, bd = 70; B3.forEach(function (s) { var q = oproj(s.p); if (!q) return; var d = Math.hypot(q[0] - BAS.cx, q[1] - BAS.cy); if (d < bd) { bd = d; best = s; } }); return best; }
+  function maybeMoons() { if (inside || flying || orb.dist > MOON_NEAR || !moonsAllowed()) return; var s = picked || nearestToCentre(); if (s) walkBlock(s.name); }
+  /* a block over the read limit: only what its moons need, by the beach's lighter reads (6.8): its floor, then its places one level
+     at a time, each with its opening line and how many places stand beneath it */
+  function readLight(name) {
+    var B = WIRE + '?block=' + encodeURIComponent(name) + '&pscale=';
+    function put(root, e) { var a = String(e.address || '').replace('.', ''); if (!/^[1-9]+$/.test(a)) return; var n = root; for (var i = 0; i < a.length - 1; i++) { var c = n[a[i]]; if (!c || typeof c !== 'object') return; n = c; } n[a[a.length - 1]] = e.beneath ? { _: e.content || '' } : (e.content || ''); }
+    return get(B + '20').then(function (j) {
+      var F = j && j.floor; if (!F) throw new Error('no floor');
+      return get(B + (F - 1)).then(function (top) {
+        var root = { _: '' }; (top.entries || []).forEach(function (e) { put(root, e); });
+        if (!Object.keys(root).some(function (k) { return k !== '_'; })) throw new Error('nothing to walk');
+        get(B + (F - 2)).then(function (lv) { (lv.entries || []).forEach(function (e) { put(root, e); }); M.cardKey = ''; if (inside) { moonBand(); mcard(); } }).catch(function () { /* the next level waits */ });
+        return root;
+      });
+    });
+  }
+  var READING = {};
+  function walkBlock(name) {
+    if (filmPlaying()) stopFilm();
+    function go(j) { if (!inside && moonsAllowed()) enterBlock(name, j); }
+    if (READING[name]) return;   /* already being read: its moons open when it arrives */
+    if (name === FILM && film) { go(film); return; }   /* the film's own block is read on load, whatever its size */
+    if (BLOCKS[name]) { go(BLOCKS[name]); return; }
+    READING[name] = true;
+    if (bytesOf(name) > BIG && name !== FILM) { if (picked && picked.name === name) { elSLine.textContent = 'Reading its places…'; elSWalk.hidden = true; } readLight(name).then(function (j) { delete READING[name]; BLOCKS[name] = j; go(j); }).catch(function () { delete READING[name]; if (picked && picked.name === name) elSLine.textContent = 'Pscale could not be reached.'; }); return; }
+    elSLine.textContent = 'Reading the block…'; elSWalk.hidden = true;
+    get(WIRE + '?block=' + encodeURIComponent(name)).then(function (j) {
+      if (!j || typeof j !== 'object' || sealed(j)) throw new Error('not walkable');
+      delete READING[name]; BLOCKS[name] = j; go(j);
+    }).catch(function () { delete READING[name]; if (picked && picked.name === name) elSLine.textContent = 'Pscale could not be reached.'; });
+  }
+  $('sclose').addEventListener('click', closeStar);
+  elSWalk.addEventListener('click', function () { if (picked) walkBlock(picked.name); });
+  elSFic.addEventListener('click', function () { resumeAudio(); if (picked && picked.fic) quiet(playFilm(picked.fic)); });
+  function tendSky(t) {
+    var dt = Math.min(0.1, Math.max(0, t - lastSky)); lastSky = t;
+    restHome(t);
+    if (intro) { if (!CALM) orb.yaw += dt * 0.054; return; }   /* the opening turns the sky a little faster, as the prototype's does */
+    if (pulled) return;   /* the dial is turning the universe */
+    if (inside) { orb.yaw += dt * 0.02; return; }
+    if (flying) return;
+    if (!CALM && !glide && !Object.keys(pts).length && t - touchT > 3) orb.yaw += dt * 0.015;   /* the prototype's slow turn */
+  }
+  function drawPicked(t) {
+    if (inside) return;
+    if (begun && (!started || stopped || lost) && HS.a < 0.3) {   /* the film's own star, ringed crimson; it pulses when it calls (its moons wear their own ring) */
+      var hq = oproj(filmPos()); if (hq) { var kk = Math.max(0, 1 - (t - pulseT) / 4), hr = 19 + 3 * Math.sin(t * 1.6) + 16 * kk * (0.5 + 0.5 * Math.sin(t * 7)); ctx.strokeStyle = 'rgba(214,52,46,' + (0.55 + 0.4 * kk).toFixed(2) + ')'; ctx.lineWidth = 2 + 1.5 * kk; ctx.beginPath(); ctx.arc(hq[0], hq[1], hr, 0, TAU); ctx.stroke(); }
+    }
+    if (picked && !flying) { var pq = oproj(picked.p); if (pq) { ctx.strokeStyle = picked.name === FILM ? 'rgba(255,120,140,.95)' : picked.fic ? 'rgba(120,235,225,.95)' : 'rgba(232,201,138,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(pq[0], pq[1], 17 + 2 * Math.sin(t * 2), 0, TAU); ctx.stroke(); } }
+    if (V.b > 0 && flyAt) { var fq = oproj(flyAt) || [W / 2, H * 0.4], br = Math.min(W, H) * (0.05 + 2.2 * Math.pow(V.b, 4)); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, V.b * 1.2); ctx.drawImage(SP_A, fq[0] - br, fq[1] - br, br * 2, br * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  }
+
+  /* ── the end credits (6.45): the sky turning behind, the title, Mara and then Tom gathering out of the stars and each heard once
+        from their own clip, the roll with what is read live from Pscale, the visitor's line last, then the site's own tools ── */
+  var elCredits = $('credits'), elRoll = $('roll');
+  var rolling = false, rollY = 0, rollLast = 0, holdTill = 0, holds = [], holdAt = 0, rollStop = false, cvoice = null, faces = [], FACE = {}, ghostNext = 0, credHeld = false;
+  function voiceOf(who) { return PARTS + 'clips/' + (who === 'mara' ? 'mara_asks' : 'shes_home') + '.mp4'; }
+  function fillCredits() {
+    $('clives').textContent = LIVES.filter(function (L) { return (L.text || (L.over && !L.say)) && !/^Mara/.test(L.who); }).map(function (L) { return L.who.split(',')[0].trim(); }).join(' · ');
+    var vis = LIVES.filter(function (L) { return L.who === 'the visitor'; })[0];
+    if (vis) { var cl = $('clast'); cl.textContent = ''; 'Keep one of us.'.split('\n').forEach(function (x, i) { if (i) cl.appendChild(document.createElement('br')); cl.appendChild(document.createTextNode(x)); }); }
+    var n = ((index && index.blocks) || []).length; if (n) $('cstars').textContent = n.toLocaleString('en-GB');
+    var nw = /\b(\d{10})\b/.exec(JSON.stringify((index && index.now) || '')); if (nw) $('cnow').textContent = nw[1];
+    var foot = elCredits.querySelector('.foot'), th = null;
+    if (foot) [].forEach.call(foot.querySelectorAll('p'), function (q) { if (!th && /David Pinto/.test(q.textContent)) th = q; });
+    if (th) { th.classList.add('thanks'); var box = $('cpscale'); box.textContent = ''; box.appendChild(th); }
+  }
+  function faceImg(who) { if (!FACE[who]) { var i = new Image(); i.src = CREDITS + who + '.jpg'; FACE[who] = i; } return FACE[who]; }
+  function startFace(panel, t) {
+    panel.setAttribute('data-started', '1');
+    var cv = panel.querySelector('canvas'), who = panel.getAttribute('data-face');
+    faces.push({ cv: cv, g: cv.getContext('2d'), img: faceImg(who), t0: t, P: null, tear: 0 });
+    if (soundOn && AC) {
+      if (cvoice) cvoice.pause();
+      var a = new Audio(voiceOf(who)), mine = a; a.volume = 0.95; cvoice = a; quiet(a.play());
+      setTimeout(function () { if (cvoice !== mine) return; var k = 0, iv = setInterval(function () { k++; mine.volume = Math.max(0, 0.95 * (1 - k / 12)); if (k >= 12) { clearInterval(iv); mine.pause(); } }, 90); }, 9000);
+    }
+  }
+  function drawFace(F, t) {
+    var g2 = F.g, S = F.cv.width, k = clamp((t - F.t0) / 3.2, 0, 1), i;
+    if (!F.img.complete || !F.img.naturalWidth) return;
+    if (!F.P) {
+      var o = document.createElement('canvas'), n = 80; o.width = o.height = n; var oc2 = o.getContext('2d'); oc2.drawImage(F.img, 0, 0, n, n);
+      var d = oc2.getImageData(0, 0, n, n).data, r = rnd(hash(F.cv.parentNode.getAttribute('data-face'))); F.P = [];
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        var q = (y * n + x) * 4, lum = (d[q] + d[q + 1] + d[q + 2]) / 765;
+        if (r() > 0.25 + lum) continue;
+        var a = r() * TAU, rad = S * (0.45 + r() * 0.6);
+        F.P.push({ tx: (x + 0.5) * S / n, ty: (y + 0.5) * S / n, sx: S / 2 + Math.cos(a) * rad, sy: S / 2 + Math.sin(a) * rad * 0.7, c: 'rgb(' + d[q] + ',' + d[q + 1] + ',' + d[q + 2] + ')', dl: r() * 0.35, w: r() * TAU });
+      }
+    }
+    g2.setTransform(1, 0, 0, 1, 0, 0); g2.globalCompositeOperation = 'source-over'; g2.globalAlpha = 1; g2.clearRect(0, 0, S, S);
+    if (k > 0.6) { g2.globalAlpha = ease((k - 0.6) / 0.4); g2.drawImage(F.img, 0, 0, S, S); g2.globalAlpha = 1; }
+    if (k < 1) for (i = 0; i < F.P.length; i++) {
+      var P = F.P[i], kk = ease(clamp((k - P.dl) / (1 - P.dl), 0, 1)), sw = (1 - kk) * 18;
+      var X = P.sx + (P.tx - P.sx) * kk + Math.sin(P.w + t * 2) * sw, Y = P.sy + (P.ty - P.sy) * kk + Math.cos(P.w + t * 1.7) * sw;
+      g2.globalAlpha = (1 - Math.max(0, (k - 0.75) / 0.25)) * (0.35 + 0.65 * kk); g2.fillStyle = kk < 0.4 ? '#dfe7ff' : P.c;
+      var z = 1.6 + kk * 3.4; g2.fillRect(X - z / 2, Y - z / 2, z, z);
+    }
+    if (k >= 1 && !CALM) { if (!F.tear && Math.random() < 0.012) F.tear = { y: Math.random() * S * 0.8, h: 6 + Math.random() * 20, dx: (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 8), until: t + 0.12 }; }
+    if (F.tear) { if (t > F.tear.until) F.tear = 0; else { g2.globalAlpha = 1; g2.drawImage(F.cv, 0, F.tear.y, S, F.tear.h, F.tear.dx, F.tear.y, S, F.tear.h); } }
+    g2.globalAlpha = 1; g2.globalCompositeOperation = 'destination-in';
+    var m = g2.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5); m.addColorStop(0, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    g2.fillStyle = m; g2.fillRect(0, 0, S, S); g2.globalCompositeOperation = 'source-over';
+  }
+  function openCredits(roll) {
+    if (filmPlaying()) stopFilm(); stopHand(); credHeld = true; held = true; stage.classList.add('held');
+    elCredits.hidden = false; stage.classList.add('credited'); $('end').style.display = 'none';
+    [].forEach.call(elRoll.querySelectorAll('[data-face]'), function (pn) { pn.removeAttribute('data-started'); var c = pn.querySelector('canvas'); c.getContext('2d').clearRect(0, 0, c.width, c.height); });
+    faces = []; holds = [].slice.call(elRoll.querySelectorAll('[data-hold]')); holdAt = 0; holdTill = 0; rollStop = false; rollLast = now(); ghostNext = now() + 3;
+    elRoll.scrollTop = 0; rollY = 0; rolling = !CALM; $('csky').classList.remove('call'); fillCredits(); ['mara', 'tom'].forEach(faceImg);
+  }
+  function closeCredits() { elCredits.hidden = true; rolling = false; stage.classList.remove('credited'); if (cvoice) { cvoice.pause(); cvoice = null; } credHeld = false; hold(false); }
+  function rollOn(t) {
+    if (elCredits.hidden) return;
+    var dt = Math.min(0.1, Math.max(0, t - rollLast)); rollLast = t;
+    var top = elRoll.scrollTop, hgt = elRoll.clientHeight, mid = top + hgt / 2;
+    [].forEach.call(elRoll.querySelectorAll('[data-face]'), function (pn) { if (!pn.getAttribute('data-started') && Math.abs(pn.offsetTop + pn.offsetHeight / 2 - mid) < hgt * 0.3) startFace(pn, t); });
+    for (var i = 0; i < faces.length; i++) drawFace(faces[i], t);
+    if (AC && soundOn && t > ghostNext) { play(GHOSTS[Math.floor(Math.random() * GHOSTS.length)], 'credits', 1); ghostNext = t + 4 + Math.random() * 6; }
+    if (!rolling || t < holdTill) return;
+    if (rollStop) { rolling = false; $('csky').classList.add('call'); return; }
+    if (holdAt < holds.length) { var h = holds[holdAt]; if (h.offsetTop + h.offsetHeight / 2 <= mid + 1) { holdTill = t + Number(h.getAttribute('data-hold')); holdAt++; if (h.hasAttribute('data-stop')) rollStop = true; return; } }
+    rollY = Math.max(rollY, top) + (wide ? 62 : 50) * dt; elRoll.scrollTop = rollY;   /* kept as a running total: a frame's step is less than a pixel */
+    if (rollY + hgt >= elRoll.scrollHeight - 2) rolling = false;
+  }
+  function drawCreditSky(t) {
+    var keep = { yaw: orb.yaw, pitch: orb.pitch, dist: orb.dist, tgt: orb.tgt.slice() }, dim = SK.dim;
+    orb.yaw = 0.6 + t * 0.05; orb.pitch = 0.95; orb.dist = wide ? 2.3 : 2.7; orb.tgt = [0, 0, 0]; SK.dim = 1; BAS = null;
+    drawSky(t, 0.9, 0); ctx.fillStyle = 'rgba(2,3,8,.3)'; ctx.fillRect(0, 0, W, H);
+    orb.yaw = keep.yaw; orb.pitch = keep.pitch; orb.dist = keep.dist; orb.tgt = keep.tgt; SK.dim = dim; BAS = null;
+  }
+  ['pointerdown', 'wheel', 'touchstart', 'keydown', 'focusin'].forEach(function (ev) { elRoll.addEventListener(ev, function () { rolling = false; }, { passive: true }); });
+  $('credit').addEventListener('click', function () { openCredits(false); });
+  $('cclose').addEventListener('click', function () { if (done) explore(); else closeCredits(); });   /* after the end both ways out of the credits invite the viewer to explore */
+  /* ── the way out (6.72): 'Explore the pscale universe' closes the credits and gives the viewer the whole sky, from the very view the
+        credits were turning over, with one line saying what a tap does. It works whenever the credits are open: after the end, in the
+        middle of the film (which stays stopped, 'Back to the film' in reach), or before Play. ── */
+  var explored = false, hintT = 0;
+  function showHint(text) { var e = $('xhint'); e.textContent = text; e.classList.add('on'); clearTimeout(hintT); hintT = setTimeout(hideHint, 14000); }
+  function hideHint() { clearTimeout(hintT); $('xhint').classList.remove('on'); }
+  function explore() {
+    var t = now(), was = !elCredits.hidden;
+    resumeAudio(); closeCredits(); if (inside) leaveBlock(true); closeStar();
+    if (was) { orb.yaw = 0.6 + t * 0.05; orb.pitch = 0.95; orb.dist = wide ? 2.3 : 2.7; orb.tgt = [0, 0, 0]; BAS = null; }   /* the sky the credits were turning over, so nothing jumps */
+    R = null; HS.back = null; handWins = true; touchT = t; explored = true; LOG.ctl.push({ k: 'explore', t: Date.now() });
+    glideTo({ tgt: [0, 0, 0], dist: wide ? 2.2 : 2.5, pitch: 0.72 }, CALM ? 0.01 : 2.6, ease);
+    showHint('Tap any star to read its block. The sea-green stars play a film.');
+  }
+  $('csky').addEventListener('click', explore);
+  $('replay').addEventListener('click', function () { try { location.reload(); } catch (e) { /* this frame will not reload */ } });
+
+  /* ── keys for walking a block: digits go down, Enter goes in, Backspace climbs, Escape leaves ── */
+  document.addEventListener('keydown', function (e) {
+    var el = e.target;
+    if (e.metaKey || e.ctrlKey || e.altKey || (el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))) return;
+    if (!elCredits.hidden) { if (e.key === 'Escape') { e.preventDefault(); closeCredits(); } return; }
+    if (!inside) return;
+    var ks = kids(path);
+    if (/^[1-9]$/.test(e.key)) { var d = Number(e.key); if (ks.indexOf(d) >= 0) { e.preventDefault(); if (sel === d) goIn(); else mpick(d); } }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && ks.length) { e.preventDefault(); var i = ks.indexOf(sel); i = clamp((i < 0 ? 0 : i) + (e.key === 'ArrowRight' ? 1 : -1), 0, ks.length - 1); mpick(ks[i]); }
+    else if ((e.key === 'Enter' && el === document.body) || e.key === 'ArrowDown') { e.preventDefault(); goIn(); }
+    else if (e.key === 'Backspace' || e.key === 'ArrowUp') { e.preventDefault(); goUp(); }
+    else if (e.key === 'Escape') { e.preventDefault(); leaveBlock(); }
+  });
+
+  /* the one new light (film:the-approach 1.75): it kindles beside the red star as the visitor's block arrives, and has faded before the
+     credits open, so every star that can be opened afterwards is a real block */
+  var keptAt = -1, skyLift = 0;
+  function keepOne() { keptAt = now(); }
+  function drawKept(t) {
+    if (keptAt < 0) return;
+    var age = t - keptAt, fp = filmPos(), q = oproj([fp[0] + 0.26, fp[1] + 0.2, fp[2]]);
+    if (age > 16) { keptAt = -1; return; }
+    if (!q) return;
+    var a = clamp(age / 3, 0, 1) * clamp((16 - age) / 4.5, 0, 1), r = 20 + 12 * a, g = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r);
+    g.addColorStop(0, 'rgba(255,246,222,' + (0.95 * a).toFixed(3) + ')'); g.addColorStop(0.16, 'rgba(255,228,165,' + (0.5 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,228,165,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.2832); ctx.fill();
+  }
+
+  /* ── the frame ── */
+  var visible = true, raf = 0;
+  function frameLoop() {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    var t = now(), nowMs = performance.now();
+    var dtF = Math.min(0.1, Math.max(0, t - (frameLoop.last || t)));
+    recentK += ((intro ? 1 : 0) - recentK) * Math.min(1, dtF * 0.7); frameLoop.last = t;
+    preludeFrame(t); musicTick(); pulled = pullFrame(dtF);
+    moonsTick(Math.min(0.05, dtF));
+    stepGlide(t); rollOn(t);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    radioFrame(nowMs);
+    if (!elCredits.hidden) { HS.a = 0; drawCreditSky(t); }
+    else {
+      skyLift += ((clipOn && /clips\/(summer|shes_home)\.mp4$/.test(vid.src) ? 1 : 0) - skyLift) * Math.min(1, dtF * 0.55);
+      tendSky(t); homeTick(dtF); drawSky(t, 1 - 0.28 * HS.a, sMnow + skyLift * 2.6);
+      if (skyLift > 0.01) {
+        var up = ctx.createLinearGradient(0, 0, 0, H); up.addColorStop(0, 'rgba(30,42,100,' + (0.4 * skyLift).toFixed(3) + ')');
+        up.addColorStop(0.6, 'rgba(56,74,146,' + (0.5 * skyLift).toFixed(3) + ')'); up.addColorStop(1, 'rgba(40,54,112,' + (0.4 * skyLift).toFixed(3) + ')');
+        ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = up; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over';
+      }
+      drawPicked(t);
+      if (inside) drawMoons(); else homeMoons(dtF);
+      if (tuned) drawTuned(tuned, nowMs);
+      drawKept(t);
+    }
+    raf = requestAnimationFrame(frameLoop);
+  }
+  function wake() { if (!raf) raf = requestAnimationFrame(frameLoop); }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && AC && AC.state !== 'running') quiet(AC.resume()); wake(); });
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; wake(); }).observe(stage);
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) { new ResizeObserver(resize).observe(stage); new ResizeObserver(resize).observe($('radio')); }
+
+  /* ── what the checks read ── */
+  window.__t = { get s() { return { f: f, pi: pi, beat: beat, mLocked: mLocked, heard: heard, showTom: showTom, done: done, cur: cur && cur.who }; }, setF: function (x) { f = x; } };
+  window.theApproach = {
+    state: function () { var _hs = { a: +HS.a.toFixed(2), k: +HS.k.toFixed(2), R: Math.round(HS.R), x: Math.round(HS.x), y: Math.round(HS.y), bottom: Math.round(HS.bottom), seat: Math.round(HS.seatY), kind: HS.kind, wordsTop: parseFloat($('words').style.top) || 0, wordsH: $('words').offsetHeight, back: !!HS.back }, hq = oproj(filmPos()), G = gapNow(), gs = G && starOf(G.block), gq = gs && oproj(gs.p); return { hs: _hs, started: started, inviting: inviting, touches: touches, lost: lost, gap: G ? G.title : '', gapF: G ? G.f : null, gapStar: gq ? [Math.round(gq[0]), Math.round(gq[1])] : null, home: hq ? [Math.round(hq[0]), Math.round(hq[1])] : null, centre: BAS ? [Math.round(BAS.cx), Math.round(BAS.cy)] : null, ficOn: fic.on, ficS: +sFnow.toFixed(3), ficBs: fic.bs, ficT: fic.on ? +vid.currentTime.toFixed(1) : 0, ficFilter: vid.style.filter, pxShown: pxc.style.display === 'block', handWins: handWins, pulled: pulled, dist: +orb.dist.toFixed(3), who: $('who').textContent, diary: $('diary').textContent, vb: +V.b.toFixed(3), stopped: stopped, quietR: quietR, begun: begun, introAt: introAt, introDone: introDone, btn: $('stop').hidden ? '' : $('stop').textContent, skip: !$('skipop').hidden, find: !$('find').hidden, needle: $('needle').style.left, vidPaused: vid.paused, frameOn: fr.classList.contains('on'), stG: stG ? +stG.gain.value.toFixed(3) : -1, ghostG: bus.ghost ? +bus.ghost.g.gain.value.toFixed(3) : -1, live: live.size, intro: intro, recentK: +recentK.toFixed(2), recent: RECENT.length, f: f, pi: pi, mLocked: mLocked, heard: heard, showTom: showTom, done: done, cur: cur && cur.who, clipOn: clipOn, held: held, inside: inside, block: wb ? wb.name : '', path: path.join(''), sel: sel, filmOn: filmOn, tuned: !!tuned, rev: tuned ? tuned.rev : 0, card: inside ? $('maddr').textContent + ' ' + $('mline').textContent : elCard.hidden ? '' : elLine.textContent, read: $('read').textContent, say: $('say').textContent, who: $('who').textContent, ac: AC ? AC.state : 'none', loaded: Object.keys(BUF).length, sM: sMnow, marka: curM() ? curM().f : null }; },
+    log: function () { return JSON.parse(JSON.stringify(LOG)); },
+    lives: function () { return LIVES.map(function (L) { return { f: L.f, who: L.who }; }); },
+    mara: function () { return MARA.map(function (P) { return P.f; }).concat([TOM.f]); },
+    sky: function () {
+      basis();
+      var out = [], j, fq = oproj(filmPos()) || [-999, -999], tunerTop = H - tunerH;
+      for (var i = 0; i < B3.length && out.length < 3000; i++) { if (B3[i].name === FILM) continue; var q = oproj(B3[i].p); if (q && q[0] > 30 && q[0] < W - 30 && q[1] > 90 && q[1] < tunerTop - 40) out.push({ name: B3[i].name, x: q[0], y: q[1], big: bytesOf(B3[i].name) > BIG, fic: !!B3[i].fic }); }
+      var clear = out.filter(function (a) { for (j = 0; j < out.length; j++) if (out[j] !== a && Math.hypot(out[j].x - a.x, out[j].y - a.y) < 36) return false; return Math.hypot(fq[0] - a.x, fq[1] - a.y) > 80; });
+      return { yaw: orb.yaw, dist: orb.dist, film: fq, clear: clear.slice(0, 60), fictions: out.filter(function (a) { return a.fic; }), stars: B3.length };
+    },
+    star: function (name) { basis(); var s = starOf(name), q = s && oproj(s.p); return q ? { x: q[0], y: q[1] } : null; },
+    moons: function () { return { inside: inside, block: wb ? wb.name : '', focus: inside ? address(path) : '', sel: sel, selLive: M.selLive, tr: !!M.tr, kids: inside ? kids(path) : [], addr: $('maddr').textContent, line: $('mline').textContent, hits: M.hits.map(function (h) { return { k: h.k, has: h.has, sn: +h.sn.toFixed(3), x: Math.round(h.x), y: Math.round(h.y), r: Math.round(h.r) }; }), dist: +orb.dist.toFixed(3), labelA: +M.labelA.toFixed(2) }; },
+    ring: function () { if (!inside || M.tr) return null; return { pts: M.hits.filter(function (h) { return h.has; }).sort(function (a, b) { return a.k - b.k; }).map(function (h) { return { k: h.k, x: h.x, y: h.y }; }) }; },
+    oldring: function () { if (!inside) return null; var ks = kids(path); return { pts: ks.map(function (d, i) { var q = [0, 0]; return { k: d, x: q[0], y: q[1] }; }) }; },
+    film: function () { return { src: (elFilm.currentSrc || '').split('/').pop(), t: elFilm.currentTime, paused: elFilm.paused, muted: elFilm.muted }; },
+    music: function () { return { on: !!MUSIC, level: musicAt, near: NEAR_D, approach: APPROACH_S, inviteIn: +(inviteAt - now()).toFixed(1) }; },
+    credits: function () { return { open: !elCredits.hidden, faces: faces.length, voice: cvoice ? cvoice.src.split('/').pop() : '', explored: explored, hint: $('xhint').classList.contains('on') ? $('xhint').textContent : '', call: $('csky').classList.contains('call'), again: !$('replay').hidden, find: !$('find').hidden }; }
+  };
+
+  /* ── begin: the veil, the dial waiting behind it ── */
+  buildBand(); dots(); resize(); readAll(); wake();
+})();
+</script>
+<script src="{{root}}/assets/site.js"></script>
+<!-- the reader tools -->
+{{tools}}
+{{pixel}}
+</body>
+</html>
