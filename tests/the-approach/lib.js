@@ -39,7 +39,7 @@ const STORY = {
 };
 
 function args() {
-  const a = process.argv.slice(2), o = { url: 'http://127.0.0.1:8770/the-approach/', size: 'phone', shots: null };
+  const a = process.argv.slice(2), o = { url: 'http://127.0.0.1:8770/the-approach/film/', size: 'phone', shots: null };
   for (let i = 0; i < a.length; i++) { if (a[i] === '--url') o.url = a[++i]; else if (a[i] === '--size') o.size = a[++i]; else if (a[i] === '--shots') o.shots = a[++i]; }
   if (o.shots) fs.mkdirSync(o.shots, { recursive: true });
   return o;

@@ -10,15 +10,17 @@ the beach too, at `spine:life-work` 8. It is not copied here.
 ## What's here
 
 - `templates/` — the pages, as slots that name addresses in `spine:life-work`. No site words.
-  `the-approach.html` is a page outside the page map: the film's page, carried whole to
-  `/the-approach/` while the site is up, in no menu and no sitemap. It reads `film:the-approach` live in
-  the reader's browser; its plan is on the beach at `film:the-approach` 6.5.
+  `the-approach.html` is a page outside the page map, carried whole to `/the-approach/` while the site is up, in no
+  menu and no sitemap: The Approach as a game (its design is on the beach at `spine:the-approach`). It is the universe
+  page with a game laid over it that reads the universe only through `window.theUniverse`: Signal, the flight (a
+  craft, rescues on the radio, the Archive, docking, the craft's screen to read a block, flying as a handle, the
+  craft's log and presence on the beach), and the keeper's telling.
+  `the-approach-film.html` is the film's page, carried the same way to `/the-approach/film/`. It reads
+  `film:the-approach` live in the reader's browser; its plan is on the beach at `film:the-approach` 6.5. Its parts
+  stay in `/the-approach/` (below).
   `universe.html` is carried the same way to `/universe/`: the film page's live sky and moons alone, with no film and
   no dial, every block read whole and walked as deep as it goes (a nested underscore opens as a place's heart).
-  `listen.html` is carried the same way to `/listen/`: The Approach as a game (its design is on the beach at
-  `spine:the-approach`). It is the universe page, untouched, with a game laid over it that reads the universe only through
-  `window.theUniverse`: a listener, one line kept a night from any place in any block, the keeper's telling, and a book
-  kept in the reader's browser for now.
+  `listen.html` is carried to `/listen/`, where the game began: it sends you on to `/the-approach/`.
 - `the-approach/` — what the film's page plays, copied beside the page by the generator, in the folders of the working
   piece it was ported from (the Claude artifact 'The Approach: the radio'): `clips/` (Mara's and Tom's own moving
   pictures), `poster/` (each clip's first frame), `nar/` (the narrator: the opening o1 to o9, the story r1 to r8,
@@ -75,7 +77,7 @@ node tests/layout.js
 
 The second needs Playwright with Chromium. Neither writes to the beach.
 
-The film page has its own checks, in `tests/the-approach/`. They play the made page in a headless browser at phone (390 by 844, touch) and desktop (1440 by 900) sizes, read the live beach as the page does, and write nothing to it:
+The film page (at `/the-approach/film/`) has its own checks, in `tests/the-approach/`. They play the made page in a headless browser at phone (390 by 844, touch) and desktop (1440 by 900) sizes, read the live beach as the page does, and write nothing to it:
 
 ```bash
 python3 tools/generate.py --out /tmp/made --root "" --site http://127.0.0.1:8770 --record /tmp/record.json
