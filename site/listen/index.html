@@ -725,69 +725,123 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     ctx.globalAlpha = 1;
   }
 
-  /* ── sound: off until asked for. The sound of the universe from the film's page (6.73), made in code, nothing loaded: a low held
-        chord that beats slowly against itself, glass tones in a long echo, a breath of air, and now and then three far pips. ── */
-  var AC = null, master = null, soundOn = false, MUSIC = null, musicAt = -1, farT = 0;
-  function pip(f, vol, dur, when) {
-    if (!AC || !soundOn) return;
-    var o = AC.createOscillator(), q = AC.createGain(), t = AC.currentTime + (when || 0); o.frequency.value = f;
-    q.gain.setValueAtTime(0, t); q.gain.linearRampToValueAtTime(vol, t + 0.01); q.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-    o.connect(q); q.connect(master); o.start(t); o.stop(t + dur + 0.05);
-  }
+  /* ── sound: off until asked for, made in code, nothing loaded. Warm and slow: a soft chord drifting through four chords in G
+        (G, E minor, C, D), a room of long reverb, and now and then a few bell notes from the same five-note scale. Every sound
+        the game makes is a note from that scale, so nothing ever clashes. No noise, no hiss, nothing sharp, nothing very low. ── */
+  var AC = null, master = null, soundOn = false, MUSIC = null, musicAt = -1;
+  var PENTA = [196.00, 220.00, 246.94, 293.66, 329.63];   /* G A B D E, from the G below middle C */
+  function note(i) { var o = Math.floor(i / 5), k = ((i % 5) + 5) % 5; return PENTA[k] * Math.pow(2, o); }
+  function snap(f) { var best = 5, bd = 1e9; for (var s = -10; s < 26; s++) { var d = Math.abs(Math.log(note(s) / f)); if (d < bd) { bd = d; best = s; } } return note(best); }
   function buildMusic(ac, out) {
-    var t0 = ac.currentTime, g = ac.createGain(); g.gain.value = 0; g.connect(out);
-    /* the space: two delays feeding each other, one to each ear */
-    var send = ac.createGain(), dA = ac.createDelay(2), dB = ac.createDelay(2), fA = ac.createGain(), fB = ac.createGain(), soft = ac.createBiquadFilter(), wet = ac.createGain();
-    dA.delayTime.value = 0.47; dB.delayTime.value = 0.71; fA.gain.value = 0.56; fB.gain.value = 0.56; soft.type = 'lowpass'; soft.frequency.value = 2400; wet.gain.value = 0.7;
-    send.connect(soft); soft.connect(dA); dA.connect(fA); fA.connect(dB); dB.connect(fB); fB.connect(dA);
-    var pan = function (v) { if (!ac.createStereoPanner) return null; var p = ac.createStereoPanner(); p.pan.value = v; return p; };
-    var pA = pan(-0.75), pB = pan(0.75);
-    if (pA) { dA.connect(pA); pA.connect(wet); dB.connect(pB); pB.connect(wet); } else { dA.connect(wet); dB.connect(wet); }
-    wet.connect(g);
-    /* one voice: an oscillator whose loudness breathes between (1 - depth) and 1 of vol, at its own slow rate */
-    function voice(type, hz, vol, rate, depth, turn, where, dry, echo, into) {
-      var o = ac.createOscillator(), a = ac.createGain(), l = ac.createOscillator(), ld = ac.createGain();
-      o.type = type; o.frequency.value = hz; a.gain.value = vol * (1 - depth / 2); l.frequency.value = rate; ld.gain.value = vol * depth / 2;
-      l.connect(ld); ld.connect(a.gain); o.connect(a);
-      var p = where ? pan(where) : null, end = a; if (p) { a.connect(p); end = p; }
-      if (dry) { var d = ac.createGain(); d.gain.value = dry; end.connect(d); d.connect(into || g); }
-      if (echo) { var e = ac.createGain(); e.gain.value = echo; end.connect(e); e.connect(send); }
-      o.start(t0); l.start(t0 + turn / rate);
+    var lvl = 0, on = false, mood = 'sky', rnd = Math.random;
+    var g = ac.createGain();
+    var comp = ac.createDynamicsCompressor(); comp.threshold.value = -22; comp.knee.value = 14; comp.ratio.value = 3; comp.attack.value = 0.03; comp.release.value = 0.5;
+    var top = ac.createBiquadFilter(); top.type = 'lowpass'; top.frequency.value = 4200; top.Q.value = 0.5;
+    g.connect(comp); comp.connect(top); top.connect(out);
+    var pan = function (v, into) { if (!ac.createStereoPanner) return into; var p = ac.createStereoPanner(); p.pan.value = v; p.connect(into); return p; };
+    /* the room: a long, dark reverb, its shape made once from noise that fades and darkens as it goes */
+    var R = ac.sampleRate, len = Math.floor(R * 4.2), ir = ac.createBuffer(2, len, R), seed = 11;
+    for (var c = 0; c < 2; c++) {
+      var d = ir.getChannelData(c), lp = 0;
+      for (var i = 0; i < len; i++) { seed = (seed * 16807) % 2147483647; lp += (seed / 1073741823.5 - 1 - lp) * (0.1 + 0.5 * Math.exp(-i / (R * 0.25))); d[i] = lp * Math.exp(-i / (R * 1.1)) * (1 - i / len); }
     }
-    var warm = ac.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 760; warm.Q.value = 0.4; warm.connect(g);
-    voice('sine', 98.00, 0.060, 0.031, 0.5, 0.10, 0, 1, 0, warm);
-    voice('triangle', 196.00, 0.060, 0.047, 0.6, 0.55, -0.3, 1, 0.15, warm);
-    voice('triangle', 196.62, 0.060, 0.041, 0.6, 0.20, 0.3, 1, 0.15, warm);
-    voice('triangle', 293.66, 0.034, 0.053, 0.8, 0.70, -0.15, 1, 0.2, warm);
-    voice('triangle', 294.37, 0.034, 0.037, 0.8, 0.35, 0.15, 1, 0.2, warm);
-    voice('sine', 392.00, 0.034, 0.033, 0.9, 0.45, -0.4, 1, 0.3, null);
-    voice('sine', 392.83, 0.034, 0.039, 0.9, 0.90, 0.4, 1, 0.3, null);
-    voice('sine', 587.33, 0.024, 0.045, 1, 0.15, 0.1, 1, 0.4, null);
-    voice('sine', 783.99, 0.050, 0.043, 1, 0.75, -0.5, 0.5, 1, null);
-    voice('sine', 1174.66, 0.036, 0.061, 1, 0.30, 0.55, 0.5, 1, null);
-    voice('sine', 880.00, 0.030, 0.052, 1, 0.05, 0.2, 0.5, 1, null);
-    voice('sine', 1567.98, 0.016, 0.071, 1, 0.50, -0.2, 0.4, 1, null);
-    voice('sine', 1108.73, 0.030, 0.029, 1, 0.80, 0.4, 0.5, 1, null);   /* the strange note */
-    var nb = ac.createBuffer(1, Math.floor(ac.sampleRate * 3), ac.sampleRate), nd = nb.getChannelData(0), seed = 7;
-    for (var i = 0; i < nd.length; i++) { seed = (seed * 16807) % 2147483647; nd[i] = seed / 1073741823.5 - 1; }
-    var ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(), bl = ac.createOscillator(), bd = ac.createGain();
-    ns.buffer = nb; ns.loop = true; bp.type = 'bandpass'; bp.frequency.value = 720; bp.Q.value = 1.6; ng.gain.value = 0.02;
-    bl.frequency.value = 0.027; bd.gain.value = 330; bl.connect(bd); bd.connect(bp.frequency);
-    ns.connect(bp); bp.connect(ng); ng.connect(g); var ne = ac.createGain(); ne.gain.value = 0.5; ng.connect(ne); ne.connect(send); ns.start(t0); bl.start(t0);
-    function pips(at) {
-      for (var k = 0; k < 3; k++) {
-        var o = ac.createOscillator(), a = ac.createGain(), t = at + k * 0.21; o.frequency.value = 1567.98;
-        a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(0.03, t + 0.012); a.gain.exponentialRampToValueAtTime(0.0004, t + 0.26);
-        o.connect(a); a.connect(send); o.start(t); o.stop(t + 0.3);
+    var verb = ac.createConvolver(); verb.normalize = true; verb.buffer = ir;
+    var pre = ac.createDelay(1); pre.delayTime.value = 0.04;
+    var send = ac.createGain(); send.connect(pre); pre.connect(verb);
+    var wet = ac.createGain(); wet.gain.value = 1.1; verb.connect(wet); wet.connect(g);
+    var dry = ac.createGain(); dry.connect(g);
+    /* the background (chord and drifting bells) has its own volume, so it can sink while you are inside a block; the game's own notes do not */
+    var aDry = ac.createGain(), aSend = ac.createGain(); aDry.gain.value = aSend.gain.value = 0; aDry.connect(dry); aSend.connect(send);
+    /* a warm tone: soft overtones falling away, between a flute and a string */
+    var re = new Float32Array(8), im = new Float32Array(8); for (var h = 1; h < 8; h++) im[h] = 1 / Math.pow(h, 1.7);
+    var WARM = ac.createPeriodicWave(re, im);
+    /* the chord sits under a slow-breathing filter that opens a little with speed */
+    var padF = ac.createBiquadFilter(); padF.type = 'lowpass'; padF.frequency.value = 760; padF.Q.value = 0.6;
+    var lfo = ac.createOscillator(), ld = ac.createGain(); lfo.frequency.value = 0.037; ld.gain.value = 220; lfo.connect(ld); ld.connect(padF.frequency); lfo.start();
+    var padBus = ac.createGain(); padBus.connect(padF);
+    var pd = ac.createGain(); pd.gain.value = 0.6; padF.connect(pd); pd.connect(aDry);
+    var pw = ac.createGain(); pw.gain.value = 0.75; padF.connect(pw); pw.connect(aSend);
+    var CHORDS = [
+      [98.00, 146.83, 246.94, 369.99, 440.00],    /* G, with the seventh and ninth */
+      [82.41, 123.47, 196.00, 293.66, 369.99],    /* E minor */
+      [130.81, 196.00, 246.94, 293.66, 329.63],   /* C */
+      [146.83, 220.00, 246.94, 329.63, 369.99]    /* D */
+    ], SPREAD = [0, -0.55, 0.35, -0.2, 0.6], DUR = 22, nextChord = 0, ci = 0, nextBell = 0;
+    function chord(k, at) {
+      CHORDS[k].forEach(function (f, i) {
+        /* one pure tone per note, no detuning (that is what made the old sound throb); each note drifts slowly in loudness on its own */
+        var e = ac.createGain(), drift = ac.createGain(), amp = i ? 0.017 : 0.036;
+        e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(amp, at + 6); e.gain.setTargetAtTime(0, at + DUR, 2.4);
+        drift.gain.value = 0.78; var w = ac.createOscillator(), wd = ac.createGain(); w.frequency.value = 0.031 + 0.011 * i; wd.gain.value = 0.22;
+        w.connect(wd); wd.connect(drift.gain); e.connect(drift); drift.connect(pan(SPREAD[i], padBus));
+        var o = ac.createOscillator(); if (i) o.setPeriodicWave(WARM); else o.type = 'sine';
+        o.frequency.value = f; o.connect(e); o.start(at); o.stop(at + DUR + 14); w.start(at); w.stop(at + DUR + 14);
+      });
+    }
+    /* a bell: a soft start (never a click), a few quiet overtones that fade first, most of it heard in the room */
+    function bell(f, vol, at, dur, where, room, bg) {
+      var node = ac.createGain(), dr = ac.createGain(), sd = ac.createGain(); dr.gain.value = 1 - room * 0.6; sd.gain.value = room;
+      node.connect(dr); dr.connect(bg ? aDry : dry); node.connect(sd); sd.connect(bg ? aSend : send);
+      var into = pan(where || 0, node);
+      [[1, 1, 1], [2, 0.26, 0.55], [3.01, 0.06, 0.3], [4.2, 0.02, 0.16]].forEach(function (p) {
+        var o = ac.createOscillator(), a = ac.createGain(), dd = dur * p[2]; o.type = 'sine'; o.frequency.value = f * p[0];
+        a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(vol * p[1], at + 0.03); a.gain.setTargetAtTime(0, at + 0.035, dd / 5);
+        o.connect(a); a.connect(into); o.start(at); o.stop(at + dd + 0.2);
+      });
+    }
+    /* a swell: a warm tone that rises and falls away, like air moving */
+    function swell(f, vol, at, up, down, where) {
+      var e = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; lp.Q.value = 0.5;
+      lp.frequency.setValueAtTime(500, at); lp.frequency.linearRampToValueAtTime(1500, at + up); lp.frequency.setTargetAtTime(500, at + up, down / 3);
+      e.gain.setValueAtTime(0, at); e.gain.linearRampToValueAtTime(vol, at + up); e.gain.setTargetAtTime(0, at + up, down / 5);
+      var o1 = ac.createOscillator(); o1.setPeriodicWave(WARM); o1.frequency.value = f;
+      o1.connect(lp); lp.connect(e); var s1 = ac.createGain(); s1.gain.value = 0.7; e.connect(pan(where || 0, s1)); s1.connect(send); var s2 = ac.createGain(); s2.gain.value = 0.5; e.connect(s2); s2.connect(dry);
+      o1.start(at); o1.stop(at + up + down + 0.5);
+    }
+    function phrase(at) {
+      var n = 1 + Math.floor(rnd() * 3), s = 5 + Math.floor(rnd() * 6);
+      for (var k = 0; k < n; k++) {
+        bell(note(s), 0.024 * (1 - k * 0.2), at, 3.8, (rnd() - 0.5) * 1.2, 0.85, true);
+        s = Math.max(4, Math.min(12, s + [-2, -1, 1, 2][Math.floor(rnd() * 4)])); at += 0.5 + rnd() * 0.8;
       }
     }
-    return { pips: pips, level: function (v, tc) { g.gain.setTargetAtTime(v, ac.currentTime, tc); } };
+    function plan(until) {
+      if (nextChord < ac.currentTime) nextChord = ac.currentTime + 0.05;
+      if (nextBell < ac.currentTime) nextBell = ac.currentTime + 5;
+      while (nextChord < until) { chord(ci % CHORDS.length, nextChord); ci++; nextChord += DUR; }
+      while (nextBell < until) { phrase(nextBell); nextBell += (mood === 'inside' ? 16 : 7) + rnd() * 8; }
+    }
+    var lastLight = -1;   /* through a crowded patch, at most about three star-notes a second */
+    function arp(steps, at, gap, vol, dur) { steps.forEach(function (s, i) { bell(note(s), vol, at + i * gap, dur, (i / Math.max(1, steps.length - 1) - 0.5) * 0.9, 0.65); }); }
+    var EV = {
+      note: function (t, x) { bell(snap(x.f || 392), x.vol || 0.04, t, x.dur || 1.6, x.pan || 0, 0.6); },
+      light: function (t, x) { if (t - lastLight < 0.35) return; lastLight = t; var s = 12 - Math.min(7, Math.max(0, Math.floor(Math.log((x.size || 1000) / 400) / Math.LN2))); bell(note(s), 0.045, t, 2.6, (rnd() - 0.5) * 0.8, 0.6); },
+      rescued: function (t) { arp([7, 10], t, 0.16, 0.05, 2.8); },
+      call: function (t) { bell(note(8), 0.045, t, 2.4, -0.3, 0.55); bell(note(10), 0.045, t + 0.34, 3.2, 0.3, 0.55); },
+      family: function (t) { arp([5, 7, 8, 10, 12], t, 0.15, 0.042, 3.2); swell(note(0), 0.028, t, 1.4, 5); },
+      win: function (t) { arp([5, 7, 8, 10, 12, 13, 15], t, 0.13, 0.042, 3.6); swell(note(-5), 0.035, t, 1.6, 6); swell(note(2), 0.022, t + 0.2, 1.6, 6, 0.3); },
+      page: function (t) { arp([12, 10, 8, 10, 13], t + 1.2, 0.38, 0.032, 3.8); },
+      taken: function (t) { bell(note(4), 0.038, t, 3.6, 0, 0.7); bell(note(1), 0.034, t + 0.55, 4.6, 0, 0.75); },
+      archive: function (t) { bell(note(0), 0.035, t, 4, 0, 0.8); swell(note(-3), 0.02, t, 1, 4); },
+      lane: function (t) { swell(note(3), 0.03, t, 0.5, 2.6, -0.3); swell(note(5), 0.02, t + 0.1, 0.5, 2.6, 0.3); },
+      low: function (t) { bell(note(3), 0.03, t, 2, 0, 0.6); bell(note(1), 0.03, t + 0.32, 2.6, 0, 0.6); },
+      keep: function (t, x) { var ds = String(x.digits || '').replace(/\D/g, '').split(''); ds.forEach(function (c, i) { bell(note(5 + Number(c)), 0.03, t + i * 0.16, 1.6, 0, 0.5); }); var e = t + ds.length * 0.16 + 0.4; bell(note(10), 0.045, e, 3.6, 0, 0.7); bell(note(15), 0.016, e, 2, 0, 0.8); }
+    };
+    var timer = setInterval(function () { if (on) plan(ac.currentTime + 3); }, 1000);
+    return {
+      level: function (v, tc) { var was = on; lvl = v; on = v > 0; if (on && !was) plan(ac.currentTime + 3); aDry.gain.setTargetAtTime(v, ac.currentTime, tc); aSend.gain.setTargetAtTime(v, ac.currentTime, tc); },
+      mood: function (m) { mood = m; },
+      bright: function (v) { padF.frequency.setTargetAtTime(760 + Math.max(0, Math.min(1, v)) * 900, ac.currentTime, 1.2); },
+      play: function (kind, x) { if (on && EV[kind]) EV[kind](ac.currentTime + 0.03 + ((x && x.at) || 0), x || {}); },
+      plan: plan, stop: function () { clearInterval(timer); }
+    };
   }
+  /* a note when a moon is chosen or a star arrives: a soft bell, snapped to the scale */
+  function pip(f, vol, dur, when) { if (MUSIC && soundOn) MUSIC.play('note', { f: f, vol: vol * 0.9, dur: 1.2 + dur * 2, at: when || 0 }); }
   function musicTick() {
     if (!MUSIC) return;
     var want = soundOn ? (inside ? 0.4 : 1) * 1.2 : 0;
-    if (want !== musicAt) { MUSIC.level(want, musicAt < 0 ? 1.3 : 0.5); musicAt = want; }
-    if (want > 0 && !inside && now() > farT) { MUSIC.pips(AC.currentTime + 0.05); farT = now() + 10 + Math.random() * 6; }
+    if (want !== musicAt) { MUSIC.mood(inside ? 'inside' : 'sky'); MUSIC.level(want, musicAt < 0 ? 1.3 : 0.5); musicAt = want; }
   }
   elSound.addEventListener('click', function () {
     soundOn = !soundOn;
@@ -795,7 +849,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       try {
         if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.95; master.connect(AC.destination); }
         if (AC.state !== 'running') quiet(AC.resume());
-        if (!MUSIC) { MUSIC = buildMusic(AC, master); musicAt = -1; farT = now() + 4; }
+        if (!MUSIC) { MUSIC = buildMusic(AC, master); musicAt = -1; }
       } catch (e) { soundOn = false; }
     }
     elSound.textContent = soundOn ? 'Sound: on' : 'Sound: off'; elSound.setAttribute('aria-pressed', String(soundOn));
@@ -1423,6 +1477,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 
   /* ── what the checks read ── */
   window.theUniverse = {
+    sfx: function (kind, x) { if (MUSIC && soundOn) MUSIC.play(kind, x); },
+    bright: function (v) { if (MUSIC) MUSIC.bright(v); },
     state: function () { return { stars: B3.length, recent: RECENT.length, inside: inside, block: wb ? wb.name : '', floor: wb ? wb.floor : 0, path: path.slice(), sel: sel, tr: !!M.tr, flying: flying, dist: +orb.dist.toFixed(3), addr: $('paddr').textContent, line: $('pline').textContent, card: elStar.hidden ? '' : elSName.textContent + ' | ' + elSMeta.textContent + ' | ' + elSLine.textContent, walk: !elSWalk.hidden, hint: $('hint').classList.contains('on') ? $('hint').textContent : '', sound: soundOn, notice: !elNotice.hidden, hot: HOT.filter(function (s) { return serverNow() - s.wrote < HOT_S * 1000; }).map(function (s) { return s.name; }), present: PRES.map(function (p) { return { who: p.who, at: p.at, star: p.star ? p.star.name : '', ago: ago(serverNow() - p.when) }; }), presentBtn: $('present').hidden ? '' : $('present').textContent, count: $('ucount').textContent, written: LOG.written.slice(), readAgo: +(now() - lastRead).toFixed(0) }; },
     refresh: function () { refresh(); },
     sky: function () { return { stars: B3, born: (index && index.born) || {}, now: (index && index.now && index.now.iso) || '' }; },
@@ -1495,16 +1551,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     $('gguide-title').textContent = 'Night ' + night();
   }
 
-  // ---- a soft sound for keeping, only when the universe's sound is on ----
-  var AC = null;
-  function chime(digits) {
-    if (!U.state().sound) return;
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
-    var t = AC.currentTime;
-    function pip(f, at, dur, g) { var o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f; v.gain.setValueAtTime(0, t + at); v.gain.linearRampToValueAtTime(g, t + at + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(v); v.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.05); }
-    String(digits || '').split('').forEach(function (c, i) { pip(523 + Number(c) * 40, i * 0.13, 0.14, 0.08); });
-    pip(784, 1.5, 1.8, 0.12); pip(784 * 2.76, 1.5, 0.6, 0.03);
-  }
+  // ---- a soft sound for keeping, only when the universe's sound is on: the address played as notes of the same scale ----
+  function chime(digits) { if (U.sfx) U.sfx('keep', { digits: digits }); }
 
   // ---- the card on paper: the keeper's telling, the book ----
   var timers = [];
@@ -1658,7 +1706,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   (load('lit', []) || []).forEach(function (n) { lit[n] = 1; });
   var lastFlight = load('lastFlight', 0), newCount = 0;
   var taken = {}; (load('taken', []) || []).forEach(function (n) { taken[n] = 1; });
-  var LEVEL = Number(load('level', 0)) || 0, PAGES = Number(load('pages', 0)) || 0, MIS = null, lowSaid = false;
+  var LEVEL = Number(load('level', 0)) || 0, PAGES = Number(load('pages', 0)) || 0, MIS = null, lowSaid = false, brightAt = -1;
   function build() {
     var sky = U.sky(); if (!sky || !sky.stars || !sky.stars.length) return false;
     var born = sky.born || {}, nowT = Date.parse(sky.now || '') || Date.now(), since = lastFlight || (nowT - 7 * 86400000);
@@ -1693,15 +1741,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   for (var i = 0; i < 70; i++) ARC.parts.push({ a: Math.random() * 6.283, b: Math.random() * 6.283, r: 0.01 + Math.random() * 0.05, w: (Math.random() - 0.5) * 2 });
   var VIS = [2.4, 0.35, -1.9];
 
-  // ---- sound, only when the universe's sound is on ----
-  var AC = null;
-  function pip(f, dur, g, at) {
-    if (!U.state().sound) return;
-    try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { return; }
-    var t = AC.currentTime + (at || 0), o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f;
-    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(v); v.connect(AC.destination); o.start(t); o.stop(t + dur + 0.05);
-  }
+  // ---- sound, only when the universe's sound is on: every sound is a note of its scale ----
+  function sfx(kind, x) { if (U.sfx) U.sfx(kind, x); }
 
   // ---- words on screen ----
   var sayT = 0, whT = 0, whBusy = false, whQueue = null;
@@ -1723,7 +1764,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (lit[s.name]) return;
     lit[s.name] = 1; delete NEW[s.name]; saveLit();
     C.charge = Math.min(1, C.charge + 0.06);
-    if (!quiet) { pip(520 + Math.min(600, s.size / 400), 0.35, 0.07); whisper(s); }
+    var saving = MIS && MIS.state === 'on' && MIS.st[s.name] === 'open';
+    if (!quiet) { if (!saving) sfx('light', { size: s.size }); whisper(s); }
     rescueLight(s.name);
     if (s.key && GROUPS[s.key] && !done[s.key] && realFamily(s.key)) {
       var all = GROUPS[s.key].every(function (m) { return lit[m.name]; });
@@ -1733,13 +1775,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   var saveT = 0; function saveLit() { clearTimeout(saveT); saveT = setTimeout(function () { save('lit', Object.keys(lit)); }, 400); }
   function complete(key) {
     done[key] = Date.now(); save('constellations', done);
-    [392, 494, 587, 784].forEach(function (f, i) { pip(f, 1.6, 0.06, i * 0.12); });
+    sfx('family');
     if (!MIS || MIS.state !== 'on') say((GROUPS[key].length) + ' stars, all lit.', 'CONSTELLATION \u00b7 ' + key.toUpperCase());
   }
   function visitorPage(n) {
     var pages = ['We kept our lives in this shape.', 'Keep one of us.'];
     say(n <= pages.length ? pages[n - 1] : 'The page is in a hand you cannot read yet. It is ' + (81 - n) + ' pages from the end.', 'THE VISITOR · PAGE ' + n + ' OF 81');
-    pip(880, 0.9, 0.1); for (var i = 0; i < 9; i++) pip(880 * Math.pow(2, (i % 3) / 12), 0.09, 0.05, 1 + i * 0.11);
+    sfx('page');
   }
 
   // ---- rescues: a call on the radio, a family the Archive is closing on, and a race to light it first ----
@@ -1776,7 +1818,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       MIS.winBack ? ['The Archive took stars from the ' + MIS.key + ' family.', 'Win back ' + n + (n === 1 ? ' star' : ' stars') + ' before it locks them away.']
                   : ['The Archive is closing on the ' + MIS.key + ' family.', n + ' stars. Light them before it does.'],
       [{ id: 'gcall-go', text: 'Take the call', yes: true, go: beginMission }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); } }]);
-    [880, 1046].forEach(function (f, i) { pip(f, 0.25, 0.06, i * 0.18); });
+    sfx('call');
   }
   function beginMission() {
     if (!MIS) return;
@@ -1790,13 +1832,13 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (!MIS || MIS.state !== 'on' || MIS.st[name] !== 'open') return;
     MIS.st[name] = 'lit'; MIS.lit++; C.charge = Math.min(1, C.charge + 0.25);
     if (taken[name]) { delete taken[name]; saveTaken(); }
-    [660, 880].forEach(function (f, i) { pip(f, 0.4, 0.08, i * 0.1); });
+    sfx('rescued');
     var left = openTargets().length; if (left) say(left + (left === 1 ? ' left.' : ' left.') + ' Keep going.', 'RESCUED · ' + name);
     checkEnd();
   }
   function takeStar(name) {
     MIS.st[name] = 'taken'; MIS.takenNow++; taken[name] = 1; delete lit[name]; saveLit(); saveTaken();
-    pip(110, 0.9, 0.12); say('It went grey. ' + openTargets().length + ' left to save.', 'THE ARCHIVE TOOK ' + name);
+    sfx('taken'); say('It went grey. ' + openTargets().length + ' left to save.', 'THE ARCHIVE TOOK ' + name);
     checkEnd();
   }
   function saveTaken() { save('taken', Object.keys(taken)); }
@@ -1808,7 +1850,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var head = all ? 'Rescued, all ' + n + '.' : won ? 'You rescued ' + MIS.lit + ' of ' + n + '.' : 'The Archive kept ' + MIS.takenNow + ' of ' + n + '.';
     var line = won ? (all ? 'The ' + MIS.key + ' family is lit, every star.' : 'The ' + MIS.key + ' family is safer. The Archive keeps ' + MIS.takenNow + ', for now.')
                    : 'Fly at it again before it locks them away.';
-    if (won) { LEVEL++; save('level', LEVEL); PAGES++; save('pages', PAGES); [392, 494, 587, 784].forEach(function (f, i) { pip(f, 1.6, 0.08, i * 0.12); }); }
+    if (won) { LEVEL++; save('level', LEVEL); PAGES++; save('pages', PAGES); sfx('win'); }
     var buttons = won ? [{ id: 'gcall-next', text: 'Next call', yes: true, go: function () { closePanel(); offerCall(); } }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); } }]
                       : [{ id: 'gcall-again', text: 'Try again', yes: true, go: retry }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); } }];
     panel('Rescue ' + MIS.n + (won ? ' · page ' + PAGES + ' of the visitor’s book' : ''), [head, line], buttons);
@@ -1892,6 +1934,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     C.yaw += turn * 1.7 * dt;
     C.pitch += climb * 1.1 * dt; if (!climb && !holding) C.pitch *= Math.exp(-dt * 0.8);
     C.pitch = Math.max(holding ? -1.25 : -0.7, Math.min(holding ? 1.25 : 0.7, C.pitch));
+    if (Math.abs(C.throttle - brightAt) > 0.04) { brightAt = C.throttle; if (U.bright) U.bright(C.throttle); }   /* the chord opens a little with speed */
     var h = heading(), slow = C.slowT > 0 ? 0.45 : 1, low = C.charge < 0.06, want = (low ? Math.min(C.throttle, 0.2) : C.throttle) * 0.36 * slow;
     for (var k = 0; k < 3; k++) C.v[k] += (h[k] * want - C.v[k]) * (1 - Math.exp(-dt * (1.6 + C.throttle * 1.4)));
     if (holding) for (var kh = 0; kh < 3; kh++) C.v[kh] *= Math.exp(-dt * 5);
@@ -1911,10 +1954,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     if (C.throttle < 0.12 || low) ride = null;
     C.charge = Math.max(0, Math.min(1, C.charge - (C.throttle * 0.028 + (ride ? 0.04 : 0)) * dt + (C.throttle < 0.03 ? 0.012 * dt : 0)));
-    if (C.charge < 0.15 && !lowSaid) { lowSaid = true; say('Charge low. Fly through unlit stars to recharge.', 'THE CRAFT'); } else if (C.charge > 0.3) lowSaid = false;
+    if (C.charge < 0.15 && !lowSaid) { lowSaid = true; sfx('low'); say('Charge low. Fly through unlit stars to recharge.', 'THE CRAFT'); } else if (C.charge > 0.3) lowSaid = false;
     if (ride) {
       for (var k2 = 0; k2 < 3; k2++) C.v[k2] += (ride.dir[k2] * 0.55 - C.v[k2]) * (1 - Math.exp(-dt * 3)) + ride.pull[k2] * 6 * dt;
-      if (C.rideT <= 0) { say('Riding the ' + ride.L.key + ' current', 'LANE'); pip(330, 0.6, 0.05); }
+      if (C.rideT <= 0) { say('Riding the ' + ride.L.key + ' current', 'LANE'); sfx('lane'); }
       C.rideT = 0.6;
     } else C.rideT -= dt;
     var sp = Math.hypot(C.v[0], C.v[1], C.v[2]); if (sp > 0.8) for (var k3 = 0; k3 < 3; k3++) C.v[k3] *= 0.8 / sp;
@@ -1943,7 +1986,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       for (var k7 = 0; k7 < 3; k7++) ARC.p[k7] += (al < 0.6 ? ad[k7] / al : wander[k7]) * aspeed * dt;
     }
     if (al < 0.045) {
-      if (C.slowT <= 0) { say('I can keep it all for you.', 'THE ARCHIVE'); pip(90, 0.9, 0.12); }
+      if (C.slowT <= 0) { say('I can keep it all for you.', 'THE ARCHIVE'); sfx('archive'); }
       C.slowT = 1.5; for (var k6 = 0; k6 < 3; k6++) C.v[k6] += ad[k6] / al * 0.3 * dt;
     }
     if (al < 0.4 && t - arcSaid > 25 && !(MIS && MIS.state === 'on')) { arcSaid = t; say('Something dark is moving through the stars. Keep clear of it.'); }
