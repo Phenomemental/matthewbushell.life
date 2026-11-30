@@ -216,6 +216,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 @media (max-width:640px){.gscr{left:8px;right:calc(64px + env(safe-area-inset-right));width:auto;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;height:56vh}}
 .gscr header{display:flex;align-items:center;gap:2px;padding:4px 4px 0 8px;border-bottom:1px solid rgba(159,216,255,.18)}
 .gscr .gtab{background:none;border:0;border-bottom:2px solid transparent;color:#8fa4bf;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;padding:12px 10px 9px;cursor:pointer}
+@media (max-width:480px){.gscr .gtab{padding:12px 7px 9px;letter-spacing:.08em}}
+.gscr .gtab[data-tab=mara]{color:#ffd27a}
 .gscr .gtab[aria-selected=true]{color:#fff3d6;border-bottom-color:#9fd8ff}
 .gscr .gx{margin-left:auto;background:none;border:0;color:#cdbf9f;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer}
 .gscrb{flex:1;overflow:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -239,10 +241,21 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gscrb .gentry2 .gwhere{margin:0 0 3px;font:500 12px ui-monospace,Menlo,Consolas,monospace;color:#9fd8ff;overflow-wrap:anywhere}
 .gscrb .gentry2 .gquote{margin:0 0 4px;font:italic 18px/1.35 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#efe6d6}
 .gscrb input{width:100%;box-sizing:border-box;margin:4px 0 10px;padding:11px 12px;border-radius:8px;border:1px solid rgba(159,216,255,.4);background:rgba(0,0,0,.35);color:#fff;font:16px ui-monospace,Menlo,Consolas,monospace}
+.gscrb .gmframe{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;margin:0 0 10px}
+.gscrb .gmframe video{width:100%;height:100%;object-fit:cover;display:block}
+.gscrb .gmband{position:absolute;left:10px;bottom:8px;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#ffd27a;text-shadow:0 0 6px #000}
+.gscrb .gmnoise{position:absolute;inset:-4px;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px)}
+.gmara.noisy .gmframe video{filter:grayscale(.7) contrast(1.25) brightness(.85) blur(.7px)}
+.gmara.noisy .gmnoise{opacity:1;animation:gmn .2s steps(3) infinite}
+@keyframes gmn{0%{transform:translateY(0)}50%{transform:translateY(-3px)}100%{transform:translateY(2px)}}
+@media (prefers-reduced-motion:reduce){.gmara.noisy .gmnoise{animation:none}}
+.gscrb .gmcap{margin:0 0 12px;min-height:3.2em;font:19px/1.45 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#f3ecda}
+.gscrb .gmcap.gclip{font-style:italic;color:#ffe6b8}
+.gscrb .gdigits{margin:2px 0 8px;font:500 26px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.16em;color:#ffd27a;overflow-wrap:anywhere}
 .gscrb .gkeyhint{margin:12px 0 0;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#6f829b}
 @media (hover:none),(pointer:coarse){.gscrb .gkeyhint{display:none}}
 .uni.gscropen .gwhisper{display:none}
-@media (min-width:641px){.uni.gscropen .gsay{left:calc(min(450px,44vw) + 28px)}}
+@media (min-width:641px){.uni.gscropen .gsay{left:calc(min(450px,44vw) + 28px);right:150px}}
 .gkeys{position:absolute;z-index:11;left:calc(14px + env(safe-area-inset-left));bottom:calc(80px + env(safe-area-inset-bottom));margin:0;pointer-events:none;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;line-height:1.9;color:#cdbf9f;opacity:.8;text-shadow:0 0 6px #000}
 .gkeys b{display:inline-block;min-width:1.4em;padding:0 5px;margin-right:4px;border:1px solid rgba(234,223,196,.45);border-radius:4px;color:#fff3d6;font-weight:500;text-align:center}
 .gkeys span{margin-right:14px;white-space:nowrap}
@@ -270,7 +283,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 </style>
 </head>
 <body>
-<main class="uni" id="uni">
+<main class="uni" id="uni" data-parts="{{root}}/the-approach/">
 <canvas id="sky" aria-hidden="true"></canvas>
 
 <p class="umark">THE APPROACH<b id="ucount"></b><span class="gnight" id="gnight"></span></p>
@@ -369,7 +382,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
 <div class="gfade" id="gfade" aria-live="polite"></div>
 <section class="gscr" id="gscr" hidden aria-label="The craft's screen">
-  <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
+  <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="mara">MARA</button><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
   <div class="gscrb" id="gscrb"></div>
 </section>
 <section class="gscreen" id="gintro" hidden>
@@ -928,6 +941,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       taken: function (t) { var ts = tones(t, 57, 72); ep(ts[ts.length - 1], t, 0.055, 0.9, 0); ep(ts[Math.max(0, ts.length - 3)], t + 0.5, 0.05, 1.8, 0); },
       archive: function (t) { ep(tones(t, 43, 56)[0], t, 0.065, 2.2, 0); },
       lane: function (t) { pad(tones(t, 60, 72).slice(0, 2), t, 2.4, 0.03); },
+      pips10: function (t) { for (var k = 0; k < 10; k++) box(81, t + 0.6 + k * 0.23, 0.07, 0); },
+      reply: function (t) { for (var k = 0; k < 10; k++) box(76, t + 0.5 + k * 0.23, 0.06, 0); },
       dock: function (t) { var ts = tones(t, 48, 64); ep(ts[0], t, 0.06, 0.5, 0); ep(ts[2] || ts[1], t + 0.12, 0.055, 1.2, 0); },
       dive: function (t) { tones(t, 67, 96).forEach(function (m, i) { box(m, t + i * 0.07, 0.05, (i % 2 ? 0.3 : -0.3)); }); pad(tones(t, 55, 67), t, 2.2, 0.03); },
       low: function (t) { var ts = tones(t, 55, 67); ep(ts[1] || ts[0], t, 0.05, 0.6, 0); ep(ts[0], t + 0.32, 0.05, 1.2, 0); },
@@ -1836,7 +1851,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function build() {
     var sky = U.sky(); if (!sky || !sky.stars || !sky.stars.length) return false;
     var born = sky.born || {}, nowT = Date.parse(sky.now || '') || Date.now(), since = lastFlight || (nowT - 7 * 86400000);
-    STARS = sky.stars.map(function (s) { var m = s.mass || 1; return { name: s.name, p: s.pg, size: s.size, br: s.br, mass: m, wr: 0.0044 * m, key: s.key, born: Date.parse(born[s.name] || '') || 0, recent: s.recent || 0 }; });
+    STARS = sky.stars.map(function (s) { var m = s.mass || 1; return { name: s.name, p: s.pg, size: s.size, br: s.br, mass: m, wr: 0.0044 * m, wrote: s.wrote || 0, key: s.key, born: Date.parse(born[s.name] || '') || 0, recent: s.recent || 0 }; });
     BY = {}; STARS.forEach(function (s) { BY[s.name] = s; });
     GROUPS = {}; STARS.forEach(function (s) { if (s.key && realFamily(s.key)) (GROUPS[s.key] = GROUPS[s.key] || []).push(s); });
     Object.keys(GROUPS).forEach(function (k) { if (GROUPS[k].length < 2) delete GROUPS[k]; });
@@ -1943,6 +1958,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   function closePanel() { var p = $('gcall'); p.hidden = true; p.textContent = ''; }
   function offerCall() {
+    if (maraOffer(false)) return;
     MIS = pickMission();
     if (!MIS) { say('The radio is quiet. Every family is lit.', 'THE RADIO'); return; }
     sfx('call'); showCall();
@@ -2180,10 +2196,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         if (surf < nd) { nd = surf; near = s; }
       }
     }
+    var aim = MCH ? MCH.star : COURSE; if (aim && Math.sqrt(dist2(aim.p, C.p)) - aim.wr < 0.06) near = aim;   /* the star you are flying to wins, beside it */
     // docking: stop beside a star and the craft docks; any throttle, or Undock, leaves
     var spd = Math.hypot(C.v[0], C.v[1], C.v[2]);
     if (dock && !diving && (C.throttle >= 0.03 || dist2(dock.p, C.p) > (dock.wr + 0.09) * (dock.wr + 0.09))) undock(t);
-    if (!dock && !diving && near && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
+    if (!dock && !diving && near && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (maraArrive(near) || (PLAY && PLAY.on)) {} else if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
     // the Archive: in a rescue it races you to the family's stars; otherwise it drifts, and turns towards you when you are near
     var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
     if (MIS && MIS.state === 'on') {
@@ -2193,6 +2210,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         for (var k5 = 0; k5 < 3; k5++) ARC.p[k5] += dv[k5] / dvl * mv;
         if (dvl < 0.022) takeStar(tg);
       }
+    } else if (MCH && !MCH.lost) {
+      var mp = MCH.star.p, dm = [mp[0] - ARC.p[0], mp[1] - ARC.p[1], mp[2] - ARC.p[2]], dml = Math.hypot(dm[0], dm[1], dm[2]) || 1, mvm = Math.min(dml, MCH.aspeed * dt);
+      for (var k8 = 0; k8 < 3; k8++) ARC.p[k8] += dm[k8] / dml * mvm;
+      if (dml < 0.03 + MCH.star.wr) { MCH.lost = true; MSTATE.noisy[MCH.n] = true; saveM(); hudKey = ''; sfx('taken'); say('The Archive got there first. It is talking over her: you will hear her through it.', 'THE ARCHIVE'); }
     } else {
       var aspeed = al < 0.6 ? 0.05 : 0.03, wander = [Math.cos(t * 0.13) * 0.6 - ARC.p[0] * 0.3, -ARC.p[1], Math.sin(t * 0.11) * 0.6 - ARC.p[2] * 0.3];
       for (var k7 = 0; k7 < 3; k7++) ARC.p[k7] += (al < 0.6 ? ad[k7] / al : wander[k7]) * aspeed * dt;
@@ -2399,18 +2420,19 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function hud() {
     var lc = litCount(), cs = Object.keys(done).length, nn = Object.keys(NEW).length;
     var mis = MIS && MIS.state === 'on' ? MIS : null, ch = Math.round(C.charge * 40);
-    var key = lc + '/' + cs + '/' + nn + '/' + (near ? near.name : '') + '/' + (dock ? 1 : 0) + (diving ? 1 : 0) + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
+    var key = lc + '/' + cs + '/' + nn + '/' + (MCH ? MCH.n + (MCH.lost ? 'x' : '') : '') + '/' + (near ? near.name : '') + '/' + (dock ? dock.name : 0) + (diving ? 1 : 0) + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
     if (key === hudKey) return; hudKey = key;
     // built as nodes, never as HTML: family names come from anyone on the beach
     var hd = $('ghud'), line = function (parts) { var sp = document.createElement('span'); parts.forEach(function (x, i) { if (i % 2) { var b = document.createElement('b'); b.textContent = x; sp.appendChild(b); } else sp.appendChild(document.createTextNode(x)); }); hd.appendChild(sp); };
     hd.textContent = '';
     line(['LIT ', lc.toLocaleString('en-GB'), ' OF ' + STARS.length.toLocaleString('en-GB') + ' \u00b7 CONSTELLATIONS ', String(cs)]);
+    if (MCH && !mis) line(['MARA \u00b7 STOP ', String(MCH.n + 1), ' OF 8 \u00b7 FLY TO ', MCH.star.name + (MCH.lost ? ' \u00b7 STATIC' : '')]);
     if (mis) { line(['RESCUE ', mis.key.toUpperCase()]); line(['SAVED ', String(mis.lit), ' \u00b7 TAKEN ', String(mis.takenNow), ' \u00b7 LEFT ', String(openTargets().length)]); }
     else if (nn) line(['NEW STARS ', String(nn)]);
     if (!mis && (LIVE.written.length || LIVE.present.length)) line(['WRITTEN THIS HOUR ', String(LIVE.written.length), LIVE.present.length ? ' \u00b7 HERE ' : '', LIVE.present.length ? String(LIVE.present.length) : '']);
     $('gcharge-fill').style.width = Math.round(C.charge * 100) + '%'; $('gcharge').classList.toggle('low', C.charge < 0.15);
-    var dc = $('gdock'); dc.hidden = !near || !!diving;
-    if (near && !diving) { $('gdocks').textContent = dock ? 'DOCKED' : (matchMedia('(pointer: coarse)').matches ? 'BESIDE \u00b7 STOP TO DOCK' : 'BESIDE \u00b7 STOP (SPACE) TO DOCK'); $('gdockn').textContent = near.name + ' \u00b7 ' + fmtSize(near.size); $('gdockin').hidden = !dock; $('gdockout').hidden = !dock; }
+    var dc = $('gdock'); dc.hidden = !(near || dock) || !!diving;
+    if ((near || dock) && !diving) { $('gdocks').textContent = dock ? 'DOCKED' : (matchMedia('(pointer: coarse)').matches ? 'BESIDE \u00b7 STOP TO DOCK' : 'BESIDE \u00b7 STOP (SPACE) TO DOCK'); var dn = dock || near; $('gdockn').textContent = dn.name + ' \u00b7 ' + fmtSize(dn.size); $('gdockin').hidden = !dock; $('gdockout').hidden = !dock; }
   }
 
   // ---- flying, and stopping ----
@@ -2431,6 +2453,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var first = !load('flown', false);
     $('gscrbtn').hidden = false; $('gtilt').hidden = !CAN_TILT; if (HANDLE) { computeMine(); loadYou(); }
     if (!resumed) logEntry('Took off.', '');
+    if (maraWaiting() && !MCH) chase(MSTATE.stop, false);
     presenceStart();
     if (resumed) { say('Back aboard, beside ' + resumed + '.', 'THE SIGNAL'); resumed = null; }
     else if (first) { save('flown', true); say(matchMedia('(pointer: coarse)').matches ? 'Drag to steer. Slide the throttle on the right to go faster, or all the way down to stop. Fly through a star to light it.' : 'Arrows steer. W goes faster, S slows down, Space stops. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
@@ -2443,6 +2466,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function stop(landOn, close) {
     hush();
     if (!flying) return;
+    if (PLAY && PLAY.on) endPlay(true);
     dock = null; diving = null; $('gscrbtn').hidden = true; $('gtilt').hidden = true; if (TILT.on) tiltOff(); if (SCR.open) closeScreen(); SCR.closedFor = '';
     if (!landOn) presenceRelease();
     flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
@@ -2487,7 +2511,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }, 300);
   var resumed = null;
   $('gflyb').addEventListener('click', start);
-  $('gradio').addEventListener('click', function () { if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
+  $('gradio').addEventListener('click', function () { if (maraOffer(true)) return; if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
   $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); if (flying) logEntry('Landed.', ''); stop(); });
 
   function syncSnd() { var on = !!U.state().sound, b = $('gsnd'); b.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', String(on)); }
@@ -2514,7 +2538,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function isoNow() { return new Date().toISOString(); }
 
   function openScreen(tab) { if (tab) SCR.tab = tab; SCR.open = true; $('gscr').hidden = false; uni.classList.add('gscropen'); $('gscrbtn').setAttribute('aria-expanded', 'true'); renderScreen(); }
-  function closeScreen() { SCR.open = false; $('gscr').hidden = true; uni.classList.remove('gscropen'); $('gscrbtn').setAttribute('aria-expanded', 'false'); if (dock) SCR.closedFor = dock.name; }
+  function closeScreen() { if (PLAY && PLAY.on) endPlay(true); SCR.open = false; $('gscr').hidden = true; uni.classList.remove('gscropen'); $('gscrbtn').setAttribute('aria-expanded', 'false'); if (dock) SCR.closedFor = dock.name; }
   function readStar(name) {
     if (SCR.name === name && (SCR.json || SCR.loading)) return;
     SCR.name = name; SCR.json = null; SCR.sealed = false; SCR.err = false; SCR.path = []; SCR.loading = true; if (SCR.open) renderScreen();
@@ -2523,8 +2547,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   function renderScreen() {
     var tabs = $('gscr').querySelectorAll('.gtab'); for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-selected', String(tabs[i].getAttribute('data-tab') === SCR.tab));
-    var b = $('gscrb'); b.textContent = ''; b.scrollTop = 0;
-    ({ star: renderStar, kept: renderKept, you: renderYou, log: renderLog })[SCR.tab](b);
+    var b = $('gscrb');
+    if (SCR.tab === 'mara' && PLAY && PLAY.on && b.contains(MBOX)) return;
+    if (SCR.tab !== 'mara' && PLAY && PLAY.on) endPlay(true);
+    b.textContent = ''; b.scrollTop = 0;
+    ({ star: renderStar, kept: renderKept, you: renderYou, log: renderLog, mara: renderMara })[SCR.tab](b);
   }
   // -- STAR: the block, a place at a time; its places within as numbered moons --
   function renderStar(b) {
@@ -2743,6 +2770,182 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
   }
 
+  // ==== Mara's story, flown: her eight stops from the film, one at a time on the craft's screen; between them, ten digits and a star ====
+  /* the story is the film's own (film:the-approach 1.72): copied here from the film's page, with its narration, clips and captions
+     played from the film's parts beside this page. Keep the two in step. */
+  var SM_CAP={station:"Mara: ‘Wait. That's not noise. It repeats. Those are numbers. Somebody made this.’",
+   address:"Mara: ‘Ten digits isn't a message, Dad. It's an address.’",
+   mara_asks:"Mara: ‘What do I do if you go away again in your head?’",tom_answer:"Tom: ‘Send me our summer, at the gate. If I get lost, that will find me.’",
+   numbers:"Mara: ‘If it talks like me, it isn't me. Numbers only, Dad.’  Tom: ‘Numbers only. I'm forgetful, love, not daft.’",
+   nights:"Tom: ‘Night one. Nothing.’",
+   helper:"‘I can't sleep.’  ‘I'm here, Mara. Tell me everything.’",
+   archive:"The Archive: ‘Bring your books. We will keep them for you. Whole. Forever.’",
+   voice:"The radio, in Mara's voice: ‘Dad, it's me. Take the chip down to the pier. They'll keep it safe.’  Tom: ‘Numbers only.’",
+   summer:"2048 · summer · July · the third week · Thursday · late afternoon · the gate",
+   shes_home:"Tom: ‘The gate. The dog. She's home.’"};
+  /* a beat: pre (a sound before the words), say and t (the narrator), mid (a sound after the words, before the clip), own (its clips, each played whole),
+     post (a sound after), read (the night, on the radio's face), today (while its clip plays, the face shows the watcher's own today in ten digits),
+     hold (no picture until its clip plays) */
+  var SM_MARA=[
+   {f:.445,beats:[{say:['r1'],t:"For three years, Mara heard nothing from deep space but noise. Then, one night, something answered.",mid:'pips10',own:['station']}]},
+   {f:.115,beats:[{say:['r2'],t:"The signal was ten digits, over and over. Mara knew that shape. Ten digits are a path through time: the year, the season, the month, the week, the day, down to a single beat, about a quarter of an hour. She took the boat home, to tell her father first.",own:['address']},
+     {say:['r2b'],t:"The moment it named had not come yet. A night in the spring. Every block has the same shape, at every size. Something out there had learned it from our radios, and learned to count our days. And it was coming closer."}]},
+   {f:.665,beats:[{say:['r3'],t:"The great array in the north was going to answer, and they wanted Mara. Months away, across the sea. Tom would not leave the island. So she had one night to make sure she could reach him.",own:['chip']},
+     {say:['r3b'],t:"She put his book on a chip, in the back of his old radio. His whole life, in his own keeping. From anywhere, she could send ten digits, and the radio would walk him to that moment. The memory stayed with him. All she sent was where to find it. Then she asked what she was most afraid to ask.",own:['mara_asks','tom_answer']}]},
+   {f:.225,beats:[{say:['r4a'],t:"And she gave him one rule.",own:['numbers']},
+     {say:['r4'],t:"A voice can be copied. Numbers can only give him back what is already his. She left on the morning boat. He watched from the headland.",own:['dawn']}]},
+   {f:.885,beats:[{say:['r5'],t:"Every night, Tom sat by the radio. The link to the array was thin. It could carry ten digits a night, no more.",own:['nights'],read:'Night 1'},
+     {pre:'pips10',say:['r5b'],t:"On the second night, ten pips. The radio gave him back a morning from long ago: Mara, six years old, feeding the hens. He pressed the one button she had shown him, and it sent the same ten back.",post:'reply',read:'Night 2'},
+     {say:['r5c'],t:"Now she knew he was there. Autumn went. Winter came. One moment every night, and every night his answer.",own:['seasons'],read:'Night 60'}]},
+   {f:.335,beats:[{say:['r6'],t:"But Tom wasn't the only one listening. Long before the fall, the machines listened to everyone.",own:['helper'],read:'Night 64',today:true},
+     {say:['r6b'],t:"Mara was eight. She grew up telling it everything. When the companies fell, the owners kept the machines, and every word. They call themselves the Archive, and they want every book. But a book can only be given, never taken. And whoever holds your book can change what it says.",own:['archive']},
+     {say:['r6c'],t:"For a man who is forgetting, it is a kind voice. And Bríd, next door, who looked in on him every day, had given them her book in August. She said they were very kind."}]},
+   /* the seventh stop is the false voice: strong and clear where she is always faint, and it talks */
+   {f:.555,strong:true,who:'Mara?',beats:[{say:['r7'],t:"In the middle of winter, the numbers stopped. The Archive was talking over her. Night seventy. Nothing. Night ninety. Nothing. Tom no longer knew who he was waiting for. Then a voice came through that he knew.",own:['voice'],read:'Night 90'},
+     {say:['r7b'],t:"He had forgotten why. He remembered the words. Tom kept his life. And he turned the dial away from her voice, all the way to the far end."}]}];
+  var SM_TOM={f:.94,band:'Tom’s radio',beats:[{pre:'walk',own:['summer','shes_home'],hold:true,read:'Night 97'},
+     {say:['r8'],t:"The radio found that moment in his book, and gave it back to him whole. The light. Her laugh. The dog asleep by the post. For as long as it played, he remembered everything. He remembered her.",tail:900},
+     {say:['r8b'],t:"Then Tom pressed the button. And far in the north, Mara heard ten pips come back.",post:'reply'},
+     {say:['e1'],t:"Ten digits. A father, a daughter, and a moment they both kept. It was enough to bring her home.",tail:900},
+     {say:['e1b'],t:"She came on the first boat of spring. On the night the sky had named, she and Tom stood at the gate, and looked up.",own:['gate_night'],read:'Spring',tail:1500}]};
+  var STORY = SM_MARA.concat([SM_TOM]), MLIMIT = 2;   /* the stops brought aboard so far; the rest follow */
+  var PARTS = (document.getElementById('uni') && document.getElementById('uni').getAttribute('data-parts')) || '/the-approach/';
+  var MFILMS = ['spine:ai-inoculation', 'strata:keel', 'archive:function:meeting-protocol:2026-10-09', 'guide:brighton-room', 'ways:tickets:weft', 'archive:genome:reflexive:2026-08-13', 'function:proposal', 'state-of-play:happyseaurchin', 'archive:function:lero-helper:2026-10-03', 'spine:community-recovery-design'];
+  var MSTATE = load('mara', null) || { stop: 0, dest: [], noisy: {}, declined: 0 }, MCH = null, PLAY = null;
+  if (!MSTATE.noisy) MSTATE.noisy = {}; if (!MSTATE.dest) MSTATE.dest = [];
+  function saveM() { save('mara', MSTATE); }
+  /* the sundial's ten digits for a moment (pscale sundial 3.1), as the film works them out */
+  function sundial(ms) {
+    var t = new Date(ms), h = t.getUTCHours() + t.getUTCMinutes() / 60 + t.getUTCSeconds() / 3600;
+    var g = Math.min(8, Math.floor(h / (24 / 9))), b = Math.min(8, Math.floor((h - g * 24 / 9) / (24 / 81))), m = t.getUTCMonth(), d = t.getUTCDate();
+    return String(t.getUTCFullYear()) + (Math.floor(m / 3) + 1) + (m % 3 + 1) + (Math.floor((d - 1) / 7) + 1) + ((d - 1) % 7 + 1) + (g + 1) + (b + 1);
+  }
+  function bornOf(s) {
+    var o = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' };
+    var at = s.born || s.wrote; if (at) return { addr: sundial(at), when: new Date(at).toLocaleDateString('en-GB', o) };
+    var m = /(\d{4})-(\d{2})-(\d{2})/.exec(s.name); if (m) { var ms = Date.UTC(+m[1], +m[2] - 1, +m[3]); return { addr: sundial(ms).slice(0, 8) + '00', when: new Date(ms).toLocaleDateString('en-GB', o) }; }
+    return { addr: '', when: '' };
+  }
+  function maraStarted() { return MSTATE.stop > 0; }
+  function maraWaiting() { return MSTATE.stop > 0 && MSTATE.stop < MLIMIT && MSTATE.stop < STORY.length; }
+  /* the next star: the last stop leads to Mara's own star; the others to the blocks the film made films of, a fair flight away */
+  function chooseDest(n) {
+    if (MSTATE.dest[n - 1] && BY[MSTATE.dest[n - 1]]) return BY[MSTATE.dest[n - 1]];
+    if (n === STORY.length - 1 && BY['film:the-approach']) return BY['film:the-approach'];
+    var best = null, bd = 1e9;
+    MFILMS.forEach(function (nm) { var st = BY[nm]; if (!st || MSTATE.dest.indexOf(nm) >= 0) return; var sc = Math.abs(Math.sqrt(dist2(st.p, C.p)) - 0.7); if (sc < bd) { bd = sc; best = st; } });
+    return best || BY['film:the-approach'] || null;
+  }
+  function chase(n, fresh) {
+    var st = chooseDest(n); if (!st) return;
+    MSTATE.dest[n - 1] = st.name; saveM();
+    MCH = { n: n, star: st, aspeed: 0.034, lost: !!MSTATE.noisy[n] }; COURSE = st; hudKey = '';
+    if (fresh && !MCH.lost) { var c = st.p, d = [c[0] - C.p[0], 0, c[2] - C.p[2]], dl = Math.hypot(d[0], d[2]) || 1; ARC.p = [c[0] + d[0] / dl * 0.42, c[1], c[2] + d[2] / dl * 0.42]; }
+  }
+  function maraCall() {
+    panel('The radio · a station drifting', ['A woman’s voice on 6.950 MHz, faint, between the stations.', 'Someone called Mara.'],
+      [{ id: 'gcall-mara', text: 'Tune in', yes: true, go: tuneIn }, { id: 'gcall-skip', text: 'Just fly', go: function () { MSTATE.declined = Date.now(); saveM(); closePanel(); hush(); } }], radioFoot());
+    sfx('call'); speak(['Keeper to Signal. A station drifting on six point nine five. A woman, faint. Her name is Mara.'], 900);
+  }
+  /* the radio's turn: Mara first, until her story has begun; while a star of hers is waiting, the radio reminds you of it */
+  var mRemind = 0;
+  function maraOffer(fromButton) {
+    if (MIS && MIS.state === 'on') return false;
+    if (maraWaiting()) { if (fromButton && Date.now() - mRemind < 30000) return false; mRemind = Date.now(); if (!MCH) chase(MSTATE.stop, false); if (!MCH) return false; say('Mara’s station comes back at ' + MCH.star.name + '. Follow the pale arrow' + (fromButton ? ', or press Radio again for a rescue.' : '.'), 'MARA · STOP ' + (MSTATE.stop + 1) + ' OF 8'); return true; }
+    if (!maraStarted() && Date.now() - (MSTATE.declined || 0) > 600000) { closePanel(); maraCall(); return true; }   /* declined: rescues for ten minutes; her Tune in stays on the screen */
+    return false;
+  }
+  function tuneIn() { closePanel(); hush(); setThrottle(0); playStop(MSTATE.stop || 0, false); }
+  // -- the player, on the screen: the narrator's words, then her own moving pictures, as the film plays them --
+  var MBOX = mk('div', 'gmara'), MHEAD = mk('p', 'gmeta', ''), MFRAME = mk('div', 'gmframe'), MV = document.createElement('video'), MBAND = mk('span', 'gmband', '6.950 MHz · MARA'), MNOISE = mk('div', 'gmnoise'), MCAPT = mk('p', 'gmcap', ''), MCTL = mk('div', 'grow2'), MA = new Audio();
+  MV.setAttribute('playsinline', ''); MV.playsInline = true; MV.preload = 'auto'; MA.preload = 'auto';
+  MFRAME.appendChild(MV); MFRAME.appendChild(MNOISE); MFRAME.appendChild(MBAND); [MHEAD, MFRAME, MCAPT, MCTL].forEach(function (e) { MBOX.appendChild(e); });
+  MCTL.appendChild(btn('Skip', function () { if (PLAY && PLAY.skip) PLAY.skip(); }, '', 'gmskip')); MCTL.appendChild(btn('Stop', function () { endPlay(true); }, '', 'gmstop'));
+  function media(el, src, poster) {
+    return new Promise(function (ok) {
+      var done = false, fin = function () { if (done) return; done = true; el.onended = el.onerror = null; if (PLAY) PLAY.skip = null; ok(); };
+      if (!PLAY || !PLAY.on) { ok(); return; }
+      PLAY.skip = function () { try { el.pause(); } catch (e) {} fin(); };
+      el.onended = fin; el.onerror = fin; if (poster) el.poster = poster; el.src = src;
+      el.muted = !U.state().sound; el.volume = PLAY.noisy ? 0.5 : 1;
+      var pr = el.play(); if (pr && pr.catch) pr.catch(function () { setTimeout(fin, 3500); });
+    });
+  }
+  function wait(ms) { return new Promise(function (ok) { var t = setTimeout(ok, ms); if (PLAY) PLAY.skip = function () { clearTimeout(t); ok(); }; }); }
+  function playStop(i, again) {
+    var stop = STORY[i]; if (!stop) return;
+    endPlay(false); PLAY = { on: true, i: i, again: !!again, noisy: !!MSTATE.noisy[i] };
+    var run = PLAY; MBOX.classList.toggle('noisy', run.noisy); if (U.duck) U.duck(true);
+    SCR.tab = 'mara'; openScreen('mara');
+    MHEAD.textContent = (i === STORY.length - 1 ? 'TOM’S RADIO' : 'MARA') + ' · STOP ' + (i + 1) + ' OF ' + STORY.length + (run.noisy ? ' · THROUGH THE ARCHIVE’S STATIC' : '');
+    MBAND.textContent = i === STORY.length - 1 ? 'TOM’S RADIO' : '6.950 MHz · MARA';
+    var first = null; stop.beats.forEach(function (b) { if (!first && b.own && b.own.length) first = b.own[0]; });
+    MV.removeAttribute('src'); MV.poster = first ? PARTS + 'poster/' + first + '.jpg' : '';
+    logEntry((again ? 'Heard again' : 'Tuned in to') + ' Mara’s story: stop ' + (i + 1) + ' of ' + STORY.length + '.', '');
+    (async function () {
+      for (var b = 0; b < stop.beats.length && run.on; b++) {
+        var bt = stop.beats[b];
+        if (bt.pre && run.on) { MCAPT.textContent = ''; sfx(bt.pre === 'reply' ? 'reply' : 'pips10'); await wait(bt.pre === 'walk' ? 1200 : 3000); }
+        for (var k = 0; k < (bt.say || []).length && run.on; k++) { MCAPT.textContent = bt.t || ''; MCAPT.classList.remove('gclip'); await media(MA, PARTS + 'nar/' + bt.say[k] + '.mp3'); }
+        if (bt.mid && run.on) { sfx(bt.mid === 'reply' ? 'reply' : 'pips10'); await wait(3000); }
+        for (var c = 0; c < (bt.own || []).length && run.on; c++) { var id = bt.own[c]; MCAPT.textContent = SM_CAP[id] || ''; MCAPT.classList.add('gclip'); await media(MV, PARTS + 'clips/' + id + '.mp4', PARTS + 'poster/' + id + '.jpg'); }
+        if (bt.post && run.on) { sfx(bt.post === 'reply' ? 'reply' : 'pips10'); await wait(3000); }
+        if (bt.tail && run.on) await wait(bt.tail);
+      }
+      if (run.on && PLAY === run) stopDone(i, run.again);
+    })();
+  }
+  function endPlay(byHand) {
+    if (!PLAY) return; var was = PLAY; PLAY.on = false; if (PLAY.skip) PLAY.skip(); PLAY = null;
+    try { MA.pause(); MV.pause(); } catch (e) {} if (U.duck) U.duck(false);
+    if (byHand) { if (!was.again && was.i >= MSTATE.stop) stopDone(was.i, false); else if (SCR.open && SCR.tab === 'mara') renderScreen(); }
+  }
+  function stopDone(i, again) {
+    if (PLAY) { PLAY.on = false; PLAY = null; } if (U.duck) U.duck(false);
+    if (!again && i >= MSTATE.stop) {
+      MSTATE.stop = i + 1; saveM();
+      if (maraWaiting()) {
+        chase(MSTATE.stop, true); sfx('pips10');
+        if (MCH) { var bo = bornOf(MCH.star);
+          speak(['Keeper to Signal. Ten digits.', bo.addr.split('').join(' ') + '.', 'Fly there, before the Archive does.'], 1200);
+          say('Ten digits: the moment ' + MCH.star.name + (MCH.star.born ? ' was born' : ' was written') + '. Her station comes back there.', 'MARA · STOP ' + (MSTATE.stop + 1) + ' OF 8'); }
+      } else if (MSTATE.stop < STORY.length) say('Her station drifts out of reach for now.', 'MARA');
+    }
+    if (SCR.open) renderScreen();
+  }
+  function maraArrive(st) {
+    if (!MCH || st.name !== MCH.star.name) return false;
+    var n = MCH.n; MCH = null; COURSE = null; hudKey = '';
+    setTimeout(function () { playStop(n, false); }, 400);
+    return true;
+  }
+  function renderMara(b) {
+    if (PLAY && PLAY.on) { b.appendChild(MBOX); return; }
+    b.appendChild(mk('h3', '', 'Mara’s station · 6.950 MHz'));
+    b.appendChild(mk('p', 'gmeta', 'Her story, in eight stops · ' + MSTATE.stop + ' heard'));
+    if (!maraStarted()) {
+      b.appendChild(mk('p', 'gtext2', 'A woman’s voice, faint, between the stations. Someone called Mara, who listens to deep space. Her story comes in a stop at a time; between the stops, the radio gives ten digits, and a star to find.'));
+      b.appendChild(btn('Tune in', tuneIn, 'gyes', 'gmtune'));
+    } else if (MCH) {
+      var bo = bornOf(MCH.star);
+      b.appendChild(mk('p', 'gh', 'TEN DIGITS'));
+      b.appendChild(mk('p', 'gdigits', bo.addr || '—'));
+      b.appendChild(mk('p', 'gtext2', 'A path through time: the moment ' + MCH.star.name + (MCH.star.born ? ' was born' : ' was written') + (bo.when ? ', ' + bo.when : '') + '. Dock there, and her station comes back.'));
+      if (MCH.lost) b.appendChild(mk('p', 'gdim', 'The Archive got there first. You will still hear her, through its static.'));
+      if (flying) b.appendChild(btn('Set course', function () { setCourse(MCH.star.name); }));
+    } else if (MSTATE.stop < STORY.length) {
+      b.appendChild(mk('p', 'gtext2', 'Her station drifts out of reach for now. The rest of her story, ' + (STORY.length - MSTATE.stop) + ' more stops, is still being brought aboard.'));
+    }
+    if (MSTATE.stop) {
+      b.appendChild(mk('p', 'gh', 'HEARD'));
+      for (var i = 0; i < MSTATE.stop; i++) (function (i) {
+        var d = mk('div', 'gentry2'); d.appendChild(mk('p', 'gwhere', 'Stop ' + (i + 1) + (MSTATE.noisy[i] ? ' · through static' : '')));
+        d.appendChild(mk('p', 'gquote', clip(STORY[i].beats[0].t, 150))); var r = mk('div', 'grow2'); r.appendChild(btn('Hear it again', function () { playStop(i, true); })); d.appendChild(r); b.appendChild(d);
+      })(i);
+    }
+    b.appendChild(mk('p', 'gdim', 'From the film The Approach, which plays whole at /the-approach/film/.'));
+  }
+
   // ---- tilt to steer: the phone is the joypad. Turn it like a wheel to turn; tip its top edge toward you to climb, away to dive ----
   /* read from gravity as the phone feels it, turned into the screen's own frame so it works upright or on its side; where you
      hold it when you switch tilt on is level, and turning the phone round sets level again */
@@ -2780,6 +2983,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   var CAN_TILT = typeof window.DeviceMotionEvent !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
   window.theSignal = {
+    mara: function () { return { stop: MSTATE.stop, chase: MCH ? MCH.star.name : '', lost: !!(MCH && MCH.lost), noisy: MSTATE.noisy, playing: PLAY && PLAY.on ? PLAY.i : -1, digits: MCH ? bornOf(MCH.star).addr : '' }; },
     tilt: function () { return { on: TILT.on, turn: TILT.turn, climb: TILT.climb, calib: TILT.calib }; },
     tiltFeed: function (x, y, z) { onMotion({ accelerationIncludingGravity: { x: x, y: y, z: z } }); },
     screen: function (tab) { openScreen(tab || 'kept'); },
