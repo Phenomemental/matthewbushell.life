@@ -197,6 +197,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gchargel{margin:3px 0 0;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#cdbf9f;pointer-events:none;text-shadow:0 0 6px #000}
 .gcall{z-index:14}
 .gradio{position:absolute;z-index:12;top:calc(68px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
+.gsnd{position:absolute;z-index:12;top:calc(120px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
+@media (max-width:480px){.gsay{top:calc(176px + env(safe-area-inset-top))}}
+.gfoot{margin:10px 0 0;font-size:15px;color:#6b5a3e}
+.glink{background:none;border:0;padding:4px 2px;font:inherit;color:#8a2441;text-decoration:underline;cursor:pointer}
 .gthr-hold{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#cdbf9f;pointer-events:none}
 .gland{min-height:52px;max-width:min(62vw,340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:48px}
 .gflyb{border-color:#9fd4ff;color:#e6f4ff}
@@ -286,6 +290,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <p class="gchargel" id="gchargel" hidden>CHARGE</p>
 </div>
 <button type="button" class="ubtn gradio" id="gradio" hidden>Radio</button>
+<button type="button" class="ubtn gsnd" id="gsnd" hidden aria-pressed="false">Sound: off</button>
 <div class="gpaper gcall" id="gcall" hidden aria-live="polite"></div>
 <button type="button" class="ubtn gexit" id="gexit" hidden aria-label="Stop flying">×</button>
 <p class="gsay" id="gsay" aria-live="polite" hidden></p>
@@ -734,7 +739,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   /* ── sound: off until asked for, made in code, nothing loaded. "Still Water": a slow tune on electric piano in C over a soft pad.
         The theme, the theme with a turn, a bridge, the theme again, then eight bars of the piano alone, breathing, before it comes
         round (about two and a half minutes). The game's own notes are taken from whichever chord is playing, so they sit inside it. ── */
-  var AC = null, master = null, soundOn = false, MUSIC = null, musicAt = -1;
+  var AC = null, master = null, soundOn = false, MUSIC = null, musicAt = -1, DUCK = 1;
   var PENTA = [261.63, 293.66, 329.63, 392.00, 440.00];   /* C D E G A, from middle C */
   function note(i) { var o = Math.floor(i / 5), k = ((i % 5) + 5) % 5; return PENTA[k] * Math.pow(2, o); }
   function snap(f) { var best = 5, bd = 1e9; for (var s = -10; s < 26; s++) { var d = Math.abs(Math.log(note(s) / f)); if (d < bd) { bd = d; best = s; } } return note(best); }
@@ -810,7 +815,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       note: function (t, x) { box(ftom(snap(x.f || 523)), t, Math.min(0.09, (x.vol || 0.04) * 1.8), x.pan || 0); },
       light: function (t, x) { if (t - lastLight < 0.35) return; lastLight = t; var ts = tones(t, 76, 91), s = Math.max(0, Math.min(1, Math.log((x.size || 1000) / 400) / Math.LN2 / 7)); box(ts[Math.round((1 - s) * (ts.length - 1))], t, 0.07, (rnd() - 0.5) * 0.8); },
       rescued: function (t) { var ts = tones(t, 72, 91), i = Math.floor(ts.length / 2) - 1; box(ts[i], t, 0.08, -0.2); box(ts[i + 2], t + 0.16, 0.08, 0.2); ep(ts[i + 2] - 12, t + 0.16, 0.05, 0.8, 0); },
-      call: function (t) { var ts = tones(t, 67, 84), i = Math.max(0, Math.floor(ts.length / 2) - 1); ep(ts[i], t, 0.075, 0.45, -0.2); ep(ts[i + 2], t + 0.32, 0.075, 1.4, 0.2); },
+      call: function (t) { var ts = tones(t, 76, 93), n = ts.length; [ts[n - 1], ts[n - 2], ts[n - 1]].forEach(function (m, i) { box(m, t + i * 0.1, 0.07, 0.25); }); ep(tones(t, 60, 72)[0], t + 0.36, 0.065, 1.3, -0.1); },
       family: function (t) { tones(t, 64, 88).forEach(function (m, i) { box(m, t + i * 0.12, 0.065, (i % 2 ? 0.3 : -0.3)); }); ep(chordAt(t)[0] + 12, t, 0.06, 2, 0); },
       win: function (t) { tones(t, 60, 96).forEach(function (m, i) { box(m, t + i * 0.11, 0.06, (i % 2 ? 0.35 : -0.35)); if (i % 2 === 0) ep(m, t + i * 0.11, 0.045, 1.4, 0); }); pad(tones(t, 52, 67), t, 4, 0.03); },
       page: function (t) { tones(t, 72, 91).reverse().slice(0, 4).forEach(function (m, i) { box(m, t + 1 + i * 0.4, 0.055, 0); }); },
@@ -833,7 +838,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function pip(f, vol, dur, when) { if (MUSIC && soundOn) MUSIC.play('note', { f: f, vol: vol * 0.9, dur: 1.2 + dur * 2, at: when || 0 }); }
   function musicTick() {
     if (!MUSIC) return;
-    var want = soundOn ? (inside ? 0.4 : 1) * 1.2 : 0;
+    var want = soundOn ? (inside ? 0.4 : 1) * 1.2 * DUCK : 0;
     if (want !== musicAt) { MUSIC.mood(inside ? 'inside' : 'sky'); MUSIC.level(want, musicAt < 0 ? 1.3 : 0.5); musicAt = want; }
   }
   elSound.addEventListener('click', function () {
@@ -1472,6 +1477,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   window.theUniverse = {
     sfx: function (kind, x) { if (MUSIC && soundOn) MUSIC.play(kind, x); },
     bright: function (v) { if (MUSIC) MUSIC.bright(v); },
+    duck: function (on) { DUCK = on ? 0.3 : 1; if (MUSIC && soundOn) { var want = (inside ? 0.4 : 1) * 1.2 * DUCK; MUSIC.level(want, 0.35); musicAt = want; } },
     state: function () { return { stars: B3.length, recent: RECENT.length, inside: inside, block: wb ? wb.name : '', floor: wb ? wb.floor : 0, path: path.slice(), sel: sel, tr: !!M.tr, flying: flying, dist: +orb.dist.toFixed(3), addr: $('paddr').textContent, line: $('pline').textContent, card: elStar.hidden ? '' : elSName.textContent + ' | ' + elSMeta.textContent + ' | ' + elSLine.textContent, walk: !elSWalk.hidden, hint: $('hint').classList.contains('on') ? $('hint').textContent : '', sound: soundOn, notice: !elNotice.hidden, hot: HOT.filter(function (s) { return serverNow() - s.wrote < HOT_S * 1000; }).map(function (s) { return s.name; }), present: PRES.map(function (p) { return { who: p.who, at: p.at, star: p.star ? p.star.name : '', ago: ago(serverNow() - p.when) }; }), presentBtn: $('present').hidden ? '' : $('present').textContent, count: $('ucount').textContent, written: LOG.written.slice(), readAgo: +(now() - lastRead).toFixed(0) }; },
     refresh: function () { refresh(); },
     sky: function () { return { stars: B3, born: (index && index.born) || {}, now: (index && index.now && index.now.iso) || '' }; },
@@ -1794,24 +1800,60 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     pick.targets.forEach(function (s) { st[s.name] = 'open'; });
     return { key: pick.key, names: pick.targets.map(function (s) { return s.name; }), st: st, winBack: winBack, state: 'call', c: pick.c, lit: 0, takenNow: 0, n: LEVEL + 1 };
   }
-  function panel(eyebrow, lines, buttons) {
+  function panel(eyebrow, lines, buttons, foot) {
     var p = $('gcall'); p.textContent = ''; p.hidden = false;
     var e = document.createElement('p'); e.className = 'gbrow'; e.textContent = eyebrow; p.appendChild(e);
     lines.forEach(function (l, i) { var q = document.createElement('p'); q.className = 'gln on' + (i ? ' gquote' : ''); q.textContent = l; p.appendChild(q); });
     var row = document.createElement('div'); row.className = 'grow';
     buttons.forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.className = 'gbtn' + (b.yes ? ' gyes' : ''); x.id = b.id; x.textContent = b.text; x.addEventListener('click', b.go); row.appendChild(x); });
-    p.appendChild(row);
+    p.appendChild(row); if (foot) p.appendChild(foot);
   }
   function closePanel() { var p = $('gcall'); p.hidden = true; p.textContent = ''; }
   function offerCall() {
     MIS = pickMission();
     if (!MIS) { say('The radio is quiet. Every family is lit.', 'THE RADIO'); return; }
-    var n = MIS.names.length;
-    panel('The radio · rescue ' + MIS.n,
-      MIS.winBack ? ['The Archive took stars from the ' + MIS.key + ' family.', 'Win back ' + n + (n === 1 ? ' star' : ' stars') + ' before it locks them away.']
-                  : ['The Archive is closing on the ' + MIS.key + ' family.', n + ' stars. Light them before it does.'],
-      [{ id: 'gcall-go', text: 'Take the call', yes: true, go: beginMission }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); } }]);
-    sfx('call');
+    sfx('call'); showCall();
+  }
+  function showCall() {
+    var n = MIS.names.length, lines = MIS.winBack ? ['The Archive took stars from the ' + MIS.key + ' family.', 'Win back ' + n + (n === 1 ? ' star' : ' stars') + ' before it locks them away.']
+                                                  : ['The Archive is closing on the ' + MIS.key + ' family.', n + ' stars. Light them before it does.'];
+    panel('The radio · rescue ' + MIS.n, lines,
+      [{ id: 'gcall-go', text: 'Take the call', yes: true, go: function () { beginMission(); } }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); hush(); } }], radioFoot());
+    speak(['Keeper to Signal.'].concat(lines), 900);
+  }
+  /* under the card: say the sound is off, or offer the voice's own switch */
+  function radioFoot() {
+    var f = document.createElement('p'); f.className = 'gfoot';
+    if (!U.state().sound) { f.textContent = 'Sound is off. Tap Sound to hear the keeper on the radio.'; return f; }
+    if (!window.speechSynthesis) return null;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'glink'; b.id = 'gvoice';
+    var set = function () { b.textContent = VOICE ? 'Voice: on' : 'Voice: off'; b.setAttribute('aria-pressed', String(VOICE)); };
+    set(); b.addEventListener('click', function () { VOICE = !VOICE; save('voice', VOICE); set(); if (!VOICE) hush(); });
+    f.appendChild(document.createTextNode('The keeper speaks on the radio. ')); f.appendChild(b); return f;
+  }
+  // ---- the keeper's voice: the device's own speech, only with the sound on, with its own switch; the music dips under it ----
+  var VOICE = load('voice', true) !== false, vPick = null, vTimer = 0;
+  function voiceOf() {
+    if (vPick || !window.speechSynthesis) return vPick;
+    var en = (speechSynthesis.getVoices() || []).filter(function (v) { return /^en/i.test(v.lang); });
+    var rank = function (v) { return (/en[-_]GB/i.test(v.lang) ? 4 : 0) + (/natural|neural|google|premium|enhanced|daniel|serena|libby|ryan|sonia/i.test(v.name) ? 3 : 0); };
+    en.sort(function (x, y) { return rank(y) - rank(x); });
+    return (vPick = en[0] || null);
+  }
+  if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { vPick = null; });
+  function hush() { clearTimeout(vTimer); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} if (U.duck) U.duck(false); }
+  function speak(lines, after) {
+    if (!VOICE || !window.speechSynthesis || !window.SpeechSynthesisUtterance || !U.state().sound) return;
+    hush();
+    var text = lines.join(' ').replace(/[-_:\u00b7]+/g, ' ').replace(/\s+/g, ' ').trim();
+    vTimer = setTimeout(function () {
+      var u = new SpeechSynthesisUtterance(text), v = voiceOf(), done = function () { if (U.duck) U.duck(false); };
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-GB';
+      u.rate = 0.95; u.pitch = 0.92; u.onend = done; u.onerror = done;
+      if (U.duck) U.duck(true);
+      try { speechSynthesis.speak(u); } catch (e) { done(); }
+      vTimer = setTimeout(done, 15000);
+    }, after == null ? 300 : after);
   }
   function beginMission() {
     if (!MIS) return;
@@ -1844,9 +1886,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var line = won ? (all ? 'The ' + MIS.key + ' family is lit, every star.' : 'The ' + MIS.key + ' family is safer. The Archive keeps ' + MIS.takenNow + ', for now.')
                    : 'Fly at it again before it locks them away.';
     if (won) { LEVEL++; save('level', LEVEL); PAGES++; save('pages', PAGES); sfx('win'); }
-    var buttons = won ? [{ id: 'gcall-next', text: 'Next call', yes: true, go: function () { closePanel(); offerCall(); } }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); } }]
-                      : [{ id: 'gcall-again', text: 'Try again', yes: true, go: retry }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); } }];
-    panel('Rescue ' + MIS.n + (won ? ' · page ' + PAGES + ' of the visitor’s book' : ''), [head, line], buttons);
+    var buttons = won ? [{ id: 'gcall-next', text: 'Next call', yes: true, go: function () { closePanel(); offerCall(); } }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); hush(); } }]
+                      : [{ id: 'gcall-again', text: 'Try again', yes: true, go: retry }, { id: 'gcall-skip', text: 'Just fly', go: function () { MIS = null; closePanel(); hush(); } }];
+    panel('Rescue ' + MIS.n + (won ? ' · page ' + PAGES + ' of the visitor’s book' : ''), [head, line], buttons, radioFoot());
+    speak(['Keeper to Signal.', head, line], 700);
     if (won) setTimeout(function () { visitorPage(PAGES); }, CALM ? 0 : 1200);
   }
   function retry() {
@@ -2170,8 +2213,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function start() {
     if (!build()) { setTimeout(start, 800); return; }
     flying = true; U.hold(true); size(); uni.classList.add('inflight');
-    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gkeys'].forEach(function (id) { $(id).hidden = false; });
-    var c = $('gcard'); if (c) c.hidden = true;
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gkeys', 'gsnd'].forEach(function (id) { $(id).hidden = false; });
+    var c = $('gcard'); if (c) c.hidden = true; syncSnd();
     lastT = 0; t0 = performance.now() / 1000; hudKey = ''; CAMS = null;
     var first = !load('flown', false);
     if (resumed) { say('Back aboard, beside ' + resumed + '.', 'THE SIGNAL'); resumed = null; }
@@ -2183,10 +2226,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     raf = requestAnimationFrame(frame);
   }
   function stop(landOn) {
+    hush();
     if (!flying) return;
     flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
-    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys'].forEach(function (id) { $(id).hidden = true; });
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys', 'gsnd'].forEach(function (id) { $(id).hidden = true; });
     uni.classList.remove('inflight'); U.hold(false);
     if (landOn) { docked = { name: landOn.name, inside: false }; U.backTo('Back aboard'); setTimeout(function () { if (!U.walk(landOn.name)) { docked = null; U.follow(landOn.name, ''); } }, 60); }
   }
@@ -2203,6 +2247,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   $('gradio').addEventListener('click', function () { if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
   $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); stop(); });
   $('gland').addEventListener('click', function () { if (near) stop(near); });
+  function syncSnd() { var on = !!U.state().sound, b = $('gsnd'); b.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', String(on)); }
+  $('gsnd').addEventListener('click', function () {
+    $('sound').click(); syncSnd();
+    if (!U.state().sound) hush(); else if (MIS && MIS.state === 'call' && !$('gcall').hidden) showCall();
+  });
   window.addEventListener('resize', function () { if (flying) size(); });
 
   window.theSignal = {
