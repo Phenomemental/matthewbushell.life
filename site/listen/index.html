@@ -184,7 +184,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gthr-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(rgba(150,200,255,.75),rgba(90,140,230,.35));pointer-events:none}
 .gthr-lab{position:absolute;left:0;right:0;top:8px;text-align:center;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#fff3d6;pointer-events:none;text-shadow:0 0 6px #000}
 .gthr-hold{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#cdbf9f;pointer-events:none}
-.gland{min-height:52px}
+.gland{min-height:52px;max-width:min(62vw,340px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:48px}
 .gflyb{border-color:#9fd4ff;color:#e6f4ff}
 @media (prefers-reduced-motion:reduce){.gsay,.gwhisper{transition:none}}
 @media (prefers-reduced-motion:reduce){.gpaper .gln{transition:none}}
@@ -933,7 +933,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function mcard() {
     if (!inside) return;
     var p = M.cardFocus || sel == null ? path : path.concat([sel]), key = wb.name + '/' + mkey(p) + '/' + (M.cardFocus ? 'f' : 's');
-    $('tup').disabled = !!M.tr; $('tup').textContent = path.length ? 'Up' : 'Back to the sky';
+    $('tup').disabled = !!M.tr; $('tup').textContent = path.length ? 'Up' : (BACKTO || 'Back to the sky');
     $('tin').disabled = !!M.tr || sel == null || !opens(path.concat([sel]));
     if (key === M.cardKey) return; M.cardKey = key;
     var w = within(p);
@@ -1388,7 +1388,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   });
 
   /* ── the frame ── */
-  var visible = true, raf = 0, lastF = 0, HOLD = false, TOPS = {};
+  var visible = true, raf = 0, lastF = 0, HOLD = false, TOPS = {}, BACKTO = '';
   function frameLoop() {
     raf = 0;
     if (!visible || document.hidden || HOLD) return;
@@ -1428,6 +1428,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     pretend: function (touched, present) { if (touched) { var j = JSON.parse(JSON.stringify(index)); j.now = { iso: new Date(serverNow()).toISOString() }; touched.forEach(function (n) { j.touched[n] = j.now.iso; }); applyIndex(j); } if (present) { PRES_RAW = present.map(function (p) { return { who: p.who, at: p.at, when: serverNow() - (p.minutes || 0) * 60000 }; }); placePresence(); } },
     star: function (name) { basis(); var s = starOf(name), q = s && oproj(s.p); return q ? { x: q[0], y: q[1], z: q[2] } : null; },
     look: function (name) { var s = starOf(name); if (s) { orb.tgt = s.p.slice(); orb.dist = 1.2; BAS = null; } return !!s; },
+    backTo: function (label) { BACKTO = label || ''; M.cardKey = ''; },
+    walk: function (name) { var s = starOf(name); if (!s || inside) return false; closeStar(); picked = s; orb.tgt = dest(s).slice(); orb.dist = 0.9; BAS = null; walkBlock(name); return true; },
     moons: function () { return { kids: inside ? kids(path) : [], heart: inside ? heart(path) : false, hits: M.hits.map(function (h) { return { k: h.k, has: h.has, x: Math.round(h.x), y: Math.round(h.y), r: Math.round(h.r) }; }) }; },
     deepest: function () { if (!wb) return null; var best = []; (function walk(n, p) { if (p.length > best.length) best = p.slice(); if (!n || typeof n !== 'object' || sealed(n) || p.length > 60) return; for (var d = 0; d <= 9; d++) { var c = n[keyOf(d)]; if (c != null && (d || (typeof c === 'object' && heartOfNode(n)))) walk(c, p.concat([d])); } })(wb.root, []); return best; }
   };
@@ -1964,7 +1966,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var key = lc + '/' + cs + '/' + nn + '/' + (near ? near.name : '');
     if (key === hudKey) return; hudKey = key;
     $('ghud').innerHTML = 'LIT <b>' + lc.toLocaleString('en-GB') + '</b> OF ' + STARS.length.toLocaleString('en-GB') + ' · CONSTELLATIONS <b>' + cs + '</b>' + (nn ? '<br>NEW STARS <b>' + nn + '</b>' : '');
-    var g = $('gland'); g.hidden = !near; if (near) g.textContent = 'Go in';
+    var g = $('gland'); g.hidden = !near; if (near) g.textContent = 'Walk ' + near.name;
   }
 
   // ---- flying, and stopping ----
@@ -1982,7 +1984,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var c = $('gcard'); if (c) c.hidden = true;
     lastT = 0; t0 = performance.now() / 1000; hudKey = ''; CAMS = null;
     var first = !load('flown', false);
-    if (first) { save('flown', true); say('Drag to steer. Slide the throttle on the right to go faster, or all the way down to stop. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
+    if (resumed) { say('Back aboard, beside ' + resumed + '.', 'THE SIGNAL'); resumed = null; }
+    else if (first) { save('flown', true); say('Drag to steer. Slide the throttle on the right to go faster, or all the way down to stop. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
     else if (newCount) say(newCount + (newCount === 1 ? ' new star' : ' new stars') + ' since you last flew. They glow amber.', 'WELCOME BACK');
     else say('Every star you light stays lit.', 'YOU ARE THE SIGNAL');
     raf = requestAnimationFrame(frame);
@@ -1993,14 +1996,24 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
     ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr'].forEach(function (id) { $(id).hidden = true; });
     uni.classList.remove('inflight'); U.hold(false);
-    if (landOn) setTimeout(function () { U.follow(landOn.name, ''); }, 60);
+    if (landOn) { docked = { name: landOn.name, inside: false }; U.backTo('Back aboard'); setTimeout(function () { if (!U.walk(landOn.name)) { docked = null; U.follow(landOn.name, ''); } }, 60); }
   }
+  // back aboard: once you come up out of the block you docked with, the flight carries on from where you docked
+  var docked = null;
+  setInterval(function () {
+    if (!docked || flying) return;
+    var st = U.state();
+    if (st.inside) { docked.inside = true; return; }
+    if (docked.inside && !st.flying) { var from = docked.name; docked = null; U.backTo(''); resumed = from; start(); }
+  }, 300);
+  var resumed = null;
   $('gflyb').addEventListener('click', start);
-  $('gexit').addEventListener('click', function () { stop(); });
+  $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); stop(); });
   $('gland').addEventListener('click', function () { if (near) stop(near); });
   window.addEventListener('resize', function () { if (flying) size(); });
 
   window.theSignal = {
+    docked: function () { return docked ? docked.name : ''; },
     state: function () { return { flying: flying, lit: litCount(), stars: STARS.length, constellations: Object.keys(done).length, newStars: Object.keys(NEW).length, groups: Object.keys(GROUPS).length, lanes: LANES.length, giants: GIANTS.length, near: near ? near.name : '', ride: ride ? ride.L.key : '', speed: +Math.hypot(C.v[0], C.v[1], C.v[2]).toFixed(3), throttle: +C.throttle.toFixed(2), p: C.p.map(function (x) { return +x.toFixed(3); }), say: $('gsay').classList.contains('on') ? $('gsay').textContent : '', whisper: $('gwhisper').classList.contains('on') ? $('gwhisper').textContent : '' }; },
     aimAt: function (name) { var s = BY[name]; if (!s) return false; var d = [s.p[0] - C.p[0], s.p[1] - C.p[1], s.p[2] - C.p[2]]; C.yaw = Math.atan2(d[2], d[0]); C.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); return true; },
     smallGroup: function () { var ks = Object.keys(GROUPS).filter(function (k) { return GROUPS[k].length >= 2 && GROUPS[k].length <= 4 && !done[k]; }); return ks.length ? { key: ks[0], names: GROUPS[ks[0]].map(function (s) { return s.name; }) } : null; },
