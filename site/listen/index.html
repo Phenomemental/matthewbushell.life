@@ -174,13 +174,16 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gsay{position:absolute;z-index:11;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));margin:0;text-align:center;font-size:21px;line-height:1.35;color:#fff3d6;text-shadow:0 0 12px #000,0 0 4px #000;pointer-events:none;opacity:0;transition:opacity .6s}
 .gsay.on{opacity:1}
 .gsay small{display:block;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#d9b36c;margin-bottom:4px}
-.gwhisper{position:absolute;z-index:11;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));margin:0;text-align:center;font-style:italic;font-size:19px;line-height:1.35;color:#efe6d6;text-shadow:0 0 10px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .8s}
+.gwhisper{position:absolute;z-index:11;left:calc(16px + env(safe-area-inset-left));right:calc(66px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom));margin:0;text-align:center;font-style:italic;font-size:19px;line-height:1.35;color:#efe6d6;text-shadow:0 0 10px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .8s}
 .gwhisper.on{opacity:1}
 .gwhisper small{display:block;font:normal 500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#9fb2d9;margin-bottom:3px;overflow-wrap:anywhere}
 .gpad{position:absolute;z-index:12;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
 .gpad .ubtn{pointer-events:auto}
-.gboost{min-width:120px;min-height:64px;border-radius:999px;font-size:20px}
-.gboost.on{background:#c21d4e;border-color:#ff8aa6;box-shadow:0 0 30px rgba(194,29,78,.7)}
+.gthr{position:absolute;z-index:12;right:calc(10px + env(safe-area-inset-right));top:44%;bottom:calc(100px + env(safe-area-inset-bottom));width:46px;border-radius:23px;border:1.5px solid rgba(234,223,196,.6);background:rgba(8,11,24,.72);touch-action:none;cursor:ns-resize;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.55)}
+.gthr:focus-visible{outline:2px solid #ff5d86;outline-offset:3px}
+.gthr-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(rgba(150,200,255,.75),rgba(90,140,230,.35));pointer-events:none}
+.gthr-lab{position:absolute;left:0;right:0;top:8px;text-align:center;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:#fff3d6;pointer-events:none;text-shadow:0 0 6px #000}
+.gthr-hold{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#cdbf9f;pointer-events:none}
 .gland{min-height:52px}
 .gflyb{border-color:#9fd4ff;color:#e6f4ff}
 @media (prefers-reduced-motion:reduce){.gsay,.gwhisper{transition:none}}
@@ -267,10 +270,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <button type="button" class="ubtn gexit" id="gexit" hidden aria-label="Stop flying">×</button>
 <p class="gsay" id="gsay" aria-live="polite" hidden></p>
 <p class="gwhisper" id="gwhisper" aria-live="polite" hidden></p>
+<div class="gthr" id="gthr" role="slider" tabindex="0" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" hidden><div class="gthr-fill" id="gthr-fill"></div><span class="gthr-lab" id="gthr-lab">35%</span><span class="gthr-hold">STOP</span></div>
 <div class="gpad" id="gpad" hidden>
   <button type="button" class="ubtn gland" id="gland" hidden>Go in</button>
   <span></span>
-  <button type="button" class="ubtn gboost" id="gboost" aria-pressed="false">Boost</button>
 </div>
 <section class="gscreen" id="gintro" hidden>
   <div class="gin">
@@ -1662,10 +1665,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function dist2(a, b) { var x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2]; return x * x + y * y + z * z; }
   function litCount() { return Object.keys(lit).length; }
   function sprite(rgb, n) { var c = document.createElement('canvas'); c.width = c.height = n; var g = c.getContext('2d'), r = n / 2, gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, 'rgba(' + rgb + ',1)'); gr.addColorStop(0.14, 'rgba(' + rgb + ',.85)'); gr.addColorStop(0.45, 'rgba(' + rgb + ',.16)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); return c; }
-  var SP = { dim: sprite('120,140,190', 64), lit: sprite('255,236,200', 64), fresh: sprite('255,196,110', 64), red: sprite('255,70,110', 128), dark: sprite('10,12,20', 64) };
+  var SP = { engine: sprite('190,225,255', 64), dim: sprite('120,140,190', 64), lit: sprite('255,236,200', 64), fresh: sprite('255,196,110', 64), red: sprite('255,70,110', 128), dark: sprite('10,12,20', 64) };
 
   // ---- the craft ----
-  var C = { p: [1.2, 0.04, 0.2], v: [0, 0, 0], yaw: Math.PI, pitch: 0, boost: false, joy: null, rideT: 0, slowT: 0 };
+  var C = { p: [1.2, 0.04, 0.2], v: [0, 0, 0], yaw: Math.PI, pitch: 0, throttle: Math.max(0, Math.min(1, Number(load('throttle', 0.35)) || 0)), bank: 0, tilt: 0, joy: null, rideT: 0, slowT: 0 };
   function heading() { var cp = Math.cos(C.pitch); return [cp * Math.cos(C.yaw), Math.sin(C.pitch), cp * Math.sin(C.yaw)]; }
   var ARC = { p: [-0.5, 0, -0.4], parts: [] };
   for (var i = 0; i < 70; i++) ARC.parts.push({ a: Math.random() * 6.283, b: Math.random() * 6.283, r: 0.01 + Math.random() * 0.05, w: (Math.random() - 0.5) * 2 });
@@ -1720,24 +1723,30 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     pip(880, 0.9, 0.1); for (var i = 0; i < 9; i++) pip(880 * Math.pow(2, (i % 3) / 12), 0.09, 0.05, 1 + i * 0.11);
   }
 
-  // ---- input: drag to steer, Boost to go faster; arrows or WASD and space on a keyboard ----
+  // ---- input: drag to steer, the throttle on the right for speed; arrows to steer and W and S for speed on a keyboard ----
   var keys = {};
   cv.addEventListener('pointerdown', function (e) { C.joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
   cv.addEventListener('pointermove', function (e) { if (C.joy && C.joy.id === e.pointerId) { C.joy.x = e.clientX; C.joy.y = e.clientY; } });
   function up(e) { if (C.joy && C.joy.id === e.pointerId) C.joy = null; }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-  var bb = $('gboost');
-  function boost(on) { C.boost = on; bb.classList.toggle('on', on); bb.setAttribute('aria-pressed', String(on)); }
-  bb.addEventListener('pointerdown', function (e) { e.preventDefault(); boost(true); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { bb.addEventListener(ev, function () { boost(false); }); });
+  var th = $('gthr'), thId = null;
+  function setThrottle(v) {
+    C.throttle = Math.max(0, Math.min(1, v)); $('gthr-fill').style.height = (C.throttle * 100) + '%';
+    th.setAttribute('aria-valuenow', String(Math.round(C.throttle * 100))); $('gthr-lab').textContent = C.throttle < 0.03 ? 'HOLD' : Math.round(C.throttle * 100) + '%';
+  }
+  function throttleAt(e) { var r = th.getBoundingClientRect(), v = 1 - (e.clientY - r.top - 22) / (r.height - 44); setThrottle(v < 0.04 ? 0 : v); }
+  th.addEventListener('pointerdown', function (e) { e.preventDefault(); e.stopPropagation(); thId = e.pointerId; try { th.setPointerCapture(e.pointerId); } catch (er) {} throttleAt(e); });
+  th.addEventListener('pointermove', function (e) { if (thId === e.pointerId) throttleAt(e); });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { th.addEventListener(ev, function (e) { if (thId === e.pointerId) { thId = null; save('throttle', C.throttle); } }); });
+  th.addEventListener('keydown', function (e) { if (e.key === 'ArrowUp') { setThrottle(C.throttle + 0.1); e.preventDefault(); } if (e.key === 'ArrowDown') { setThrottle(C.throttle - 0.1); e.preventDefault(); } });
+  setThrottle(C.throttle);
   window.addEventListener('keydown', function (e) {
     if (!flying) return;
     var k = e.key.toLowerCase(); keys[k] = true;
-    if (k === ' ') boost(true);
     if (k === 'escape') stop();
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'w', 'a', 's', 'd', '+', '-', 'enter', 'backspace'].indexOf(k) >= 0 || /^[0-9]$/.test(k)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
-  window.addEventListener('keyup', function (e) { var k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') boost(false); }, true);
+  window.addEventListener('keyup', function (e) { var k = e.key.toLowerCase(); keys[k] = false; if (k === 'w' || k === 's') save('throttle', C.throttle); }, true);
 
   // ---- the camera, behind the craft ----
   var CAM = null;
@@ -1752,7 +1761,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function proj(p) {
     var d0 = p[0] - CAM.eye[0], d1 = p[1] - CAM.eye[1], d2 = p[2] - CAM.eye[2], z = d0 * CAM.f[0] + d1 * CAM.f[1] + d2 * CAM.f[2];
     if (z < 0.004) return null;
-    return [W / 2 + (d0 * CAM.r[0] + d1 * CAM.r[1] + d2 * CAM.r[2]) * S / z, H * 0.52 - (d0 * CAM.u[0] + d1 * CAM.u[1] + d2 * CAM.u[2]) * S / z, z];
+    return [W / 2 + (d0 * CAM.r[0] + d1 * CAM.r[1] + d2 * CAM.r[2]) * S / z, H * 0.44 - (d0 * CAM.u[0] + d1 * CAM.u[1] + d2 * CAM.u[2]) * S / z, z];
   }
 
   // ---- the step ----
@@ -1761,16 +1770,18 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var turn = 0, climb = 0;
     if (C.joy) { var dx = (C.joy.x - C.joy.x0) / (Math.min(W, H) * 0.25), dy = (C.joy.y - C.joy.y0) / (Math.min(W, H) * 0.25); turn = Math.max(-1, Math.min(1, dx)); climb = Math.max(-1, Math.min(1, -dy)); }
     if (keys.arrowleft || keys.a) turn = -1; if (keys.arrowright || keys.d) turn = 1;
-    if (keys.arrowup || keys.w) climb = 1; if (keys.arrowdown || keys.s) climb = -1;
+    if (keys.arrowup) climb = 1; if (keys.arrowdown) climb = -1;
+    if (keys.w) setThrottle(C.throttle + 0.6 * dt); if (keys.s) setThrottle(C.throttle - 0.6 * dt);
+    C.bank += (-turn * 0.6 - C.bank) * (1 - Math.exp(-dt * 5)); C.tilt += (climb * 0.22 - C.tilt) * (1 - Math.exp(-dt * 5));
     C.yaw += turn * 1.7 * dt;
     C.pitch += climb * 1.1 * dt; if (!climb) C.pitch *= Math.exp(-dt * 0.8);
     C.pitch = Math.max(-0.7, Math.min(0.7, C.pitch));
-    var h = heading(), slow = C.slowT > 0 ? 0.45 : 1, want = (C.boost ? 0.34 : 0.13) * slow;
-    for (var k = 0; k < 3; k++) C.v[k] += (h[k] * want - C.v[k]) * (1 - Math.exp(-dt * (C.boost ? 3 : 1.6)));
+    var h = heading(), slow = C.slowT > 0 ? 0.45 : 1, want = C.throttle * 0.36 * slow;
+    for (var k = 0; k < 3; k++) C.v[k] += (h[k] * want - C.v[k]) * (1 - Math.exp(-dt * (1.6 + C.throttle * 1.4)));
     // size is gravity
     GIANTS.forEach(function (g) {
       var d = [g.s.p[0] - C.p[0], g.s.p[1] - C.p[1], g.s.p[2] - C.p[2]], r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-      if (r2 > 0.05) return; var r = Math.sqrt(r2) || 1e-4, a = 0.0027 * g.m / (r2 + 0.004) * (C.boost ? 0.35 : 1);
+      if (r2 > 0.05) return; var r = Math.sqrt(r2) || 1e-4, a = 0.0027 * g.m / (r2 + 0.004) * (1 - C.throttle * 0.65);
       for (var k = 0; k < 3; k++) C.v[k] += d[k] / r * a * dt;
     });
     // lanes: a family's current carries you along it
@@ -1781,6 +1792,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       var q = [a[0] + ab[0] * tt - C.p[0], a[1] + ab[1] * tt - C.p[1], a[2] + ab[2] * tt - C.p[2]], dd = Math.hypot(q[0], q[1], q[2]);
       if (dd < bestL) { var len = Math.sqrt(len2), dir = [ab[0] / len, ab[1] / len, ab[2] / len], dot = dir[0] * h[0] + dir[1] * h[1] + dir[2] * h[2]; if (Math.abs(dot) > 0.72) { bestL = dd; ride = { L: L, dir: dot > 0 ? dir : [-dir[0], -dir[1], -dir[2]], to: dot > 0 ? L.b : L.a, pull: q }; } }
     }
+    if (C.throttle < 0.12) ride = null;
     if (ride) {
       for (var k2 = 0; k2 < 3; k2++) C.v[k2] += (ride.dir[k2] * 0.55 - C.v[k2]) * (1 - Math.exp(-dt * 3)) + ride.pull[k2] * 6 * dt;
       if (C.rideT <= 0) { say('Riding the ' + ride.L.key + ' current', 'LANE'); pip(330, 0.6, 0.05); }
@@ -1856,20 +1868,76 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       });
       cx.globalAlpha = 1;
     }
-    // the craft: the signal, a bright chevron
-    var cxp = W / 2, cyp = H * 0.52 + 6, bank = 0;
-    if (C.joy) bank = Math.max(-1, Math.min(1, (C.joy.x - C.joy.x0) / (Math.min(W, H) * 0.25)));
-    cx.save(); cx.translate(cxp, cyp); cx.rotate(bank * 0.4);
-    var glow = C.boost ? 26 : 16;
-    cx.globalAlpha = 0.9; cx.drawImage(C.slowT > 0 ? SP.dim : SP.lit, -glow, -glow, glow * 2, glow * 2); cx.globalAlpha = 1;
-    cx.strokeStyle = '#fffaf0'; cx.lineWidth = 2.4; cx.lineJoin = 'round'; cx.lineCap = 'round';
-    cx.beginPath(); cx.moveTo(-13, 6); cx.lineTo(0, -7); cx.lineTo(13, 6); cx.stroke();
-    if (C.boost && !CALM) { cx.strokeStyle = 'rgba(255,140,170,.7)'; cx.beginPath(); cx.moveTo(-6, 11); cx.lineTo(0, 18 + Math.random() * 6); cx.lineTo(6, 11); cx.stroke(); }
-    cx.restore();
+    drawCraft(t);
     // the steering ring under your finger
     if (C.joy) { cx.strokeStyle = 'rgba(234,223,196,.35)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(C.joy.x0 - uniLeft(), C.joy.y0 - uniTop(), 34, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(234,223,196,.5)'; cx.beginPath(); cx.arc(C.joy.x - uniLeft(), C.joy.y - uniTop(), 9, 0, 6.283); cx.fill(); }
     hud();
   }
+  // ---- the craft: a small listening craft in 3D, pale hull and swept wings, a dish on its back, drawn from just behind ----
+  var CRAFT = (function () {
+    var N = [0, 0.03, 1.0], T = [0, 0.19, -0.55], B = [0, -0.13, -0.55], L = [-0.26, 0, -0.32], R = [0.26, 0, -0.32], E = [0, 0.03, -0.8];
+    var HULL = '#ece6d8', BELLY = '#a9a194', WING = '#d9d1c0', FIN = '#c21d4e';
+    var f = [
+      [[N, T, L], HULL], [[N, R, T], HULL], [[N, L, B], BELLY], [[N, B, R], BELLY],
+      [[T, E, L], HULL], [[T, R, E], HULL], [[B, L, E], BELLY], [[B, E, R], BELLY],
+      [[[-0.14, 0, 0.08], [-0.24, -0.01, -0.4], [-0.88, -0.07, -0.58]], WING],
+      [[[0.14, 0, 0.08], [0.88, -0.07, -0.58], [0.24, -0.01, -0.4]], WING],
+      [[[-0.06, 0.16, -0.32], [-0.06, 0.15, -0.62], [-0.2, 0.42, -0.72]], FIN],
+      [[[0.06, 0.16, -0.32], [0.2, 0.42, -0.72], [0.06, 0.15, -0.62]], FIN]
+    ];
+    var dish = []; for (var i = 0; i < 14; i++) { var a = i / 14 * 6.283; dish.push([Math.cos(a) * 0.12, 0.27 + Math.sin(a) * 0.04, -0.08 + Math.sin(a) * 0.1]); }
+    return { faces: f, dish: dish, engine: E, tips: [[-0.88, -0.07, -0.58], [0.88, -0.07, -0.58]], nose: N, mast: [[0, 0.2, -0.08], [0, 0.27, -0.08], [0, 0.36, 0.02]] };
+  })();
+  var LIGHT = (function () { var l = [0.45, 0.8, -0.35], n = Math.hypot(l[0], l[1], l[2]); return [l[0] / n, l[1] / n, l[2] / n]; })();
+  function craftXf(p) {
+    var cr = Math.cos(C.bank), sr = Math.sin(C.bank), cp = Math.cos(C.tilt), spp = Math.sin(C.tilt);
+    var x = p[0] * cr - p[1] * sr, y = p[0] * sr + p[1] * cr, z = p[2];
+    var y2 = y * cp - z * spp, z2 = y * spp + z * cp;
+    return [x, y2, z2];
+  }
+  function craftProj(q) {
+    var eye = [0, 0.62, -2.5], d = [q[0] - eye[0], q[1] - eye[1], q[2] - eye[2]];
+    var f = [0, -0.2, 1], fl = Math.hypot(f[0], f[1], f[2]); f = [0, f[1] / fl, f[2] / fl];
+    var u = [0, f[2], -f[1]], z = d[1] * f[1] + d[2] * f[2], F = Math.min(W, H) * 0.46;
+    return [W / 2 + d[0] * F / z, H * 0.7 - (d[1] * u[1] + d[2] * u[2]) * F / z, z];
+  }
+  function drawCraft(t) {
+    var faces = CRAFT.faces.map(function (fc) {
+      var w = fc[0].map(craftXf), pr = w.map(craftProj);
+      var a = [w[1][0] - w[0][0], w[1][1] - w[0][1], w[1][2] - w[0][2]], b = [w[2][0] - w[0][0], w[2][1] - w[0][1], w[2][2] - w[0][2]];
+      var n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], nl = Math.hypot(n[0], n[1], n[2]) || 1;
+      n = [n[0] / nl, n[1] / nl, n[2] / nl];
+      var c = [(w[0][0] + w[1][0] + w[2][0]) / 3, (w[0][1] + w[1][1] + w[2][1]) / 3, (w[0][2] + w[1][2] + w[2][2]) / 3];
+      var view = [c[0], c[1] - 0.62, c[2] + 2.5]; if (n[0] * view[0] + n[1] * view[1] + n[2] * view[2] > 0) n = [-n[0], -n[1], -n[2]];
+      var lum = 0.45 + 0.55 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+      return { pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2]) / 3, col: fc[1], lum: lum };
+    }).sort(function (p, q) { return q.z - p.z; });
+    // the engine's glow, behind everything
+    var e = craftProj(craftXf(CRAFT.engine)), gl = (10 + C.throttle * 34) * (1 + (CALM ? 0 : 0.08 * Math.sin(t * 40)));
+    cx.globalAlpha = 0.95; cx.drawImage(SP.engine, e[0] - gl, e[1] - gl, gl * 2, gl * 2); cx.globalAlpha = 1;
+    if (C.throttle > 0.05 && !CALM) {
+      var tr = cx.createLinearGradient(e[0], e[1], e[0], e[1] + 18 + C.throttle * 60);
+      tr.addColorStop(0, 'rgba(170,210,255,.55)'); tr.addColorStop(1, 'rgba(170,210,255,0)');
+      cx.fillStyle = tr; cx.beginPath(); cx.moveTo(e[0] - 4, e[1]); cx.lineTo(e[0] + 4, e[1]); cx.lineTo(e[0], e[1] + 18 + C.throttle * 60); cx.closePath(); cx.fill();
+    }
+    faces.forEach(function (fc) {
+      cx.fillStyle = shade(fc.col, fc.lum);
+      cx.strokeStyle = 'rgba(29,26,23,.55)'; cx.lineWidth = 1; cx.lineJoin = 'round';
+      cx.beginPath(); cx.moveTo(fc.pr[0][0], fc.pr[0][1]); cx.lineTo(fc.pr[1][0], fc.pr[1][1]); cx.lineTo(fc.pr[2][0], fc.pr[2][1]); cx.closePath(); cx.fill(); cx.stroke();
+    });
+    // the dish on its back, and its feed
+    var m = CRAFT.mast.map(function (p) { return craftProj(craftXf(p)); });
+    cx.strokeStyle = 'rgba(60,56,50,.9)'; cx.lineWidth = 1.5; cx.beginPath(); cx.moveTo(m[0][0], m[0][1]); cx.lineTo(m[1][0], m[1][1]); cx.stroke();
+    var dp = CRAFT.dish.map(function (p) { return craftProj(craftXf(p)); });
+    cx.fillStyle = '#f6f1e6'; cx.strokeStyle = 'rgba(29,26,23,.7)'; cx.beginPath(); dp.forEach(function (p, i) { if (i) cx.lineTo(p[0], p[1]); else cx.moveTo(p[0], p[1]); }); cx.closePath(); cx.fill(); cx.stroke();
+    cx.strokeStyle = 'rgba(60,56,50,.9)'; cx.beginPath(); cx.moveTo(m[1][0], m[1][1]); cx.lineTo(m[2][0], m[2][1]); cx.stroke();
+    // running lights: crimson at the wingtips, white at the nose
+    var blink = CALM ? 1 : (Math.sin(t * 4) > 0 ? 1 : 0.35);
+    CRAFT.tips.forEach(function (p) { var q = craftProj(craftXf(p)); cx.globalAlpha = blink; cx.drawImage(SP.red, q[0] - 9, q[1] - 9, 18, 18); });
+    var nq = craftProj(craftXf(CRAFT.nose)); cx.globalAlpha = 0.9; cx.drawImage(SP.lit, nq[0] - 7, nq[1] - 7, 14, 14); cx.globalAlpha = 1;
+    if (C.slowT > 0) { cx.globalAlpha = 0.5; cx.drawImage(SP.dark, W / 2 - 60, H * 0.7 - 60, 120, 120); cx.globalAlpha = 1; }
+  }
+  function shade(hex, k) { var n = parseInt(hex.slice(1), 16); return 'rgb(' + Math.round((n >> 16) * k) + ',' + Math.round(((n >> 8) & 255) * k) + ',' + Math.round((n & 255) * k) + ')'; }
   function uniLeft() { return uni.getBoundingClientRect().left; }
   function uniTop() { return uni.getBoundingClientRect().top; }
   var hudKey = '';
@@ -1892,20 +1960,20 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function start() {
     if (!build()) { setTimeout(start, 800); return; }
     flying = true; U.hold(true); size(); uni.classList.add('inflight');
-    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad'].forEach(function (id) { $(id).hidden = false; });
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr'].forEach(function (id) { $(id).hidden = false; });
     var c = $('gcard'); if (c) c.hidden = true;
     lastT = 0; t0 = performance.now() / 1000; hudKey = '';
     var first = !load('flown', false);
-    if (first) { save('flown', true); say('Drag to steer. Hold Boost to go faster. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
+    if (first) { save('flown', true); say('Drag to steer. Slide the throttle on the right to go faster, or all the way down to stop. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
     else if (newCount) say(newCount + (newCount === 1 ? ' new star' : ' new stars') + ' since you last flew. They glow amber.', 'WELCOME BACK');
     else say('Every star you light stays lit.', 'YOU ARE THE SIGNAL');
     raf = requestAnimationFrame(frame);
   }
   function stop(landOn) {
     if (!flying) return;
-    flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; boost(false); C.joy = null; keys = {};
+    flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
-    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad'].forEach(function (id) { $(id).hidden = true; });
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr'].forEach(function (id) { $(id).hidden = true; });
     uni.classList.remove('inflight'); U.hold(false);
     if (landOn) setTimeout(function () { U.follow(landOn.name, ''); }, 60);
   }
@@ -1915,7 +1983,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   window.addEventListener('resize', function () { if (flying) size(); });
 
   window.theSignal = {
-    state: function () { return { flying: flying, lit: litCount(), stars: STARS.length, constellations: Object.keys(done).length, newStars: Object.keys(NEW).length, groups: Object.keys(GROUPS).length, lanes: LANES.length, giants: GIANTS.length, near: near ? near.name : '', ride: ride ? ride.L.key : '', speed: +Math.hypot(C.v[0], C.v[1], C.v[2]).toFixed(3), p: C.p.map(function (x) { return +x.toFixed(3); }), say: $('gsay').classList.contains('on') ? $('gsay').textContent : '', whisper: $('gwhisper').classList.contains('on') ? $('gwhisper').textContent : '' }; },
+    state: function () { return { flying: flying, lit: litCount(), stars: STARS.length, constellations: Object.keys(done).length, newStars: Object.keys(NEW).length, groups: Object.keys(GROUPS).length, lanes: LANES.length, giants: GIANTS.length, near: near ? near.name : '', ride: ride ? ride.L.key : '', speed: +Math.hypot(C.v[0], C.v[1], C.v[2]).toFixed(3), throttle: +C.throttle.toFixed(2), p: C.p.map(function (x) { return +x.toFixed(3); }), say: $('gsay').classList.contains('on') ? $('gsay').textContent : '', whisper: $('gwhisper').classList.contains('on') ? $('gwhisper').textContent : '' }; },
     aimAt: function (name) { var s = BY[name]; if (!s) return false; var d = [s.p[0] - C.p[0], s.p[1] - C.p[1], s.p[2] - C.p[2]]; C.yaw = Math.atan2(d[2], d[0]); C.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); return true; },
     smallGroup: function () { var ks = Object.keys(GROUPS).filter(function (k) { return GROUPS[k].length >= 2 && GROUPS[k].length <= 4 && !done[k]; }); return ks.length ? { key: ks[0], names: GROUPS[ks[0]].map(function (s) { return s.name; }) } : null; },
     placeNear: function (name) { var s = BY[name]; if (!s) return; C.p = [s.p[0] + 0.05, s.p[1], s.p[2] + 0.05]; C.v = [0, 0, 0]; }
