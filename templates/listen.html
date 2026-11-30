@@ -804,7 +804,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         s = Math.max(4, Math.min(12, s + [-2, -1, 1, 2][Math.floor(rnd() * 4)])); at += 0.5 + rnd() * 0.8;
       }
     }
+    var BACKGROUND = false;   /* the held chord and drifting bells are out (Matthew: a drone, not music) until a real tune replaces them */
     function plan(until) {
+      if (!BACKGROUND) return;
       if (nextChord < ac.currentTime) nextChord = ac.currentTime + 0.05;
       if (nextBell < ac.currentTime) nextBell = ac.currentTime + 5;
       while (nextChord < until) { chord(ci % CHORDS.length, nextChord); ci++; nextChord += DUR; }
