@@ -189,11 +189,30 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gfade{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .7s ease;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 44%,#fffdf6 0%,#f4ecda 45%,#d9d3c6 100%);font:italic 21px "Cormorant Garamond","EB Garamond",Georgia,serif;color:#5a4a33}
 .gfade.on{opacity:1;pointer-events:auto}
 .gfade.quick{transition:opacity .45s ease}
+.gright{position:absolute;z-index:12;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.gright>.ubtn{position:static!important;pointer-events:auto}
+.gtilt{min-height:44px;padding:0 14px;font-size:17px}
+.gtilt[aria-pressed=true]{border-color:#9fd8ff;color:#e8f6ff;box-shadow:0 0 14px rgba(159,216,255,.35)}
+/* a phone on its side: the buttons lie in a row along the top, the throttle runs the height, the screen takes the left half */
+@media (orientation:landscape) and (max-height:520px){
+  .gright{flex-direction:row-reverse;align-items:center;gap:6px}
+  .gright>.ubtn{min-height:40px;font-size:15px;padding:0 12px}
+  .gright>.gexit{width:42px;height:42px;padding:0;font-size:26px!important}
+  .gtop{right:calc(440px + env(safe-area-inset-right))}
+  .ghud{font-size:11px;line-height:1.5}
+  .gsay{top:calc(58px + env(safe-area-inset-top))!important;left:18%;right:18%;font-size:18px}
+  .gthr{top:calc(60px + env(safe-area-inset-top))!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;width:44px!important}
+  .gwhisper{bottom:calc(66px + env(safe-area-inset-bottom));font-size:16px;left:12%;right:12%}
+  .gdock{bottom:calc(8px + env(safe-area-inset-bottom))}
+  .gscr{top:calc(56px + env(safe-area-inset-top))!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;left:calc(8px + env(safe-area-inset-left))!important;right:auto!important;width:min(460px,50vw)!important;height:auto!important}
+  .uni.gscropen .gdock{left:calc(min(460px,50vw) + 18px)}
+  .uni.gscropen .gsay{left:calc(min(460px,50vw) + 18px);right:64px}
+}
 .gscrbtn{position:absolute;z-index:12;top:calc(172px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
-@media (max-width:480px){.gsay{top:calc(228px + env(safe-area-inset-top))}}
+@media (max-width:480px){.gsay{top:calc(282px + env(safe-area-inset-top))}}
 .gscr{position:absolute;z-index:20;left:calc(12px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));bottom:calc(132px + env(safe-area-inset-bottom));width:min(450px,44vw);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(11,17,32,.95),rgba(6,10,20,.95));border:1px solid rgba(159,216,255,.35);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 40px rgba(120,200,255,.05);color:#e6eef8;overflow:hidden}
 .uni:not(.inflight) .gscr{top:calc(84px + env(safe-area-inset-top));bottom:calc(24px + env(safe-area-inset-bottom))}
-@media (max-width:640px){.gscr{left:8px;right:8px;width:auto;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;height:56vh}}
+@media (max-width:640px){.gscr{left:8px;right:calc(64px + env(safe-area-inset-right));width:auto;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;height:56vh}}
 .gscr header{display:flex;align-items:center;gap:2px;padding:4px 4px 0 8px;border-bottom:1px solid rgba(159,216,255,.18)}
 .gscr .gtab{background:none;border:0;border-bottom:2px solid transparent;color:#8fa4bf;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;padding:12px 10px 9px;cursor:pointer}
 .gscr .gtab[aria-selected=true]{color:#fff3d6;border-bottom-color:#9fd8ff}
@@ -330,10 +349,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <div class="gcharge" id="gcharge" hidden><i id="gcharge-fill" style="width:100%"></i></div>
 <p class="gchargel" id="gchargel" hidden>CHARGE</p>
 </div>
+<div class="gright">
+<button type="button" class="ubtn gexit" id="gexit" hidden aria-label="Stop flying">×</button>
 <button type="button" class="ubtn gradio" id="gradio" hidden>Radio</button>
 <button type="button" class="ubtn gsnd" id="gsnd" hidden aria-pressed="false">Sound: off</button>
+<button type="button" class="ubtn gscrbtn" id="gscrbtn" hidden aria-expanded="false">Screen</button>
+<button type="button" class="ubtn gtilt" id="gtilt" hidden aria-pressed="false">Tilt: off</button>
+</div>
 <div class="gpaper gcall" id="gcall" hidden aria-live="polite"></div>
-<button type="button" class="ubtn gexit" id="gexit" hidden aria-label="Stop flying">×</button>
 <p class="gsay" id="gsay" aria-live="polite" hidden></p>
 <p class="gwhisper" id="gwhisper" aria-live="polite" hidden></p>
 <div class="gthr" id="gthr" role="slider" tabindex="0" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" hidden><div class="gthr-fill" id="gthr-fill"></div><span class="gthr-lab" id="gthr-lab">35%</span><span class="gthr-hold">STOP</span></div>
@@ -344,7 +367,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 </div>
 <div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
 <div class="gfade" id="gfade" aria-live="polite"></div>
-<button type="button" class="ubtn gscrbtn" id="gscrbtn" hidden aria-expanded="false">Screen</button>
 <section class="gscr" id="gscr" hidden aria-label="The craft's screen">
   <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
   <div class="gscrb" id="gscrb"></div>
@@ -2091,6 +2113,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     if (keys.arrowleft || keys.a) turn = -1; if (keys.arrowright || keys.d) turn = 1;
     if (keys.arrowup) climb = 1; if (keys.arrowdown) climb = -1;
+    if (TILT.on && !C.joy && !turn && !climb) { turn = TILT.turn; climb = TILT.climb; }
     if (keys.w) setThrottle(C.throttle + 0.6 * dt); if (keys.s) setThrottle(C.throttle - 0.6 * dt);
     C.bank += (-(turn || look) * 0.6 - C.bank) * (1 - Math.exp(-dt * 5)); C.tilt += (climb * 0.22 - C.tilt) * (1 - Math.exp(-dt * 5));
     C.yaw += turn * 1.7 * dt;
@@ -2159,7 +2182,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     // docking: stop beside a star and the craft docks; any throttle, or Undock, leaves
     var spd = Math.hypot(C.v[0], C.v[1], C.v[2]);
     if (dock && !diving && (C.throttle >= 0.03 || dist2(dock.p, C.p) > (dock.wr + 0.09) * (dock.wr + 0.09))) undock(t);
-    if (!dock && !diving && near && t > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
+    if (!dock && !diving && near && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
     // the Archive: in a rescue it races you to the family's stars; otherwise it drifts, and turns towards you when you are near
     var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
     if (MIS && MIS.state === 'on') {
@@ -2245,18 +2268,18 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center';
     var lboxes = [];
     for (var li = 0; li < lbl.length && lboxes.length < 4; li++) {
-      var L0 = lbl[li]; if (L0[0] > 2.2) continue; var tw3 = cx.measureText(L0[3]).width, bx3 = [L0[1] - tw3 / 2 - 6, L0[2] - 14, L0[1] + tw3 / 2 + 6, L0[2] + 6];
+      var L0 = lbl[li]; if (L0[0] > 2.2) continue; var tw3 = cx.measureText(L0[3]).width, lx3 = Math.max(tw3 / 2 + 8, Math.min(W - tw3 / 2 - 8, L0[1])), bx3 = [lx3 - tw3 / 2 - 6, L0[2] - 14, lx3 + tw3 / 2 + 6, L0[2] + 6];
       if (bx3[1] < 90 || bx3[3] > H - 150 || lboxes.some(function (o) { return bx3[0] < o[2] && bx3[2] > o[0] && bx3[1] < o[3] && bx3[3] > o[1]; })) continue;
-      lboxes.push(bx3); cx.globalAlpha = Math.max(0.45, Math.min(0.95, 1.3 - L0[0] * 0.4)); cx.fillStyle = '#c8fff8'; cx.fillText(L0[3], L0[1], L0[2]);
+      lboxes.push(bx3); cx.globalAlpha = Math.max(0.45, Math.min(0.95, 1.3 - L0[0] * 0.4)); cx.fillStyle = '#c8fff8'; cx.fillText(L0[3], lx3, L0[2]);
     }
     named.sort(function (x, y) { return x[0] - y[0]; });
     cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center';
     var boxes = lboxes.slice(), nGiant = 0;   /* nearest first; a name that would overlap one already written is left out */
     for (var ni = 0; ni < named.length && nGiant < 5; ni++) {
-      var nmd = named[ni], txt = nmd[3].name + ' \u00b7 ' + fmtSize(nmd[3].size), tw2 = cx.measureText(txt).width, ly = Math.min(H - 110, nmd[2]);
-      var bx = [nmd[1] - tw2 / 2 - 6, ly - 14, nmd[1] + tw2 / 2 + 6, ly + 6];
+      var nmd = named[ni], txt = nmd[3].name + ' \u00b7 ' + fmtSize(nmd[3].size), tw2 = cx.measureText(txt).width, ly = Math.min(H - 110, nmd[2]), lx = Math.max(tw2 / 2 + 8, Math.min(W - tw2 / 2 - 8, nmd[1]));
+      var bx = [lx - tw2 / 2 - 6, ly - 14, lx + tw2 / 2 + 6, ly + 6];
       if (boxes.some(function (o) { return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) continue;
-      boxes.push(bx); nGiant++; cx.globalAlpha = Math.max(0.35, Math.min(0.9, 1.15 - nmd[0])); cx.fillStyle = '#e6dcc6'; cx.fillText(txt, nmd[1], ly);
+      boxes.push(bx); nGiant++; cx.globalAlpha = Math.max(0.35, Math.min(0.9, 1.15 - nmd[0])); cx.fillStyle = '#e6dcc6'; cx.fillText(txt, lx, ly);
     }
     cx.globalAlpha = 1;
     drawYours(t, VISS);
@@ -2287,7 +2310,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     // the name of the star you are passing
     if (dock) { var dq = proj(dock.p); if (dq) { var dr = Math.max(16, Math.min(H * 0.4, dock.wr * S / dq[2]) * 1.35); cx.globalAlpha = 0.7 + 0.2 * Math.sin(t * 3); cx.strokeStyle = '#9fd8ff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(dq[0], dq[1], dr, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; } }
-    if (near && near.mass < 3.5) { var nq = proj(near.p); if (nq && nq[0] > W * 0.15 && nq[0] < W * 0.85 && nq[1] > 130 && nq[1] < H - 160) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
+    if (near && near.mass < 3.5 && !(COURSE && COURSE.name === near.name)) { var nq = proj(near.p); if (nq && nq[0] > W * 0.15 && nq[0] < W * 0.85 && nq[1] > 130 && nq[1] < H - 160) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
     // the Archive
     var ap = proj(ARC.p);
     if (ap) {
@@ -2405,7 +2428,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var c = $('gcard'); if (c) c.hidden = true; syncSnd();
     lastT = 0; t0 = performance.now() / 1000; hudKey = ''; CAMS = null;
     var first = !load('flown', false);
-    $('gscrbtn').hidden = false; if (HANDLE) { computeMine(); loadYou(); }
+    $('gscrbtn').hidden = false; $('gtilt').hidden = !CAN_TILT; if (HANDLE) { computeMine(); loadYou(); }
     if (!resumed) logEntry('Took off.', '');
     presenceStart();
     if (resumed) { say('Back aboard, beside ' + resumed + '.', 'THE SIGNAL'); resumed = null; }
@@ -2419,7 +2442,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function stop(landOn, close) {
     hush();
     if (!flying) return;
-    dock = null; diving = null; $('gscrbtn').hidden = true; if (SCR.open) closeScreen(); SCR.closedFor = '';
+    dock = null; diving = null; $('gscrbtn').hidden = true; $('gtilt').hidden = true; if (TILT.on) tiltOff(); if (SCR.open) closeScreen(); SCR.closedFor = '';
     if (!landOn) presenceRelease();
     flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
@@ -2429,7 +2452,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   // ---- docking and going in: the craft dives into the star, the light fills the screen, and you come out among its moons ----
   var dock = null, undockT = 0, diving = null, lastDockLog = '';
-  function undock(t) { dock = null; undockT = (t || 0) + 1.5; hudKey = ''; SCR.closedFor = ''; if (SCR.open && SCR.tab === 'star') renderScreen(); }
+  function undock() { dock = null; undockT = performance.now() / 1000 + 1.5; hudKey = ''; SCR.closedFor = ''; if (SCR.open && SCR.tab === 'star') renderScreen(); }
   function veil(on, text, quick) { var v = $('gfade'); v.classList.toggle('quick', !!quick); v.textContent = text || ''; v.classList.toggle('on', !!on); }
   function goIn() {
     if (!dock || diving || !flying) return;
@@ -2719,7 +2742,45 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
   }
 
+  // ---- tilt to steer: the phone is the joypad. Turn it like a wheel to turn; tip its top edge toward you to climb, away to dive ----
+  /* read from gravity as the phone feels it, turned into the screen's own frame so it works upright or on its side; where you
+     hold it when you switch tilt on is level, and turning the phone round sets level again */
+  var TILT = { on: false, got: 0, calib: true, sgn: 1, r0: 0, p0: 0, dr: 0, dp: 0, turn: 0, climb: 0 };
+  function tiltFrame(g) {
+    var a = ((screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0)) * Math.PI / 180;
+    var x = g.x * TILT.sgn, y = g.y * TILT.sgn, z = g.z * TILT.sgn, sx = x * Math.cos(a) - y * Math.sin(a), sy = x * Math.sin(a) + y * Math.cos(a);
+    return { roll: Math.atan2(sx, sy), pitch: Math.atan2(z, Math.hypot(sx, sy)) };
+  }
+  function wrapA(v) { return Math.atan2(Math.sin(v), Math.cos(v)); }
+  function onMotion(e) {
+    var g = e.accelerationIncludingGravity; if (!TILT.on || !g || g.x == null || g.y == null || g.z == null) return;
+    TILT.got = Date.now();
+    if (TILT.calib) { TILT.sgn = g.z < -1.5 ? -1 : 1; var f0 = tiltFrame(g); TILT.r0 = f0.roll; TILT.p0 = f0.pitch; TILT.dr = TILT.dp = 0; TILT.calib = false; return; }
+    var f = tiltFrame(g), k = 0.25, R = 0.44, D = 0.05;   /* full deflection at about 25 degrees, a dead zone of about 3 */
+    TILT.dr += (wrapA(f.roll - TILT.r0) - TILT.dr) * k; TILT.dp += (wrapA(f.pitch - TILT.p0) - TILT.dp) * k;
+    var shape = function (v) { var a = Math.abs(v); return a < D ? 0 : Math.sign(v) * Math.min(1, (a - D) / (R - D)); };
+    TILT.turn = shape(-TILT.dr); TILT.climb = shape(TILT.dp);
+  }
+  function tiltOn() {
+    var go = function () {
+      TILT.on = true; TILT.calib = true; TILT.got = 0; window.addEventListener('devicemotion', onMotion);
+      $('gtilt').textContent = 'Tilt: on'; $('gtilt').setAttribute('aria-pressed', 'true');
+      say('Wherever you hold it now is level. Turn the phone like a wheel to turn; tip the top toward you to climb.', 'TILT');
+      setTimeout(function () { if (TILT.on && !TILT.got) { tiltOff(); say('No tilt is reaching the page. Allow motion sensors for this site in the browser\u2019s settings, then try again.', 'TILT'); } }, 1800);
+    };
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function')
+      DeviceMotionEvent.requestPermission().then(function (st) { if (st === 'denied') say('Tilt needs the phone\u2019s permission to read its motion: allow motion sensors for this site in the browser\u2019s settings.', 'TILT'); else go(); }, function () { go(); });
+    else go();
+  }
+  function tiltOff() { TILT.on = false; TILT.turn = TILT.climb = 0; window.removeEventListener('devicemotion', onMotion); $('gtilt').textContent = 'Tilt: off'; $('gtilt').setAttribute('aria-pressed', 'false'); }
+  $('gtilt').addEventListener('click', function () { if (TILT.on) tiltOff(); else tiltOn(); });
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', function () { if (TILT.on) { TILT.calib = true; say('Turned round: level is set again.', 'TILT'); } });
+  else window.addEventListener('orientationchange', function () { if (TILT.on) TILT.calib = true; });
+  var CAN_TILT = typeof window.DeviceMotionEvent !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+
   window.theSignal = {
+    tilt: function () { return { on: TILT.on, turn: TILT.turn, climb: TILT.climb, calib: TILT.calib }; },
+    tiltFeed: function (x, y, z) { onMotion({ accelerationIncludingGravity: { x: x, y: y, z: z } }); },
     screen: function (tab) { openScreen(tab || 'kept'); },
     scr: function () { return { open: SCR.open, tab: SCR.tab, name: SCR.name, path: SCR.path.slice(), loaded: !!SCR.json, handle: HANDLE, mine: Object.keys(MINE).length, home: HOME ? HOME.name : '', course: COURSE ? COURSE.name : '', craft: SHIP ? { id: SHIP.id, slot: SHIP.slot, handle: SHIP.handle } : null }; },
     docked: function () { return docked ? docked.name : ''; },
