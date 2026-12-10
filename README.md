@@ -15,6 +15,11 @@ the beach too, at `spine:life-work` 8. It is not copied here.
   page with a game laid over it that reads the universe only through `window.theUniverse`: Signal, the flight (a
   craft, rescues on the radio, the Archive, docking, the craft's screen to read a block, flying as a handle, the
   craft's log and presence on the beach), and the keeper's telling.
+  The radio's first call is the house: this site is a block on the beach (`spine:life-work`), so in the sky it is a star,
+  and its five places (`spine:life-work` 3.1 to 3.5) circle it as lamps, Within at the centre. You fly in from the outside,
+  stop beside each lamp to read its name and line live from the beach, open its room on the site, and end at Within with
+  Say hello. No words of the site are kept in the page. Its check plays offline on the nonsense words:
+  `node tests/the-approach/house.js --url http://127.0.0.1:8770/the-approach/`.
   `the-approach-film.html` is the film's page, carried the same way to `/the-approach/film/`. It reads
   `film:the-approach` live in the reader's browser; its plan is on the beach at `film:the-approach` 6.5. Its parts
   stay in `/the-approach/` (below).
