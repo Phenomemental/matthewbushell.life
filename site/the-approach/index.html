@@ -1959,6 +1959,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   function closePanel() { var p = $('gcall'); p.hidden = true; p.textContent = ''; }
   function offerCall() {
+    if (houseOffer(false)) return;
     if (maraOffer(false)) return;
     MIS = pickMission();
     if (!MIS) { say('The radio is quiet. Every family is lit.', 'THE RADIO'); return; }
@@ -2201,7 +2202,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     // docking: stop beside a star and the craft docks; any throttle, or Undock, leaves
     var spd = Math.hypot(C.v[0], C.v[1], C.v[2]);
     if (dock && !diving && (C.throttle >= 0.03 || dist2(dock.p, C.p) > (dock.wr + 0.09) * (dock.wr + 0.09))) undock(t);
-    if (!dock && !diving && near && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (maraArrive(near) || (PLAY && PLAY.on)) {} else if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
+    if (!dock && !diving && near && !houseClose() && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (maraArrive(near) || (PLAY && PLAY.on)) {} else if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
     // the Archive: in a rescue it races you to the family's stars; otherwise it drifts, and turns towards you when you are near
     var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
     if (MIS && MIS.state === 'on') {
@@ -2225,6 +2226,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     if (al < 0.4 && t - arcSaid > 25 && !(MIS && MIS.state === 'on')) { arcSaid = t; say('Something dark is moving through the stars. Keep clear of it.'); }
     C.slowT -= dt;
+    houseStep(spd, dt);
   }
 
   // ---- drawing ----
@@ -2306,6 +2308,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     cx.globalAlpha = 1;
     drawYours(t, VISS);
+    drawHouse(t);
     // a rescue: rings on the family's stars, and a gold arrow to the nearest one still open
     if (MIS && MIS.state === 'on') {
       var best = null, bd = 1e9;
@@ -2455,6 +2458,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     $('gscrbtn').hidden = false; $('gtilt').hidden = !CAN_TILT; if (HANDLE) { computeMine(); loadYou(); }
     if (!resumed) logEntry('Took off.', '');
     if (maraWaiting() && !MCH) chase(MSTATE.stop, false);
+    houseWake();
     presenceStart();
     if (resumed) { say('Back aboard, beside ' + resumed + '.', 'THE SIGNAL'); resumed = null; }
     else if (first) { save('flown', true); say(matchMedia('(pointer: coarse)').matches ? 'Drag to steer. Slide the throttle on the right to go faster, or all the way down to stop. Fly through a star to light it.' : 'Arrows steer. W goes faster, S slows down, Space stops. Fly through a star to light it.', 'YOU ARE THE SIGNAL'); }
@@ -2512,7 +2516,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }, 300);
   var resumed = null;
   $('gflyb').addEventListener('click', start);
-  $('gradio').addEventListener('click', function () { if (maraOffer(true)) return; if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
+  $('gradio').addEventListener('click', function () { if (houseOffer(true)) return; if (maraOffer(true)) return; if (MIS && MIS.state === 'on') { say(openTargets().length + ' stars of the ' + MIS.key + ' family still to save. Follow the gold arrow.', 'RESCUE ' + MIS.n); return; } closePanel(); offerCall(); });
   $('gexit').addEventListener('click', function () { docked = null; U.backTo(''); if (flying) logEntry('Landed.', ''); stop(); });
 
   function syncSnd() { var on = !!U.state().sound, b = $('gsnd'); b.textContent = on ? 'Sound: on' : 'Sound: off'; b.setAttribute('aria-pressed', String(on)); }
@@ -2947,6 +2951,129 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     b.appendChild(mk('p', 'gdim', 'From the film The Approach, which plays whole at /the-approach/film/.'));
   }
 
+  // ==== The five places: Matthew's house, flown. His site is a block on the beach (spine:life-work), so in this sky it is a star;
+  //      its five places (spine:life-work 3.1 to 3.5) circle it as small lamps, one inside another, Within at the centre. The first
+  //      call on the radio is to fly in to it from the outside, place by place, and meet who lives there. The words are read live from
+  //      the beach, each place's name and its line, and none is kept in this page; each place opens its own room on the site. ====
+  var HOUSE_BLOCK = 'spine:life-work', HOUSE_ORDER = [4, 3, 2, 1, 5], HOUSE_RING = { 5: 0, 1: 1, 2: 2, 3: 3, 4: 4 };
+  var HSTATE = load('house', null) || { at: 0, declined: 0 };
+  var HOUSE = null, HCH = null, HREAD = null, HROOT = PARTS.replace(/\/the-approach\/?$/, '');
+  function hText(n) { var g = 0; while (n && typeof n === 'object' && g++ < 12) n = n._; return typeof n === 'string' ? n.replace(/\s+/g, ' ').trim() : ''; }
+  function hIsAddr(s) { return /^[\d.;,\s]+$/.test(s); }
+  /* the place's name: its own (the underscore), or where that names the place's way of being (the fifth, 'Each in the other') the
+     word it gives at its 9; the room it opens is the page the house's page map (7.1) gives that name, else the name itself */
+  function readHouse() {
+    if (HREAD) return HREAD;
+    HREAD = U.block(HOUSE_BLOCK).then(function (r) {
+      var j = r && r.json; if (!j || r.sealed || !j['3']) return null;
+      var pages = {}, pm = j['7'] && j['7']['1'];
+      if (pm && typeof pm === 'object') for (var k = 1; k <= 9; k++) { var ln = hText(pm[k]), m = /^([^,]+),\s*(\/[^:;\s]*)/.exec(ln); if (m) pages[m[1].trim().toLowerCase()] = m[2]; }
+      var places = [];
+      HOUSE_ORDER.forEach(function (i) {
+        var n = j['3'][i]; if (!n || typeof n !== 'object') return;
+        var own = hText(n), nine = hText(n['9']), name = (i === 5 && nine && !hIsAddr(nine) && nine.split(' ').length <= 3) ? nine : own;
+        if (!name) return;
+        places.push({ i: i, name: name, ord: hText(n['1']), line: hText(n['2']), path: pages[name.toLowerCase()] || '', ring: HOUSE_RING[i] });
+      });
+      return places.length ? places : null;
+    }, function () { return null; });
+    return HREAD;
+  }
+  /* where the lamps stand: rings round the star, Within nearest, each a little further out, turned so no two in a row line up */
+  function placeHouse(places) {
+    var st = BY[HOUSE_BLOCK]; if (!st || !places) return null;
+    var c = st.p, base = hh2(HOUSE_BLOCK);
+    places.forEach(function (pl) { var r = st.wr + 0.08 + pl.ring * 0.055, a = base + pl.ring * 2.4; pl.r = r; pl.p = [c[0] + r * Math.cos(a), c[1] + (pl.ring - 2) * 0.008, c[2] + r * Math.sin(a)]; pl.wr = 0.008; });
+    return { star: st, places: places };
+  }
+  function hh2(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) / 4294967295) * 6.283; }
+  function houseNext() { return HOUSE ? HOUSE.places[HSTATE.at] || null : null; }
+  /* read and placed as the craft takes off; a house under way when the craft last landed is taken up again */
+  function houseWake() {
+    if (HSTATE.done) return;
+    readHouse().then(function (pl) { if (!pl) return; if (!HOUSE) HOUSE = placeHouse(pl); if (HOUSE && HSTATE.going && !HCH) { HCH = houseNext(); hudKey = ''; } });
+  }
+  /* the radio's first turn: the house, until it is met; while it is under way the radio says where the next lamp is */
+  var hRemind = 0;
+  function houseOffer(fromButton) {
+    if (HSTATE.done || !BY[HOUSE_BLOCK]) return false;
+    if (MIS && MIS.state === 'on') return false;
+    if (!HOUSE) return false;
+    if (HCH) { if (fromButton && Date.now() - hRemind < 30000) return false; hRemind = Date.now(); say('The next lamp is ' + HCH.name + '. Follow the warm arrow, and stop beside it.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + HOUSE.places.length); return true; }
+    if (HSTATE.declined && Date.now() - HSTATE.declined < 600000 && !fromButton) return false;
+    houseCall(); return true;
+  }
+  function houseCall() {
+    closePanel();
+    panel('The radio · a house with its lamps lit', ['A house on the beach has its lamps lit: five places, one inside another.', 'Someone lives here. Fly in from the outside, and meet them.'],
+      [{ id: 'gcall-house', text: 'Fly to the house', yes: true, go: houseBegin }, { id: 'gcall-skip', text: 'Just fly', go: function () { HSTATE.declined = Date.now(); saveH(); closePanel(); hush(); } }], radioFoot());
+    sfx('call'); speak(['Keeper to Signal. A house with its lamps lit. Five places, one inside another. Fly in from the outside.'], 900);
+  }
+  function saveH() { save('house', HSTATE); }
+  function houseBegin() {
+    closePanel(); hush(); HSTATE.declined = 0; HSTATE.going = 1; saveH();
+    HCH = houseNext(); hudKey = '';
+    if (!HCH) return;
+    logEntry('Set out for the house: five places, from the outside in.', HOUSE_BLOCK);
+    say(HCH.name + ' first, the outermost. Follow the warm arrow, and stop beside it.', 'THE HOUSE · 1 OF ' + HOUSE.places.length);
+  }
+  /* close enough to a lamp to dock at it: within its reach, and the craft stopped, as docking always asks */
+  /* (and while the craft is still beside the lamp it last docked at, no star nearby takes the dock from it) */
+  var HAT = null, hArrived = '';
+  function hBeside(pl) { return !!(pl && Math.sqrt(dist2(pl.p, C.p)) - pl.wr < 0.05); }
+  function houseClose() { return hBeside(HCH) || hBeside(HAT); }
+  function houseStep(spd, dt) {
+    if (HAT && !hBeside(HAT)) HAT = null;
+    if (!HCH || !flying) return;
+    /* while you are visiting, the Archive keeps away from the house: it is a welcome, not a race */
+    var hc = HOUSE.star.p, ah = [ARC.p[0] - hc[0], ARC.p[1] - hc[1], ARC.p[2] - hc[2]], ahl = Math.hypot(ah[0], ah[1], ah[2]) || 1e-4;
+    if (ahl < 0.5) for (var k = 0; k < 3; k++) ARC.p[k] += ah[k] / ahl * 0.12 * dt;
+    if (hBeside(HCH) && spd < 0.05 && C.throttle < 0.03) { if (hArrived !== HCH.name) { hArrived = HCH.name; houseArrive(HCH); } }
+    else if (!hBeside(HCH)) hArrived = '';
+  }
+  function houseArrive(pl) {
+    sfx('dock'); setThrottle(0); HAT = pl;
+    var n = HOUSE.places.length, k = HOUSE.places.indexOf(pl) + 1, last = k >= n;
+    HSTATE.at = k; if (last) { HSTATE.done = Date.now(); HSTATE.going = 0; } saveH();
+    HCH = last ? null : houseNext(); hudKey = '';
+    logEntry('Met ' + pl.name + (pl.ord ? ', ' + pl.ord.toLowerCase() : '') + ', in the house.', HOUSE_BLOCK, '3.' + pl.i);
+    var lines = [pl.name]; if (pl.line) lines.push(pl.line);
+    var room = { id: 'gcall-room', text: 'Open this room', go: function () { window.open(HROOT + (pl.path || ('/' + pl.name.toLowerCase())), '_blank', 'noopener'); } };
+    var on = last ? { id: 'gcall-hello', text: 'Say hello', yes: true, go: function () { window.open(HROOT + '/hello', '_blank', 'noopener'); } }
+                  : { id: 'gcall-on', text: 'Fly on', yes: true, go: function () { closePanel(); hush(); if (HCH) say('Inward: ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + n); } };
+    var btns = last ? [on, room, { id: 'gcall-done', text: 'Fly on', go: houseDone }] : [on, room];
+    panel('The house · ' + (pl.ord || ('place ' + k)), lines, btns, null);
+    speak([pl.name + '.', pl.line || ''], 500);
+  }
+  function houseDone() {
+    closePanel(); hush();
+    say('You met the house, all five places. The radio has more for you.', 'THE HOUSE');
+    setTimeout(function () { if (flying && $('gcall').hidden && !(MIS && MIS.state === 'on')) offerCall(); }, CALM ? 1500 : 4200);
+  }
+  /* drawn in the sky: the rings the places keep round the star when you are near, each place a lamp, the met ones lit warm, and a
+     warm arrow to the next while the house is under way */
+  function drawHouse(t) {
+    if (!HOUSE) return;
+    var c = HOUSE.star.p, dh = Math.sqrt(dist2(c, C.p)), show = HCH || dh < 0.9;
+    if (!show) return;
+    var near = Math.max(0, Math.min(1, (0.9 - dh) / 0.5));
+    cx.lineWidth = 1;
+    HOUSE.places.forEach(function (pl, idx) {
+      if (near > 0) {
+        cx.globalAlpha = 0.12 + 0.18 * near; cx.strokeStyle = '#ffcf9e'; cx.beginPath(); var pen = false;
+        for (var s = 0; s <= 48; s++) { var a = s / 48 * 6.283, q = proj([c[0] + pl.r * Math.cos(a), pl.p[1], c[2] + pl.r * Math.sin(a)]); if (!q) { pen = false; continue; } if (pen) cx.lineTo(q[0], q[1]); else { cx.moveTo(q[0], q[1]); pen = true; } }
+        cx.stroke();
+      }
+      var q2 = proj(pl.p); if (!q2) return;
+      var met = idx < HSTATE.at, target = HCH === pl, rad = Math.max(2.5, Math.min(26, 0.0026 * H / q2[2]));
+      cx.globalAlpha = met ? 0.95 : target ? 0.85 : 0.45; cx.drawImage(met ? SP.gold : SP.lit, q2[0] - rad * 2, q2[1] - rad * 2, rad * 4, rad * 4);
+      if (target) { cx.globalAlpha = 0.85; cx.strokeStyle = '#ffb48a'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(q2[0], q2[1], rad * 1.8 + 6 + 2 * Math.sin(t * 3), 0, 6.283); cx.stroke(); cx.lineWidth = 1; }
+      if (q2[2] < 0.6 || target) { cx.globalAlpha = target ? 0.95 : 0.7; cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffe2c4'; cx.fillText(pl.name.toUpperCase(), q2[0], q2[1] - rad * 1.8 - 12); }
+    });
+    if (HCH) edgeArrow(HCH.p, '#ffb48a');
+    cx.globalAlpha = 1;
+  }
+
   // ---- tilt to steer: the phone is the joypad. Turn it like a wheel to turn; tip its top edge toward you to climb, away to dive ----
   /* read from gravity as the phone feels it, turned into the screen's own frame so it works upright or on its side; where you
      hold it when you switch tilt on is level, and turning the phone round sets level again */
@@ -2984,6 +3111,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   var CAN_TILT = typeof window.DeviceMotionEvent !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 
   window.theSignal = {
+    house: function () { return { ready: !!HOUSE, at: HSTATE.at, done: !!HSTATE.done, going: !!HSTATE.going, next: HCH ? HCH.name : '', places: HOUSE ? HOUSE.places.map(function (pl) { return pl.name + ' ' + (pl.path || '') + ' | ' + pl.line; }) : [], close: houseClose() }; },
+    houseNear: function (k) { if (!HOUSE) return false; var pl = HOUSE.places[k == null ? HSTATE.at : k]; if (!pl) return false; C.p = [pl.p[0] + 0.03, pl.p[1], pl.p[2]]; C.v = [0, 0, 0]; return true; },
     mara: function () { return { stop: MSTATE.stop, chase: MCH ? MCH.star.name : '', lost: !!(MCH && MCH.lost), noisy: MSTATE.noisy, playing: PLAY && PLAY.on ? PLAY.i : -1, digits: MCH ? bornOf(MCH.star).addr : '' }; },
     tilt: function () { return { on: TILT.on, turn: TILT.turn, climb: TILT.climb, calib: TILT.calib }; },
     tiltFeed: function (x, y, z) { onMotion({ accelerationIncludingGravity: { x: x, y: y, z: z } }); },
