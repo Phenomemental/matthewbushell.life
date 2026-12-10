@@ -209,6 +209,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   .uni.gscropen .gdock{left:calc(min(460px,50vw) + 18px)}
   .uni.gscropen .gsay{left:calc(min(460px,50vw) + 18px);right:64px}
 }
+.gshow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px;font-size:18px;color:#f1ebdd;cursor:pointer}.gshow small{display:block;font-size:14px;font-style:italic;opacity:.75}.gscr .gshow input{flex:0 0 22px;width:22px;height:22px;min-width:0;margin:0;padding:0;accent-color:#ff8aa6}.gscr .gshow>span{flex:1 1 auto}
 .gscrbtn{position:absolute;z-index:12;top:calc(172px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
 @media (max-width:480px){.gsay{top:calc(282px + env(safe-area-inset-top))}}
 .gscr{position:absolute;z-index:20;left:calc(12px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));bottom:calc(132px + env(safe-area-inset-bottom));width:min(450px,44vw);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(11,17,32,.95),rgba(6,10,20,.95));border:1px solid rgba(159,216,255,.35);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 40px rgba(120,200,255,.05);color:#e6eef8;overflow:hidden}
@@ -382,7 +383,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
 <div class="gfade" id="gfade" aria-live="polite"></div>
 <section class="gscr" id="gscr" hidden aria-label="The craft's screen">
-  <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="mara">MARA</button><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
+  <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="mara">MARA</button><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gtab" role="tab" data-tab="show">SHOW</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
   <div class="gscrb" id="gscrb"></div>
 </section>
 <section class="gscreen" id="gintro" hidden>
@@ -1619,6 +1620,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     scrub: function (x) { if (RP) { RP.playing = false; rpSet(x); } },
     pretendBorn: function (name) { var j = JSON.parse(JSON.stringify(index)); j.now = { iso: new Date(serverNow()).toISOString() }; j.blocks.push(name); j.touched[name] = j.born[name] = j.now.iso; j.bytes[name] = 1200; applyIndex(j); },
     show: function () { return { open: !elShow.hidden, on: JSON.parse(JSON.stringify(SHOW)) }; },
+    prefs: function () { return SHOW; },   /* the flight reads the same Show switches, live */
+    setShow: function (k, v) { if (!(k in SHOW)) return; SHOW[k] = !!v; touchT = now(); try { localStorage.setItem('universe.show', JSON.stringify(SHOW)); } catch (err) { /* not kept, no matter */ } if (k === 'present') placePresence(); },
     pretend: function (touched, present) { if (touched) { var j = JSON.parse(JSON.stringify(index)); j.now = { iso: new Date(serverNow()).toISOString() }; touched.forEach(function (n) { j.touched[n] = j.now.iso; }); applyIndex(j); } if (present) { PRES_RAW = present.map(function (p) { return { who: p.who, at: p.at, when: serverNow() - (p.minutes || 0) * 60000 }; }); placePresence(); } },
     star: function (name) { basis(); var s = starOf(name), q = s && oproj(s.p); return q ? { x: q[0], y: q[1], z: q[2] } : null; },
     look: function (name) { var s = starOf(name); if (s) { orb.tgt = s.p.slice(); orb.dist = 1.2; BAS = null; } return !!s; },
@@ -2248,7 +2251,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       cx.beginPath(); cx.moveTo(a[0], a[1]); cx.lineTo(b[0], b[1]); cx.stroke();
     }
     // the stars, at their true sizes, far to near; the giants with a bright core, a wide halo and their names
-    var VISS = [], named = [];
+    var VISS = [], named = [], SH = U.prefs ? U.prefs() : {};   /* the Show switches hold in flight too */
     for (var j = 0; j < STARS.length; j++) {
       var s = STARS[j], q = proj(s.p); if (!q) continue;
       var big = s.mass >= 3.5, r = Math.max(0.9, Math.min(big ? H * 0.45 : 46, s.wr * S / q[2] * (lit[s.name] ? 1.15 : 1)));
@@ -2258,7 +2261,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     VISS.sort(function (x, y) { return y[0] - x[0]; });
     for (var vi = 0; vi < VISS.length; vi++) {
       var j2 = VISS[vi][1], s2 = STARS[j2], q2 = VISS[vi][2], r2 = VISS[vi][3];
-      var on2 = lit[s2.name], fresh = NEW[s2.name], tk = taken[s2.name];
+      var on2 = lit[s2.name], fresh = SH.born !== false && NEW[s2.name], tk = taken[s2.name];
       var al = Math.max(0.12, Math.min(1, 0.28 / q2[2])) * (fresh ? 0.75 + 0.25 * Math.sin(t * 5 + j2) : 1);
       if (q2[2] < s2.wr * 4) al *= Math.max(0.08, q2[2] / (s2.wr * 4));   /* inside a giant's glow: it thins, so you can see out */
       if (s2.mass >= 3.5) {
@@ -2274,7 +2277,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     // where the beach is being written: a beam of light rising from each star written this hour, brighter the newer; who wrote it, and when
     var lnow = LIVE.now || Date.now(), lbl = [];
-    LIVE.written.forEach(function (w) {
+    if (SH.ripples !== false) LIVE.written.forEach(function (w) {
       var st = BY[w.name]; if (!st) return; var k = Math.max(0, 1 - (lnow - w.when) / 3600000);
       var a = proj(st.p), b = proj([st.p[0], st.p[1] + 0.06 + 0.1 * k, st.p[2]]); if (!a || !b) return;
       var lg = cx.createLinearGradient(a[0], a[1], b[0], b[1]); lg.addColorStop(0, 'rgba(120,235,225,' + (0.3 + 0.6 * k).toFixed(2) + ')'); lg.addColorStop(1, 'rgba(120,235,225,0)');
@@ -2283,7 +2286,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       cx.globalAlpha = 0.35 + 0.5 * k; cx.strokeStyle = '#78ebe1'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(a[0], a[1], pr, 0, 6.283); cx.stroke();
       lbl.push([a[2], a[0], a[1] + pr + 18, (w.who ? w.who + ' wrote ' : 'written: ') + w.name + ' \u00b7 ' + agoTxt(lnow - w.when)]);
     });
-    LIVE.present.forEach(function (pp) {   /* an agent that has said it is here: a small light at its star */
+    if (SH.present !== false) LIVE.present.forEach(function (pp) {   /* an agent that has said it is here: a small light at its star */
       if (pp.wrote || (HANDLE && pp.who === HANDLE)) return; var st = BY[pp.at]; if (!st) return; var a = proj(st.p); if (!a) return;
       cx.globalAlpha = 0.85; cx.fillStyle = '#78ebe1'; cx.beginPath(); cx.moveTo(a[0], a[1] - 18); cx.lineTo(a[0] + 5, a[1] - 12); cx.lineTo(a[0], a[1] - 6); cx.lineTo(a[0] - 5, a[1] - 12); cx.closePath(); cx.fill();
       lbl.push([a[2], a[0], a[1] + 18, pp.who + ' is here \u00b7 ' + agoTxt(lnow - pp.when)]);
@@ -2299,7 +2302,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     named.sort(function (x, y) { return x[0] - y[0]; });
     cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center';
     var boxes = lboxes.slice(), nGiant = 0;   /* nearest first; a name that would overlap one already written is left out */
-    for (var ni = 0; ni < named.length && nGiant < 5; ni++) {
+    for (var ni = 0; ni < named.length && nGiant < 5 && SH.names !== false; ni++) {
       var nmd = named[ni], txt = nmd[3].name + ' \u00b7 ' + fmtSize(nmd[3].size), tw2 = cx.measureText(txt).width, ly = Math.min(H - 110, nmd[2]), lx = Math.max(tw2 / 2 + 8, Math.min(W - tw2 / 2 - 8, nmd[1]));
       var bx = [lx - tw2 / 2 - 6, ly - 14, lx + tw2 / 2 + 6, ly + 6];
       if (boxes.some(function (o) { return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) continue;
@@ -2335,7 +2338,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     }
     // the name of the star you are passing
     if (dock) { var dq = proj(dock.p); if (dq) { var dr = Math.max(16, Math.min(H * 0.4, dock.wr * S / dq[2]) * 1.35); cx.globalAlpha = 0.7 + 0.2 * Math.sin(t * 3); cx.strokeStyle = '#9fd8ff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(dq[0], dq[1], dr, 0, 6.283); cx.stroke(); cx.globalAlpha = 1; } }
-    if (near && near.mass < 3.5 && !(COURSE && COURSE.name === near.name)) { var nq = proj(near.p); if (nq && nq[0] > W * 0.15 && nq[0] < W * 0.85 && nq[1] > 130 && nq[1] < H - 160) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
+    if (SH.names !== false && near && near.mass < 3.5 && !(COURSE && COURSE.name === near.name)) { var nq = proj(near.p); if (nq && nq[0] > W * 0.15 && nq[0] < W * 0.85 && nq[1] > 130 && nq[1] < H - 160) { cx.font = '500 13px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(205,215,240,.85)'; cx.fillText(near.name, nq[0], nq[1] - 14); } }
     // the Archive
     var ap = proj(ARC.p);
     if (ap) {
@@ -2555,7 +2558,18 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (SCR.tab === 'mara' && PLAY && PLAY.on && b.contains(MBOX)) return;
     if (SCR.tab !== 'mara' && PLAY && PLAY.on) endPlay(true);
     b.textContent = ''; b.scrollTop = 0;
-    ({ star: renderStar, kept: renderKept, you: renderYou, log: renderLog, mara: renderMara })[SCR.tab](b);
+    ({ star: renderStar, kept: renderKept, you: renderYou, log: renderLog, mara: renderMara, show: renderShow })[SCR.tab](b);
+  }
+  // -- SHOW: the same switches as the sky's Show, for what is drawn while flying --
+  function renderShow(b) {
+    var on = U.prefs ? U.prefs() : {};
+    b.appendChild(mk('p', 'gdim', 'What is drawn over the stars while you fly. Fewer things, an easier flight.'));
+    [['names', 'Names', 'on the stars nearest you'], ['ripples', 'Being written', 'beams and who wrote, on stars written in the last hour'], ['present', 'Who is present', 'a small light where someone is here'], ['born', 'Newly born', 'a flicker on stars that arrived in the last day']].forEach(function (o) {
+      var l = mk('label', 'gshow'), i = document.createElement('input'), t = mk('span', '', o[1]);
+      i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.checked = on[o[0]] !== false;
+      i.addEventListener('change', function () { if (U.setShow) U.setShow(o[0], i.checked); });
+      t.appendChild(mk('small', '', o[2])); l.appendChild(i); l.appendChild(t); b.appendChild(l);
+    });
   }
   // -- STAR: the block, a place at a time; its places within as numbered moons --
   function renderStar(b) {
