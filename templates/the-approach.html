@@ -209,18 +209,19 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   .uni.gscropen .gdock{left:calc(min(460px,50vw) + 18px)}
   .uni.gscropen .gsay{left:calc(min(460px,50vw) + 18px);right:64px}
 }
-.gshow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px;font-size:18px;color:#f1ebdd;cursor:pointer}.gshow small{display:block;font-size:14px;font-style:italic;opacity:.75}.gscr .gshow input{flex:0 0 22px;width:22px;height:22px;min-width:0;margin:0;padding:0;accent-color:#ff8aa6}.gscr .gshow>span{flex:1 1 auto}
+.gshow{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 6px;font-size:18px;color:#f1ebdd;cursor:pointer}.gshow small{display:block;font-size:14px;font-style:italic;opacity:.75}.gscrb .ghouse{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid rgba(159,216,255,.14)}.gscrb .ghouse>div{flex:1 1 auto;min-width:0}.gscrb .ghouse b{display:block;font:500 20px/1.2 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#ffe2c4}.gscrb .ghouse small{display:block;margin-top:2px;font:15px/1.35 "Cormorant Garamond","EB Garamond",Georgia,serif;color:#d6ccba}.gscrb .ghouse .ubtn{flex:none;min-height:44px;padding:0 13px}
+.gscr .gshow input{flex:0 0 22px;width:22px;height:22px;min-width:0;margin:0;padding:0;accent-color:#ff8aa6}.gscr .gshow>span{flex:1 1 auto}
 .gscrbtn{position:absolute;z-index:12;top:calc(172px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
 @media (max-width:480px){.gsay{top:calc(282px + env(safe-area-inset-top))}}
 .gscr{position:absolute;z-index:20;left:calc(12px + env(safe-area-inset-left));top:calc(118px + env(safe-area-inset-top));bottom:calc(132px + env(safe-area-inset-bottom));width:min(450px,44vw);display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(11,17,32,.95),rgba(6,10,20,.95));border:1px solid rgba(159,216,255,.35);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 0 40px rgba(120,200,255,.05);color:#e6eef8;overflow:hidden}
 .uni:not(.inflight) .gscr{top:calc(84px + env(safe-area-inset-top));bottom:calc(24px + env(safe-area-inset-bottom))}
 @media (max-width:640px){.gscr{left:8px;right:calc(64px + env(safe-area-inset-right));width:auto;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;height:56vh}}
-.gscr header{display:flex;align-items:center;gap:2px;padding:4px 4px 0 8px;border-bottom:1px solid rgba(159,216,255,.18)}
-.gscr .gtab{background:none;border:0;border-bottom:2px solid transparent;color:#8fa4bf;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;padding:12px 10px 9px;cursor:pointer}
+.gscr header{display:flex;align-items:center;gap:2px;padding:4px 4px 0 8px;border-bottom:1px solid rgba(159,216,255,.18)}.gscr .gtabs{display:flex;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.gscr .gtabs::-webkit-scrollbar{display:none}
+.gscr .gtab{flex:none;background:none;border:0;border-bottom:2px solid transparent;color:#8fa4bf;font:500 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;padding:12px 10px 9px;cursor:pointer}
 @media (max-width:480px){.gscr .gtab{padding:12px 7px 9px;letter-spacing:.08em}}
-.gscr .gtab[data-tab=mara]{color:#ffd27a}
+.gscr .gtab[data-tab=mara]{color:#ffd27a}.gscr .gtab[data-tab=house]{color:#ffcf9e}
 .gscr .gtab[aria-selected=true]{color:#fff3d6;border-bottom-color:#9fd8ff}
-.gscr .gx{margin-left:auto;background:none;border:0;color:#cdbf9f;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer}
+.gscr .gx{flex:none;margin-left:auto;background:none;border:0;color:#cdbf9f;font-size:26px;line-height:1;width:44px;height:44px;cursor:pointer}
 .gscrb{flex:1;overflow:auto;padding:14px 16px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .gscrb h3{margin:0 0 3px;font:500 14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#9fd8ff;overflow-wrap:anywhere}
 .gscrb .gmeta{margin:0 0 12px;font:500 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#7f93ad}
@@ -375,15 +376,15 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <p class="gsay" id="gsay" aria-live="polite" hidden></p>
 <p class="gwhisper" id="gwhisper" aria-live="polite" hidden></p>
 <div class="gthr" id="gthr" role="slider" tabindex="0" aria-label="Throttle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="35" hidden><div class="gthr-fill" id="gthr-fill"></div><span class="gthr-lab" id="gthr-lab">35%</span><span class="gthr-hold">STOP</span></div>
-<p class="gkeys" id="gkeys" hidden><span><b>W</b>faster</span><span><b>S</b>slower</span><span><b>1</b>&ndash;<b>9</b>set speed</span><span><b>Space</b>stop</span><br><span><b>&larr;</b><b>&rarr;</b>turn</span><span><b>&uarr;</b><b>&darr;</b>climb, dive</span><span><b>Enter</b>go in, when docked</span><span><b>Esc</b>leave</span></p>
+<p class="gkeys" id="gkeys" hidden><span><b>W</b>faster</span><span><b>S</b>slower</span><span><b>1</b>&ndash;<b>9</b>set speed</span><span><b>Space</b>stop</span><br><span><b>&larr;</b><b>&rarr;</b>turn</span><span><b>&uarr;</b><b>&darr;</b>climb, dive</span><span><b>Enter</b>dock, then go in</span><span><b>Esc</b>leave</span></p>
 <div class="gpad" id="gpad" hidden>
   <button type="button" class="ubtn gland" id="gland" hidden>Go in</button>
   <span></span>
 </div>
-<div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
+<div class="gdock" id="gdock" hidden><div><p class="gdockt"><small id="gdocks">BESIDE</small><span id="gdockn"></span></p><button type="button" class="ubtn gyes" id="gdockhere" hidden>Dock</button><button type="button" class="ubtn gyes" id="gdockin" hidden>Go in</button><button type="button" class="ubtn" id="gdockout" hidden>Undock</button></div></div>
 <div class="gfade" id="gfade" aria-live="polite"></div>
 <section class="gscr" id="gscr" hidden aria-label="The craft's screen">
-  <header role="tablist"><button type="button" class="gtab" role="tab" data-tab="mara">MARA</button><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gtab" role="tab" data-tab="show">SHOW</button><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
+  <header><div class="gtabs" role="tablist"><button type="button" class="gtab" role="tab" data-tab="house">HOUSE</button><button type="button" class="gtab" role="tab" data-tab="mara">MARA</button><button type="button" class="gtab" role="tab" data-tab="star">STAR</button><button type="button" class="gtab" role="tab" data-tab="kept">KEPT</button><button type="button" class="gtab" role="tab" data-tab="you">YOU</button><button type="button" class="gtab" role="tab" data-tab="log">LOG</button><button type="button" class="gtab" role="tab" data-tab="show">SHOW</button></div><button type="button" class="gx" id="gscrx" aria-label="Close the screen">&times;</button></header>
   <div class="gscrb" id="gscrb"></div>
 </section>
 <section class="gscreen" id="gintro" hidden>
@@ -2088,7 +2089,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     else if (/^[0-9]$/.test(k)) setThrottle(Number(k) / 10);
     else if (k === '+' || k === '=') setThrottle(C.throttle + 0.1);
     else if (k === '-' || k === '_') setThrottle(C.throttle - 0.1);
-    else if (k === 'enter' && dock && !e.repeat) goIn();
+    else if (k === 'enter' && !e.repeat) { if (dock) goIn(); else dockHere(); }
     if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' ', 'w', 'a', 's', 'd', '+', '=', '-', '_', 'enter', 'backspace'].indexOf(k) >= 0 || /^[0-9]$/.test(k)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   window.addEventListener('blur', function () { keys = {}; });
@@ -2136,6 +2137,24 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (keys.arrowup) climb = 1; if (keys.arrowdown) climb = -1;
     if (TILT.on && !C.joy && !turn && !climb) { turn = TILT.turn; climb = TILT.climb; }
     if (keys.w) setThrottle(C.throttle + 0.6 * dt); if (keys.s) setThrottle(C.throttle - 0.6 * dt);
+    if (AP) {   /* the autopilot, to a lamp chosen on the screen: the nose on it, slowing as it comes; any steer, or the throttle, hands it back */
+      if (turn || climb || keys.w || keys.s || dock || diving || Math.abs(C.throttle - AP.thr) > 0.05) apOff(true);
+      else {
+        var ap = AP.pl.p, av = [ap[0] - C.p[0], ap[1] - C.p[1], ap[2] - C.p[2]], ad0 = Math.hypot(av[0], av[1], av[2]) || 1e-4, aSurf = Math.max(0, ad0 - AP.pl.wr);
+        var ayw = Math.atan2(av[2], av[0]), apt = Math.atan2(av[1], Math.hypot(av[0], av[2])), ak = Math.min(1, dt * 2.4);
+        C.yaw += Math.atan2(Math.sin(ayw - C.yaw), Math.cos(ayw - C.yaw)) * ak; C.pitch += (Math.max(-0.7, Math.min(0.7, apt)) - C.pitch) * ak;
+        var aw = aSurf > 0.3 ? 0.7 : Math.max(0.06, aSurf * 2.2); if (Math.abs(aw - C.throttle) > 0.02) setThrottle(aw); AP.thr = C.throttle;
+        holding = C.throttle < 0.03;
+      }
+    }
+    if (HCH && !AP && !holding && !turn && !climb && !C.joy) {
+      /* on the way round the house, the next lamp close ahead draws the nose gently onto it, so a near miss becomes an arrival */
+      var hv = [HCH.p[0] - C.p[0], HCH.p[1] - C.p[1], HCH.p[2] - C.p[2]], hl = Math.hypot(hv[0], hv[1], hv[2]) || 1e-4, hh0 = heading();
+      if (hl < 0.35 && (hv[0] * hh0[0] + hv[1] * hh0[1] + hv[2] * hh0[2]) / hl > 0.7) {
+        var hyw = Math.atan2(hv[2], hv[0]), hpt = Math.atan2(hv[1], Math.hypot(hv[0], hv[2])), hk = Math.min(1, dt * 2.2);
+        C.yaw += Math.atan2(Math.sin(hyw - C.yaw), Math.cos(hyw - C.yaw)) * hk; C.pitch += (hpt - C.pitch) * hk;
+      }
+    }
     C.bank += (-(turn || look) * 0.6 - C.bank) * (1 - Math.exp(-dt * 5)); C.tilt += (climb * 0.22 - C.tilt) * (1 - Math.exp(-dt * 5));
     C.yaw += turn * 1.7 * dt;
     C.pitch += climb * 1.1 * dt; if (!climb && !holding) C.pitch *= Math.exp(-dt * 0.8);
@@ -2172,10 +2191,12 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (ride) want *= 1.6;
     for (var k = 0; k < 3; k++) C.v[k] += (h[k] * want - C.v[k]) * (1 - Math.exp(-dt * (1.6 + C.throttle * 1.4)));
     if (holding) for (var kh = 0; kh < 3; kh++) C.v[kh] *= Math.exp(-dt * 5);
-    // size is gravity, except at HOLD, where you are anchored
-    if (!holding) GIANTS.forEach(function (g) {
+    // size is gravity: a big star tugs at you as you speed past it, but never while you slow or stop beside it (so nothing pulls you in
+    // to dock by accident), never round the house, and never on the autopilot
+    var tug = (AP || houseZone()) ? 0 : Math.max(0, Math.min(1, (C.throttle - 0.15) / 0.45)) * 0.6;
+    if (!holding && tug > 0) GIANTS.forEach(function (g) {
       var d = [g.s.p[0] - C.p[0], g.s.p[1] - C.p[1], g.s.p[2] - C.p[2]], r2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
-      if (r2 > 0.05) return; var r = Math.sqrt(r2) || 1e-4, a = 0.0007 * g.m / (r2 + 0.004) * (1 - C.throttle * 0.65);
+      if (r2 > 0.05) return; var r = Math.sqrt(r2) || 1e-4, a = 0.0007 * g.m / (r2 + 0.004) * tug;
       for (var k = 0; k < 3; k++) C.v[k] += d[k] / r * a * dt;
     });
     C.charge = Math.max(0, Math.min(1, C.charge - (C.throttle * 0.028 + (ride ? 0.04 : 0)) * dt + (C.throttle < 0.03 ? 0.012 * dt : 0)));
@@ -2201,10 +2222,11 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       }
     }
     var aim = MCH ? MCH.star : COURSE; if (aim && Math.sqrt(dist2(aim.p, C.p)) - aim.wr < 0.06) near = aim;   /* the star you are flying to wins, beside it */
-    // docking: stop beside a star and the craft docks; any throttle, or Undock, leaves
+    // docking is a choice: beside a star, Dock (or Enter) docks; only the star you set out for (Mara's, or a course) docks by itself
+    // when you stop beside it. Any throttle, or Undock, leaves
     var spd = Math.hypot(C.v[0], C.v[1], C.v[2]);
     if (dock && !diving && (C.throttle >= 0.03 || dist2(dock.p, C.p) > (dock.wr + 0.09) * (dock.wr + 0.09))) undock(t);
-    if (!dock && !diving && near && !houseClose() && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) {   /* docking takes stopping beside a star, never just passing slowly */ dock = near; sfx('dock'); readStar(near.name); if (maraArrive(near) || (PLAY && PLAY.on)) {} else if (SCR.closedFor !== near.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== near.name) { lastDockLog = near.name; logEntry('Docked at ' + near.name + '.', near.name); } beatSoon(); }
+    if (!dock && !diving && near && aim && near === aim && !houseClose() && performance.now() / 1000 > undockT && spd < 0.05 && C.throttle < 0.03) dockAt(near);
     // the Archive: in a rescue it races you to the family's stars; otherwise it drifts, and turns towards you when you are near
     var ad = [C.p[0] - ARC.p[0], C.p[1] - ARC.p[1], C.p[2] - ARC.p[2]], al = Math.hypot(ad[0], ad[1], ad[2]) || 1;
     if (MIS && MIS.state === 'on') {
@@ -2426,7 +2448,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function hud() {
     var lc = litCount(), cs = Object.keys(done).length, nn = Object.keys(NEW).length;
     var mis = MIS && MIS.state === 'on' ? MIS : null, ch = Math.round(C.charge * 40);
-    var key = lc + '/' + cs + '/' + nn + '/' + (MCH ? MCH.n + (MCH.lost ? 'x' : '') : '') + '/' + (near ? near.name : '') + '/' + (dock ? dock.name : 0) + (diving ? 1 : 0) + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
+    var key = lc + '/' + cs + '/' + nn + '/' + (MCH ? MCH.n + (MCH.lost ? 'x' : '') : '') + '/' + (near ? near.name : '') + '/' + (dock ? dock.name : 0) + (diving ? 1 : 0) + (houseClose() ? 'h' : '') + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
     if (key === hudKey) return; hudKey = key;
     // built as nodes, never as HTML: family names come from anyone on the beach
     var hd = $('ghud'), line = function (parts) { var sp = document.createElement('span'); parts.forEach(function (x, i) { if (i % 2) { var b = document.createElement('b'); b.textContent = x; sp.appendChild(b); } else sp.appendChild(document.createTextNode(x)); }); hd.appendChild(sp); };
@@ -2437,8 +2459,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     else if (nn) line(['NEW STARS ', String(nn)]);
     if (!mis && (LIVE.written.length || LIVE.present.length)) line(['WRITTEN THIS HOUR ', String(LIVE.written.length), LIVE.present.length ? ' \u00b7 HERE ' : '', LIVE.present.length ? String(LIVE.present.length) : '']);
     $('gcharge-fill').style.width = Math.round(C.charge * 100) + '%'; $('gcharge').classList.toggle('low', C.charge < 0.15);
-    var dc = $('gdock'); dc.hidden = !(near || dock) || !!diving;
-    if ((near || dock) && !diving) { $('gdocks').textContent = dock ? 'DOCKED' : (matchMedia('(pointer: coarse)').matches ? 'BESIDE \u00b7 STOP TO DOCK' : 'BESIDE \u00b7 STOP (SPACE) TO DOCK'); var dn = dock || near; $('gdockn').textContent = dn.name + ' \u00b7 ' + fmtSize(dn.size); $('gdockin').hidden = !dock; $('gdockout').hidden = !dock; }
+    var hcl = !dock && houseClose(), dc = $('gdock'); dc.hidden = !(near || dock) || !!diving || hcl;
+    if ((near || dock) && !diving && !hcl) { $('gdocks').textContent = dock ? 'DOCKED' : 'BESIDE'; var dn = dock || near; $('gdockn').textContent = dn.name + ' \u00b7 ' + fmtSize(dn.size); $('gdockhere').hidden = !!dock; $('gdockin').hidden = !dock; $('gdockout').hidden = !dock; }
   }
 
   // ---- flying, and stopping ----
@@ -2485,6 +2507,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   // ---- docking and going in: the craft dives into the star, the light fills the screen, and you come out among its moons ----
   var dock = null, undockT = 0, diving = null, lastDockLog = '';
   function undock() { dock = null; undockT = performance.now() / 1000 + 1.5; hudKey = ''; SCR.closedFor = ''; if (SCR.open && SCR.tab === 'star') renderScreen(); }
+  function dockAt(s) { dock = s; hudKey = ''; sfx('dock'); readStar(s.name); if (maraArrive(s) || (PLAY && PLAY.on)) {} else if (SCR.closedFor !== s.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== s.name) { lastDockLog = s.name; logEntry('Docked at ' + s.name + '.', s.name); } beatSoon(); }
+  /* Dock, beside a star: the craft stops there and docks, whatever speed it was passing at */
+  function dockHere() { if (!flying || dock || diving || !near || houseClose()) return; if (AP) apOff(false); setThrottle(0); for (var k = 0; k < 3; k++) C.v[k] *= 0.15; dockAt(near); }
   function veil(on, text, quick) { var v = $('gfade'); v.classList.toggle('quick', !!quick); v.textContent = text || ''; v.classList.toggle('on', !!on); }
   function goIn() {
     if (!dock || diving || !flying) return;
@@ -2505,6 +2530,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     setTimeout(function () { docked = null; U.backTo(''); U.leave(); resumed = from; start(); setTimeout(function () { veil(false); }, 120); }, 460);
   }
   $('gdockin').addEventListener('click', goIn);
+  $('gdockhere').addEventListener('click', dockHere);
   $('gdockout').addEventListener('click', function () { if (!dock) return; C.yaw += Math.PI / 2; undock(performance.now() / 1000 - t0); setThrottle(Math.max(C.throttle, 0.3)); });
   // the hour's writing, and who is here, read from the universe every few seconds
   var LIVE = { written: [], present: [] }, liveAt = 0;
@@ -2530,7 +2556,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 
   // ==== the craft's screen: the star you are docked at, to read and walk; what you kept; you; the craft's log on the beach ====
   /* every word on the screen comes from the beach, written by anyone: it is set as text, never as markup */
-  var SCR = { open: false, tab: 'star', name: '', json: null, floor: 1, sealed: false, loading: false, err: false, path: [], closedFor: '' };
+  var SCR = { open: false, tab: 'house', name: '', json: null, floor: 1, sealed: false, loading: false, err: false, path: [], closedFor: '' };
   var HANDLE = load('handle', ''), SHIP = load('craft', null), MINE = {}, HOME = null, COURSE = null, YOU = { now: null, ahead: null, h: '' }, LOGV = { entries: null, busy: false };
   var PRES_ON = load('presence', true) !== false, presTimer = 0, presLast = 0;
   function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -2558,7 +2584,29 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (SCR.tab === 'mara' && PLAY && PLAY.on && b.contains(MBOX)) return;
     if (SCR.tab !== 'mara' && PLAY && PLAY.on) endPlay(true);
     b.textContent = ''; b.scrollTop = 0;
-    ({ star: renderStar, kept: renderKept, you: renderYou, log: renderLog, mara: renderMara, show: renderShow })[SCR.tab](b);
+    ({ house: renderHouse, star: renderStar, kept: renderKept, you: renderYou, log: renderLog, mara: renderMara, show: renderShow })[SCR.tab](b);
+  }
+  // -- HOUSE: the site's pages, each to open in a new tab; a place with a lamp in the sky can be flown to on the autopilot --
+  var HTOK = 0;
+  function renderHouse(b) {
+    var tok = ++HTOK;
+    b.appendChild(mk('p', 'gdim', 'A house on the beach, its lamps lit. Open any of its rooms from here, or fly to a lamp and meet the place there.'));
+    var wait = mk('p', 'gdim', 'Reading the house from the beach\u2026'); b.appendChild(wait);
+    readHouse().then(function (places) {
+      if (tok !== HTOK || !SCR.open || SCR.tab !== 'house') return;
+      wait.remove();
+      if (!HPAGES.length) { b.appendChild(mk('p', 'gdim', 'The house could not be read from the beach just now. Try again in a little while.')); return; }
+      if (places && !HOUSE) HOUSE = placeHouse(places);
+      HPAGES.forEach(function (pg) {
+        var pl = HOUSE ? HOUSE.places.filter(function (q) { return q.name.toLowerCase() === pg.name.toLowerCase(); })[0] : null;
+        var row = mk('div', 'ghouse'), txt = mk('div', '');
+        txt.appendChild(mk('b', '', pg.name)); if (pl && pl.line) txt.appendChild(mk('small', '', clip(pl.line, 140)));
+        row.appendChild(txt);
+        if (pl && flying) row.appendChild(btn('Fly there', function () { closeScreen(); apTo(pl); }, 'gyes'));
+        row.appendChild(btn('Open', function () { window.open(HROOT + pg.path, '_blank', 'noopener'); }));
+        b.appendChild(row);
+      });
+    });
   }
   // -- SHOW: the same switches as the sky's Show, for what is drawn while flying --
   function renderShow(b) {
@@ -2573,7 +2621,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   // -- STAR: the block, a place at a time; its places within as numbered moons --
   function renderStar(b) {
-    if (!SCR.name) { b.appendChild(mk('p', 'gdim', flying ? 'Stop beside a star to dock, and it comes up here to read and walk.' : 'Fly, and dock at a star: it comes up here to read and walk.')); return; }
+    if (!SCR.name) { b.appendChild(mk('p', 'gdim', flying ? 'Beside a star, tap Dock, and it comes up here to read and walk.' : 'Fly, and dock at a star: it comes up here to read and walk.')); return; }
     var st = BY[SCR.name], here = !!(dock && dock.name === SCR.name);
     b.appendChild(mk('h3', '', SCR.name));
     b.appendChild(mk('p', 'gmeta', (st ? fmtSize(st.size) + ' · ' : '') + (SCR.path.length ? 'at ' + addrOf(SCR.floor, SCR.path) : 'its top') + (here ? ' · docked' : '')));
@@ -2764,7 +2812,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function presenceRelease(onLeave) { clearInterval(presTimer); var c = SHIP; if (!c || !c.slot) return; beachPost({ block: 'presence', spindle: c.slot, content: { _: '' }, secret: c.key }, onLeave); }
   window.addEventListener('pagehide', function () { if (myCraft() && (flying || docked)) presenceRelease(true); });
   // the screen's own controls
-  $('gscrbtn').addEventListener('click', function () { if (SCR.open) closeScreen(); else openScreen(SCR.name && dock ? 'star' : SCR.tab); });
+  $('gscrbtn').addEventListener('click', function () { if (SCR.open) closeScreen(); else openScreen(SCR.name && dock ? 'star' : SCR.tab === 'star' ? 'house' : SCR.tab); });   /* undocked, the screen opens on the house */
   $('gscrx').addEventListener('click', closeScreen);
   Array.prototype.forEach.call($('gscr').querySelectorAll('.gtab'), function (t) { t.addEventListener('click', function () { SCR.tab = t.getAttribute('data-tab'); renderScreen(); }); });
   // a course: a pale arrow at the edge of the screen toward a star you chose, until you dock there
@@ -2970,7 +3018,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   //      the beach, each place's name and its line, and none is kept in this page; each place opens its own room on the site. ====
   var HOUSE_BLOCK = 'spine:life-work', HOUSE_ORDER = [4, 3, 2, 1, 5], HOUSE_RING = { 5: 0, 1: 1, 2: 2, 3: 3, 4: 4 };
   var HSTATE = load('house', null) || { at: 0, declined: 0 };
-  var HOUSE = null, HCH = null, HREAD = null, HROOT = PARTS.replace(/\/the-approach\/?$/, '');
+  var HOUSE = null, HCH = null, HREAD = null, HPAGES = [], HROOT = PARTS.replace(/\/the-approach\/?$/, '');
   function hText(n) { var g = 0; while (n && typeof n === 'object' && g++ < 12) n = n._; return typeof n === 'string' ? n.replace(/\s+/g, ' ').trim() : ''; }
   function hIsAddr(s) { return /^[\d.;,\s]+$/.test(s); }
   /* the place's name: its own (the underscore), or where that names the place's way of being (the fifth, 'Each in the other') the
@@ -2980,7 +3028,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     HREAD = U.block(HOUSE_BLOCK).then(function (r) {
       var j = r && r.json; if (!j || r.sealed || !j['3']) return null;
       var pages = {}, pm = j['7'] && j['7']['1'];
-      if (pm && typeof pm === 'object') for (var k = 1; k <= 9; k++) { var ln = hText(pm[k]), m = /^([^,]+),\s*(\/[^:;\s]*)/.exec(ln); if (m) pages[m[1].trim().toLowerCase()] = m[2]; }
+      HPAGES = [];
+      if (pm && typeof pm === 'object') for (var k = 1; k <= 9; k++) { var ln = hText(pm[k]), m = /^([^,]+),\s*(\/[^:;\s]*)/.exec(ln); if (m) { pages[m[1].trim().toLowerCase()] = m[2]; HPAGES.push({ name: m[1].trim(), path: m[2] }); } }
       var places = [];
       HOUSE_ORDER.forEach(function (i) {
         var n = j['3'][i]; if (!n || typeof n !== 'object') return;
@@ -3003,7 +3052,6 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function houseNext() { return HOUSE ? HOUSE.places[HSTATE.at] || null : null; }
   /* read and placed as the craft takes off; a house under way when the craft last landed is taken up again */
   function houseWake() {
-    if (HSTATE.done) return;
     readHouse().then(function (pl) { if (!pl) return; if (!HOUSE) HOUSE = placeHouse(pl); if (HOUSE && HSTATE.going && !HCH) { HCH = houseNext(); hudKey = ''; } });
   }
   /* the radio's first turn: the house, until it is met; while it is under way the radio says where the next lamp is */
@@ -3033,17 +3081,48 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   /* close enough to a lamp to dock at it: within its reach, and the craft stopped, as docking always asks */
   /* (and while the craft is still beside the lamp it last docked at, no star nearby takes the dock from it) */
   var HAT = null, hArrived = '';
-  function hBeside(pl) { return !!(pl && Math.sqrt(dist2(pl.p, C.p)) - pl.wr < 0.05); }
-  function houseClose() { return hBeside(HCH) || hBeside(HAT); }
-  function houseStep(spd, dt) {
-    if (HAT && !hBeside(HAT)) HAT = null;
-    if (!HCH || !flying) return;
-    /* while you are visiting, the Archive keeps away from the house: it is a welcome, not a race */
-    var hc = HOUSE.star.p, ah = [ARC.p[0] - hc[0], ARC.p[1] - hc[1], ARC.p[2] - hc[2]], ahl = Math.hypot(ah[0], ah[1], ah[2]) || 1e-4;
-    if (ahl < 0.5) for (var k = 0; k < 3; k++) ARC.p[k] += ah[k] / ahl * 0.12 * dt;
-    if (hBeside(HCH) && spd < 0.05 && C.throttle < 0.03) { if (hArrived !== HCH.name) { hArrived = HCH.name; houseArrive(HCH); } }
-    else if (!hBeside(HCH)) hArrived = '';
+  function hBeside(pl) { return !!(pl && Math.sqrt(dist2(pl.p, C.p)) - pl.wr < 0.07); }
+  /* the lamp you are beside, if any: the tour's next lamp first, then the autopilot's, then whichever is nearest */
+  function lampBeside() {
+    if (!HOUSE) return null; if (hBeside(HCH)) return HCH; if (AP && hBeside(AP.pl)) return AP.pl;
+    var best = null, bd = 1e9; HOUSE.places.forEach(function (pl) { var d = dist2(pl.p, C.p); if (hBeside(pl) && d < bd) { bd = d; best = pl; } }); return best;
   }
+  function houseClose() { return !!lampBeside(); }
+  /* round the house nothing tugs at the craft: the rings of lamps and a little beyond */
+  function houseZone() { if (!HOUSE) return false; var out = HOUSE.places.reduce(function (m, pl) { return Math.max(m, pl.r); }, 0) + 0.12; return dist2(HOUSE.star.p, C.p) < out * out; }
+  function houseStep(spd, dt) {
+    if (!HOUSE || !flying) return;
+    if (HAT && !hBeside(HAT)) HAT = null;
+    if (HCH || AP) {
+      /* while you are visiting, the Archive keeps away from the house: it is a welcome, not a race */
+      var hc = HOUSE.star.p, ah = [ARC.p[0] - hc[0], ARC.p[1] - hc[1], ARC.p[2] - hc[2]], ahl = Math.hypot(ah[0], ah[1], ah[2]) || 1e-4;
+      if (ahl < 0.5) for (var k = 0; k < 3; k++) ARC.p[k] += ah[k] / ahl * 0.12 * dt;
+    }
+    /* any lamp, at any time: slow down beside it (or let the autopilot bring you) and its place speaks, with its room to open */
+    var pl = lampBeside();
+    if (pl && ((spd < 0.12 && C.throttle < 0.08) || (AP && AP.pl === pl))) {
+      if (hArrived !== pl.name) { hArrived = pl.name; if (AP) apOff(false); if (HTO === pl) HTO = null; if (pl === HCH) houseArrive(pl); else houseVisit(pl); }
+    } else if (!pl) hArrived = '';
+  }
+  function roomOf(pl) { return { id: 'gcall-room', text: 'Open this room', go: function () { window.open(HROOT + (pl.path || ('/' + pl.name.toLowerCase())), '_blank', 'noopener'); } }; }
+  /* a lamp met out of the tour's order, or after it: the place, its line, and its room */
+  function houseVisit(pl) {
+    sfx('dock'); setThrottle(0); HAT = pl; hudKey = '';
+    var lines = [pl.name]; if (pl.line) lines.push(pl.line);
+    var room = roomOf(pl); room.yes = true;
+    panel('The house · ' + (pl.ord || pl.name), lines, [room, { id: 'gcall-on', text: 'Fly on', go: function () { closePanel(); hush(); if (HCH) say('The tour goes on at ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE'); } }], null);
+    speak([pl.name + '.', pl.line || ''], 500);
+  }
+  /* the autopilot (set from the screen's HOUSE): it flies you to a place's lamp and stops you beside it */
+  var AP = null;
+  function apTo(pl) {
+    if (!pl || !flying) return;
+    if (dock) undock(); closePanel(); hArrived = ''; HAT = null;
+    setThrottle(Math.max(C.throttle, 0.3)); AP = { pl: pl, thr: C.throttle }; hudKey = '';
+    say('Flying you to ' + pl.name + '. Steer any time to take the controls back.', 'THE HOUSE');
+  }
+  function apOff(said) { if (!AP) return; var to = AP.pl; AP = null; hudKey = ''; HTO = said ? to : null; if (said) say('Your hands now. The warm arrow still points to ' + to.name + '.', 'THE HOUSE'); }
+  var HTO = null;   /* a lamp you chose and then took the controls from: its arrow stays until you arrive */
   function houseArrive(pl) {
     sfx('dock'); setThrottle(0); HAT = pl;
     var n = HOUSE.places.length, k = HOUSE.places.indexOf(pl) + 1, last = k >= n;
@@ -3051,7 +3130,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     HCH = last ? null : houseNext(); hudKey = '';
     logEntry('Met ' + pl.name + (pl.ord ? ', ' + pl.ord.toLowerCase() : '') + ', in the house.', HOUSE_BLOCK, '3.' + pl.i);
     var lines = [pl.name]; if (pl.line) lines.push(pl.line);
-    var room = { id: 'gcall-room', text: 'Open this room', go: function () { window.open(HROOT + (pl.path || ('/' + pl.name.toLowerCase())), '_blank', 'noopener'); } };
+    var room = roomOf(pl);
     var on = last ? { id: 'gcall-hello', text: 'Say hello', yes: true, go: function () { window.open(HROOT + '/hello', '_blank', 'noopener'); } }
                   : { id: 'gcall-on', text: 'Fly on', yes: true, go: function () { closePanel(); hush(); if (HCH) say('Inward: ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + n); } };
     var btns = last ? [on, room, { id: 'gcall-done', text: 'Fly on', go: houseDone }] : [on, room];
@@ -3060,14 +3139,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   }
   function houseDone() {
     closePanel(); hush();
-    say('You met the house, all five places. The radio has more for you.', 'THE HOUSE');
+    say('You met the house, all five places. Its rooms stay open on the craft\u2019s screen, under HOUSE.', 'THE HOUSE');
     setTimeout(function () { if (flying && $('gcall').hidden && !(MIS && MIS.state === 'on')) offerCall(); }, CALM ? 1500 : 4200);
   }
   /* drawn in the sky: the rings the places keep round the star when you are near, each place a lamp, the met ones lit warm, and a
      warm arrow to the next while the house is under way */
   function drawHouse(t) {
     if (!HOUSE) return;
-    var c = HOUSE.star.p, dh = Math.sqrt(dist2(c, C.p)), show = HCH || dh < 0.9;
+    var c = HOUSE.star.p, dh = Math.sqrt(dist2(c, C.p)), goal = AP ? AP.pl : (HTO || HCH), show = goal || dh < 0.9;
     if (!show) return;
     var near = Math.max(0, Math.min(1, (0.9 - dh) / 0.5));
     cx.lineWidth = 1;
@@ -3078,12 +3157,12 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         cx.stroke();
       }
       var q2 = proj(pl.p); if (!q2) return;
-      var met = idx < HSTATE.at, target = HCH === pl, rad = Math.max(2.5, Math.min(26, 0.0026 * H / q2[2]));
+      var met = idx < HSTATE.at, target = goal === pl, rad = Math.max(2.5, Math.min(26, 0.0026 * H / q2[2]));
       cx.globalAlpha = met ? 0.95 : target ? 0.85 : 0.45; cx.drawImage(met ? SP.gold : SP.lit, q2[0] - rad * 2, q2[1] - rad * 2, rad * 4, rad * 4);
       if (target) { cx.globalAlpha = 0.85; cx.strokeStyle = '#ffb48a'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(q2[0], q2[1], rad * 1.8 + 6 + 2 * Math.sin(t * 3), 0, 6.283); cx.stroke(); cx.lineWidth = 1; }
-      if (q2[2] < 0.6 || target) { cx.globalAlpha = target ? 0.95 : 0.7; cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffe2c4'; cx.fillText(pl.name.toUpperCase(), q2[0], q2[1] - rad * 1.8 - 12); }
+      if (q2[2] < 1.1 || target) { cx.globalAlpha = target ? 0.95 : 0.7; cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffe2c4'; cx.fillText(pl.name.toUpperCase(), q2[0], q2[1] - rad * 1.8 - 12); }
     });
-    if (HCH) edgeArrow(HCH.p, '#ffb48a');
+    if (goal) edgeArrow(goal.p, '#ffb48a');
     cx.globalAlpha = 1;
   }
 
@@ -3125,6 +3204,10 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 
   window.theSignal = {
     house: function () { return { ready: !!HOUSE, at: HSTATE.at, done: !!HSTATE.done, going: !!HSTATE.going, next: HCH ? HCH.name : '', places: HOUSE ? HOUSE.places.map(function (pl) { return pl.name + ' ' + (pl.path || '') + ' | ' + pl.line; }) : [], close: houseClose() }; },
+    ap: function () { return AP ? AP.pl.name : ''; },
+    drift: function (name) { var s = BY[name]; return s ? Math.sqrt(dist2(s.p, C.p)) : -1; },
+    flyTo: function (k) { if (HOUSE && HOUSE.places[k]) apTo(HOUSE.places[k]); return !!AP; },
+    beside: function () { return { near: near ? near.name : '', dock: dock ? dock.name : '', lamp: (lampBeside() || {}).name || '' }; },
     houseNear: function (k) { if (!HOUSE) return false; var pl = HOUSE.places[k == null ? HSTATE.at : k]; if (!pl) return false; C.p = [pl.p[0] + 0.03, pl.p[1], pl.p[2]]; C.v = [0, 0, 0]; return true; },
     mara: function () { return { stop: MSTATE.stop, chase: MCH ? MCH.star.name : '', lost: !!(MCH && MCH.lost), noisy: MSTATE.noisy, playing: PLAY && PLAY.on ? PLAY.i : -1, digits: MCH ? bornOf(MCH.star).addr : '' }; },
     tilt: function () { return { on: TILT.on, turn: TILT.turn, climb: TILT.climb, calib: TILT.calib }; },
