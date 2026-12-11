@@ -168,6 +168,19 @@ class EveryPage(Base):
         self.assertNotIn('OPENING LINE OF BRANCH', self.all_text())
 
 
+    def test_within_sets_an_inscription_after_its_opening_paragraph(self):
+        data = fixture.blocks()
+        para = fixture.generate.text(data['spine:life-work']['3']['5']['9']['1'])
+        self.run_with(data)
+        self.assertNotIn('class="flyleaf"', self.page('/within'))
+        data['spine:life-work']['3']['5']['9']['1'] = {'_': para, '1': 'Lorem inscribed, ipsum.', '2': 'Inspired by Lorem Ipsum'}
+        self.run_with(data)
+        html = self.page('/within')
+        self.assertIn('<div class="flyleaf" style="margin-bottom:0"><span class="hand">Lorem inscribed, ipsum.</span></div>', html)
+        self.assertIn('<p class="cap">Inspired by Lorem Ipsum</p>', html)
+        self.assertLess(html.index('class="drop"'), html.index('class="flyleaf"'))
+
+
 class TheYes(Base):
     def test_a_page_with_no_yes_is_not_written(self):
         rep = self.run_with(blocks(yes=[p[0] for p in PAGES if p[0] != 'The Book']))
