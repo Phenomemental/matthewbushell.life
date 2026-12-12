@@ -34,5 +34,38 @@ document.documentElement.classList.add('js');
   }
   document.querySelectorAll('.spine').forEach(function (b) { b.addEventListener('click', function () { pickBook(b.dataset.book); }); });
   if (document.querySelector('.spine')) pickBook('7');
+
+  /* The book's rooms: its doors open one room at a time, the address keeps the room (/book#watches),
+     and back is the book's front. With no doors, or no script, every room stands in order on one page. */
+  var doors = document.querySelector('[data-rooms]');
+  var front = document.querySelector('.book-front');
+  var rooms = Array.prototype.slice.call(document.querySelectorAll('.bookroom'));
+  if (doors && front && rooms.length) {
+    document.documentElement.classList.add('rooms');
+    var wasIn = null;
+    var showRoom = function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var target = id ? document.getElementById(id) : null;
+      var room = target && target.closest ? target.closest('.bookroom') : null;
+      rooms.forEach(function (r) { r.classList.toggle('open', r === room); });
+      front.classList.toggle('away', !!room);
+      if (room) {
+        target.scrollIntoView();
+        if (target === room) {
+          var h = room.querySelector('h2');
+          if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+        }
+      } else if (wasIn) {
+        var door = doors.querySelector('a[href="#' + wasIn.id + '"]');
+        doors.scrollIntoView({ block: 'center' });
+        if (door) door.focus({ preventScroll: true });
+      }
+      wasIn = room;
+    };
+    window.addEventListener('hashchange', showRoom);
+    showRoom();
+    // a page opened at a room: the browser's own jump to the address can come after this script, so settle again
+    window.addEventListener('load', function () { if (location.hash) setTimeout(showRoom, 0); });
+  }
 })();
 
