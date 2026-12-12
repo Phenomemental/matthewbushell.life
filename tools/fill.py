@@ -27,8 +27,8 @@ Links may go only to https addresses, this site's own paths and mailto. Everythi
 
 THE LADDER. Where each watch of the book stands is one line per watch, kept by the book's editor
 (spine:wholeless-nights 7.9, mounted on the book's page at 8.79): the stage, ' — ' and a few words, and
-' · N words' at the end where a draft stands. The page reads the stages and the counts, never the words
-between: those are working notes. Each reading is a number, or nothing when the ladder holds no stage,
+' · N words' at the end where a draft stands. The page reads the stages and the counts whole; the words
+between are working notes, read only through ladder-note, which keeps what a reader can use. Each reading is a number, or nothing when the ladder holds no stage,
 so a page can show it under {{#if}} and something else under {{#unless}}.
 
   {{ladder-known:8.79}}  how many watches have a stage
@@ -42,6 +42,13 @@ so a page can show it under {{#if}} and something else under {{#unless}}.
   {{ladder-tone:8.79}}   inside {{#each 8.3 depth=2}}, the tone of this watch: its line at the same
                          address with 3 turned to 7.9
   {{ladder-said:8.79>4.32}}  the same, as the line at 4.32 and the tone: the stage in the page's own words
+  {{ladder-note:8.79}}   inside the same loop, where the watch stands in the editor's few words, for the
+                         reader: what names an address on the beach, or the editor at work, is left out,
+                         and the words so far follow, as · 3,526 words; nothing when nothing is left
+
+  {{at}}             inside a loop, the item's address below the loop's own, as digits: 21 for 3.21
+  {{unlabel:x}}      the line with a leading label taken off ("Progress: of the 27..." gives "Of the 27...")
+  {{label:x}}        only that label, or the line's opening words: what a part is called
 """
 import html
 import re
@@ -52,7 +59,10 @@ EM = re.compile(r'\*([^*\n]+)\*')
 SEALED = 'Encrypted (gray)'
 BOOK_WORDS = 80000
 WORD_COUNT = re.compile(r'\s*\u00b7\s*([\d,]+)\s+words\s*$')
-LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said):([1-9](?:\.[1-9]+)?)(?:>([1-9](?:\.[1-9]+)?))?$')
+ADDRESS = re.compile(r'\b\d\.\d+\b')
+EDITOR = re.compile(r'\b(Dorylus|helper)', re.I)
+LABEL = re.compile(r'^([^:.]{1,30}):\s*')
+LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said|note):([1-9](?:\.[1-9]+)?)(?:>([1-9](?:\.[1-9]+)?))?$')
 
 
 class Missing(Exception):
@@ -273,6 +283,44 @@ def tone(score):
     return {5: 1, 4: 2, 3: 3, 2: 4, 1: 5, 0: 5}[score]
 
 
+def _top_split(s, sep):
+    """Split at sep, but never inside brackets."""
+    out, depth, cur = [], 0, ''
+    for ch in s:
+        depth += ch == '('
+        depth -= ch == ')' and depth > 0
+        if ch == sep and not depth:
+            out.append(cur)
+            cur = ''
+        else:
+            cur += ch
+    out.append(cur)
+    return out
+
+
+def note(line):
+    """Where a watch stands, for the reader: the note after the stage, with every bracket, clause or
+    phrase that names an address on the beach or the editor at work left out, and the words so far after
+    it. None when the line names no stage, or nothing is left."""
+    if stage(line) is None:
+        return None
+    _, _, rest = line.strip().partition(' \u2014 ')
+    m = WORD_COUNT.search(rest)
+    count = m.group(1) if m else ''
+    if m:
+        rest = rest[:m.start()]
+    rest = re.sub(r'\s*\([^()]*\)', lambda b: '' if ADDRESS.search(b.group(0)) or EDITOR.search(b.group(0)) else b.group(0), rest)
+    clauses = []
+    for clause in _top_split(rest, ';'):
+        kept = [p.strip() for p in _top_split(clause, ',') if p.strip() and not ADDRESS.search(p) and not EDITOR.search(p)]
+        if kept:
+            clauses.append(', '.join(kept))
+    said = re.sub(r'[*\[\]]', '', '; '.join(clauses)).strip(' ,;')
+    if count:
+        said = (said + ' \u00b7 ' if said else '') + count + ' words'
+    return said or None
+
+
 def _plain_child(node, d):
     """A child that is open: a sealed one, or none, is None, and never stops the page."""
     if not isinstance(node, dict):
@@ -308,13 +356,15 @@ def ladder(ref, ctx):
         node = walk(ctx.tree, addr)
     except Missing:
         return None
-    if kind in ('tone', 'said'):
+    if kind in ('tone', 'said', 'note'):
         if not ctx.path:
             raise Missing('%s is read inside a loop' % ref)
         try:
             line = line_of(walk(ctx.tree, addr + ctx.path))
         except Missing:
             return None
+        if kind == 'note':
+            return note(line)
         got = stage(line)
         if got is None:
             return None
@@ -358,6 +408,10 @@ def slot(ref, ctx):
         return str(ctx.n)
     if ref == 'root':
         return ctx.root
+    if ref == 'at':
+        if not ctx.path:
+            raise Missing('{{at}} is read inside a loop')
+        return ctx.path
     if ref in ctx.extra:
         return ctx.extra[ref]
     if ref.startswith('plain:'):
@@ -366,6 +420,13 @@ def slot(ref, ctx):
         return html.escape(url(need(ctx, ref[4:]), ctx.root), quote=True)
     if ref.startswith('paras:'):
         return paras(need(ctx, ref[6:]), ctx.root)
+    if ref.startswith('unlabel:'):
+        line = LABEL.sub('', need(ctx, ref[8:]), count=1)
+        return rich(line[:1].upper() + line[1:], ctx.root)
+    if ref.startswith('label:'):
+        line = plain(need(ctx, ref[6:])).strip()
+        m = LABEL.match(line) or re.match(r'^(.{1,60}?)[:.](\s|$)', line)
+        return m.group(1).strip() if m else (line if len(line) <= 60 else line[:57].rsplit(' ', 1)[0] + '\u2026')
     if ref.startswith('head:') or ref.startswith('tail:'):
         line = need(ctx, ref[5:])
         head, dash, tail = line.partition(' — ')

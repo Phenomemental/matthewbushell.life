@@ -49,8 +49,13 @@
     {{#if ladder-known:8.79}}<div class="tally" aria-hidden="true">{{#each 4.32}}<span class="ticks tone{{n}}">{{#repeat ladder-count:8.79}}<span class="tick"></span>{{/repeat}}</span>{{/each}}</div>
     <p class="legend">{{#each 4.32}}<span class="tone{{n}}">{{ladder-count:8.79}} {{.}}</span>{{/each}}</p>{{/if}}{{#unless ladder-known:8.79}}<div class="tally" aria-hidden="true">{{#each 4.32}}<span class="ticks tone{{n}}">{{#repeat .1}}<span class="tick"></span>{{/repeat}}</span>{{/each}}</div>
     <p class="legend">{{#each 4.32}}<span class="tone{{n}}">{{.1}} {{.}}</span>{{/each}}</p>{{/unless}}
+    {{#if 4.34}}{{#if 8.5}}<div class="progress">
+      <h3 class="h3">{{4.34}}</h3>
+      <p>{{unlabel:8.5}}</p>
+      {{#if 4.341}}{{#if 8.51}}<p class="question"><span class="qlabel">{{4.341}}</span>{{8.51}}</p>{{/if}}{{/if}}
+    </div>{{/if}}{{/if}}
     <div class="watches">
-      {{#each 8.3 depth=2}}<details class="watch"><summary><span class="n">{{n}}</span><span class="w">{{#if ladder-tone:8.79}}<span class="dot tone{{ladder-tone:8.79}}" aria-hidden="true"></span>{{/if}}{{head:.}}{{#if ladder-said:8.79>4.32}}<span class="sr"> ({{ladder-said:8.79>4.32}})</span>{{/if}}</span></summary><p>{{tail:.}}</p></details>{{/each}}
+      {{#each 8.3 depth=2}}<details class="watch"><summary><span class="n">{{n}}</span><span class="w">{{#if ladder-tone:8.79}}<span class="dot tone{{ladder-tone:8.79}}" aria-hidden="true"></span>{{/if}}{{head:.}}{{#if ladder-said:8.79>4.32}}<span class="sr"> ({{ladder-said:8.79>4.32}})</span>{{/if}}</span></summary><p>{{tail:.}}</p>{{#if 4.35}}{{#if ladder-note:8.79}}<p class="stands"><span class="qlabel">{{4.35}}</span>{{ladder-note:8.79}}</p>{{/if}}{{/if}}<div class="tools" data-family="wholeless-nights" data-comment-at="3.{{at}}"></div></details>{{/each}}
     </div>
     <div class="tools" data-share data-comment-at="4.3"></div>
   </section>
@@ -73,6 +78,11 @@
       <button type="button" class="btn solid" style="margin-top:8px">Leave a note</button>
       <p class="boxline">{{6.2}}</p>
     </form>
+    {{#if 4.36}}<div class="voices-rest" data-family="wholeless-nights" hidden>
+      <h3 class="h3">{{4.36}}</h3>
+      <ul class="parts" hidden>{{#each 8 to=6}}<li data-at="{{at}}">{{label:.}}</li>{{/each}}</ul>
+      <ul class="said"></ul>
+    </div>{{/if}}
   </section>
 </div>
 
