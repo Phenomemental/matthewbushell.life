@@ -96,8 +96,9 @@ const INDEX = { _: 'index', origin: 'https://beach.happyseaurchin.com', blocks, 
   ok('the autopilot arrives, and the place speaks', !!card && card.indexOf(names[1]) >= 0 && !(await page.evaluate(() => window.theSignal.ap())), card && card.slice(0, 80));
   await shot('5-arrived');
   await page.click('#gcall-room');
-  ok('its room opens', (await page.evaluate(() => window.__opened.slice(-1)[0])) === '/work');
-  await page.click('#gcall-on');
+  const rm = await until(() => window.theSignal.room(), 4000);
+  ok('its room opens, inside the game', rm && /\/work$/.test(rm.src), JSON.stringify(rm));
+  await page.click('#groomback'); await page.waitForTimeout(300);
   // 6. steering takes the controls back
   await page.click('#gscrbtn'); await until(() => document.querySelectorAll('#gscrb .ghouse').length, 4000);
   await page.locator('#gscrb .ghouse').nth(0).locator('button', { hasText: 'Fly there' }).click(); await page.waitForTimeout(300);
