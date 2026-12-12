@@ -18,7 +18,6 @@
   var CFG = JSON.parse(cfgEl.textContent);
   var FAM = CFG.family, POOL = CFG.pool;
   var WIRE = 'https://beach.happyseaurchin.com/.well-known/pscale-beach';
-  var MIRRORS = 'https://happyseaurchin.com/api/mirrors?family=' + FAM;
   var Door = window.Door, Beach = window.Beach;
 
   function esc(s) { var d = document.createElement('span'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
@@ -56,48 +55,108 @@
     return typeof n === 'string' ? n.trim() : (n && typeof n === 'object' && typeof n._ === 'string' ? n._.trim() : '');
   }
 
-  /* ── the voices: each reader's words in their own mirror, life-work:<name>, at the place they speak to ── */
-  var VOICES = {}, TOUCHED = {};
-  function readMirrors() {
-    return fetch(MIRRORS, { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) {
-      if (d && d.mirrors) { TOUCHED = d.touched || {}; return d.mirrors; }
+  /* ── the voices: each reader's words in their own mirror, <family>:<name>, at the place they speak to.
+     The site's family is life-work; a box may name another with data-family, as each watch on the book's
+     page names wholeless-nights, so a reader's thoughts on a watch stand in their own notebook of the book,
+     at the watch's own address, where the book's earlier page read them too ── */
+  var FAMILY = /^[a-z0-9][a-z0-9-]{0,63}$/;
+  function famOf(el) { var f = el && el.getAttribute('data-family'); return f && FAMILY.test(f) ? f : FAM; }
+  var READ = {};  /* family -> { voices: { name: mirror }, touched: { name: when } } */
+  function readMirrors(fam) {
+    var touched = {};
+    return fetch('https://happyseaurchin.com/api/mirrors?family=' + encodeURIComponent(fam), { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }).then(function (d) {
+      if (d && d.mirrors) { touched = d.touched || {}; return d.mirrors; }
       /* where the site's shared read can't be had, the beach read straight */
       return get('').then(function (ix) {
         var names = ((ix && ix.blocks) || []).map(function (b) { return typeof b === 'string' ? b : (b && b.name) || ''; })
-          .filter(function (n) { return n.indexOf(FAM + ':') === 0 && n.indexOf(':', FAM.length + 1) < 0; });
+          .filter(function (n) { return n.indexOf(fam + ':') === 0 && n.indexOf(':', fam.length + 1) < 0; });
         var out = {}, t = (ix && ix.touched) || {};
-        TOUCHED = {};
-        names.forEach(function (n) { if (t[n]) TOUCHED[n.slice(FAM.length + 1)] = t[n]; });
-        return Promise.all(names.map(function (n) { return get(n).then(function (b) { if (b) out[n.slice(FAM.length + 1)] = b; }, function () {}); })).then(function () { return out; });
+        names.forEach(function (n) { if (t[n]) touched[n.slice(fam.length + 1)] = t[n]; });
+        return Promise.all(names.map(function (n) { return get(n).then(function (b) { if (b) out[n.slice(fam.length + 1)] = b; }, function () {}); })).then(function () { return out; });
       });
     }).then(function (m) {
+      m = m || {};
+      /* in another family, Matthew's own notebook is his, not an answer (as the book's earlier page had it) */
+      if (fam !== FAM) delete m.Phenomemental;
       var me = Door && Door.me();
       if (!me) return m;
       /* the person's own mirror always read fresh */
-      return get(FAM + ':' + me.name).then(function (own) { if (own) m[me.name] = own; return m; }, function () { return m; });
-    });
+      return get(fam + ':' + me.name).then(function (own) { if (own) m[me.name] = own; return m; }, function () { return m; });
+    }).then(function (m) { return { voices: m, touched: touched }; });
   }
   /* newest first, by when each reader last wrote, the reader's own first */
-  function voicesAt(addr) {
-    var me = Door && Door.me(), out = [];
-    Object.keys(VOICES).forEach(function (h) {
-      var t = lineOf(VOICES[h], addr);
-      if (t && heard(h, addr)) out.push({ who: h, t: t, you: !!(me && me.name === h), when: Date.parse(TOUCHED[h] || '') || 0 });
+  function voicesAt(fam, addr) {
+    var me = Door && Door.me(), out = [], r = READ[fam] || { voices: {}, touched: {} };
+    Object.keys(r.voices).forEach(function (h) {
+      var t = lineOf(r.voices[h], addr);
+      if (t && (fam !== FAM || heard(h, addr))) out.push({ who: h, t: t, you: !!(me && me.name === h), when: Date.parse(r.touched[h] || '') || 0 });
     });
     return out.sort(function (a, b) { return (b.you - a.you) || (b.when - a.when) || a.who.localeCompare(b.who); });
   }
   function paintVoices() {
     document.querySelectorAll('.voices[data-at]').forEach(function (v) {
-      var list = voicesAt(v.dataset.at), ul = v.querySelector('.said');
+      var list = voicesAt(v.dataset.fam || FAM, v.dataset.at), ul = v.querySelector('.said');
       ul.innerHTML = list.map(function (x) {
         return '<li><b>' + esc(x.who) + '</b>' + (x.you ? ' <span class="you">(you)</span>' : '') + ' · ' + esc(x.t) + '</li>';
       }).join('');
       ul.hidden = !list.length;
       var c = v.querySelector('.say-count');
       if (c) c.textContent = list.length ? (list.length === 1 ? '· one voice' : '· ' + list.length + ' voices') : '';
+      /* a folded place (a watch) says on its own line that voices are inside */
+      var holder = v.closest('details.watch'), mark = holder && holder.querySelector('summary .heard');
+      if (holder && !mark && list.length) { mark = el('span', 'heard'); holder.querySelector('summary').appendChild(mark); }
+      if (mark) { mark.textContent = list.length ? '\u{1F4AC} ' + list.length : ''; mark.setAttribute('aria-label', list.length === 1 ? 'one voice' : list.length + ' voices'); }
+    });
+    paintRest();
+  }
+  /* what readers have said elsewhere in a family: every line in their notebooks at a place with no box of
+     its own on the page, under the reader's name and the name of the part it answers */
+  function paintRest() {
+    document.querySelectorAll('.voices-rest[data-family]').forEach(function (box) {
+      var fam = famOf(box), r = READ[fam];
+      if (!r || !window.Beach || !Beach.answersIn) return;
+      var boxed = {}, names = {};
+      document.querySelectorAll('.voices[data-at]').forEach(function (v) {
+        if ((v.dataset.fam || FAM) !== fam) return;
+        boxed[v.dataset.at] = true;
+        var w = v.closest('details.watch'), t = w && w.querySelector('summary .w');
+        if (t) { var c = t.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('span'), function (x) { x.remove(); }); names[v.dataset.at] = c.textContent.trim(); }
+      });
+      box.querySelectorAll('.parts li[data-at]').forEach(function (li) { names[li.getAttribute('data-at')] = li.textContent.trim(); });
+      function partOf(addr) {
+        var ds = addr.replace('.', '');
+        for (var k = ds.length; k > 0; k--) {
+          var a = ds.slice(0, 1) + (k > 1 ? '.' + ds.slice(1, k) : '');
+          if (names[a]) return names[a];
+        }
+        return '';
+      }
+      var rows = [];
+      Object.keys(r.voices).sort(function (a, b) { return a.toLowerCase() < b.toLowerCase() ? -1 : 1; }).forEach(function (h) {
+        Beach.answersIn(r.voices[h]).forEach(function (x) {
+          var addr = x.path[0] + (x.path.length > 1 ? '.' + x.path.slice(1).join('') : '');
+          if (boxed[addr] || sealed(nodeAt(r.voices[h], addr))) return;
+          var t = lineOf(r.voices[h], addr);
+          if (t && !/^Encrypted \(gray\)/.test(t)) rows.push({ who: h, on: partOf(addr), t: t });
+        });
+      });
+      box.querySelector('.said').innerHTML = rows.map(function (x) {
+        return '<li><b>' + esc(x.who) + '</b>' + (x.on ? ' on <span class="on">' + esc(x.on) + '</span>' : '') + '<br>' + esc(x.t) + '</li>';
+      }).join('');
+      box.hidden = !rows.length;
     });
   }
-  function refreshVoices() { return readMirrors().then(function (m) { VOICES = m || {}; paintVoices(); }, function () {}); }
+  function families() {
+    var f = {};
+    document.querySelectorAll('.voices[data-at]').forEach(function (v) { f[v.dataset.fam || FAM] = true; });
+    document.querySelectorAll('.voices-rest[data-family]').forEach(function (b) { f[famOf(b)] = true; });
+    return Object.keys(f);
+  }
+  function refreshVoices() {
+    return Promise.all(families().map(function (fam) {
+      return readMirrors(fam).then(function (r) { READ[fam] = r; }, function () {});
+    })).then(paintVoices, function () {});
+  }
   function paintAs() {
     var me = Door && Door.me();
     document.querySelectorAll('.say-as').forEach(function (s) {
@@ -121,10 +180,10 @@
   }
 
   /* ── saying something at a place: with no name yet, the door opens first, then the words go ── */
-  function sayAt(at, text, st) {
+  function sayAt(fam, at, text, st) {
     st.textContent = 'Saying it…';
     return (Door.me() ? Promise.resolve() : Door.name().then(function () { return refreshVoices(); }))
-      .then(function () { return Door.say({ family: FAM, at: at, text: text }); }, function () { return { ok: false, why: 'closed' }; })
+      .then(function () { return Door.say({ family: fam, at: at, text: text }); }, function () { return { ok: false, why: 'closed' }; })
       .then(function (r) {
         if (!r.ok) {
           st.textContent = r.why === 'closed' ? '' : r.why === 'key' ? 'Those aren’t the words your name here is kept under. Choose “not you?” and come in again.' : 'That didn’t get through. Please try again in a moment.';
@@ -135,9 +194,10 @@
       });
   }
   /* a say box at an address, folded, with the voices there beneath it */
-  function voiceBlock(mount, at) {
-    var id = 'say-' + at.replace(/\./g, '-');
+  function voiceBlock(mount, at, fam) {
+    var id = 'say-' + (fam === FAM ? '' : fam + '-') + at.replace(/\./g, '-');
     var wrap = el('div', 'voices'); wrap.dataset.at = at;
+    if (fam !== FAM) wrap.dataset.fam = fam;
     var det = el('details', 'say');
     var sum = el('summary'); sum.appendChild(document.createTextNode('+ Say something ')); sum.appendChild(el('span', 'say-count'));
     var f = el('form', 'say-form'); f.noValidate = true;
@@ -151,7 +211,7 @@
     wrap.appendChild(det);
     var ul = el('ul', 'said'); ul.hidden = true; wrap.appendChild(ul);
     mount.appendChild(wrap);
-    var clear = Door.keepDraft(box, FAM + ':' + at);
+    var clear = Door.keepDraft(box, fam + ':' + at);
     if (box.value) det.open = true;
     Door.mic(box);
     f.addEventListener('submit', function (ev) {
@@ -159,7 +219,7 @@
       var t = box.value.trim().replace(/\s+/g, ' ');
       if (!t) { st.textContent = 'Write something first.'; box.focus(); return; }
       send.disabled = true;
-      sayAt(at, t, st).then(function (r) { send.disabled = false; if (r && r.ok) { clear(); box.value = ''; } });
+      sayAt(fam, at, t, st).then(function (r) { send.disabled = false; if (r && r.ok) { clear(); box.value = ''; } });
     });
     return wrap;
   }
@@ -168,7 +228,7 @@
     var at = t.getAttribute('data-comment-at');
     var row = el('div', 'tools-row');
     t.appendChild(row);
-    if (Door && Door.say) voiceBlock(row, at);
+    if (Door && Door.say) voiceBlock(row, at, famOf(t));
     if (t.hasAttribute('data-share')) {
       var s = el('span', 'share-wrap');
       row.appendChild(s);
@@ -348,7 +408,7 @@
     Door.onNamed(function () { paintAs(); refreshVoices(); });
   }
   paintAs();
-  if (document.querySelector('.voices')) {
+  if (document.querySelector('.voices, .voices-rest')) {
     refreshVoices();
     setInterval(function () { if (!document.hidden) refreshVoices(); }, 45000);
   }
