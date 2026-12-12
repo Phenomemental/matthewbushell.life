@@ -43,11 +43,11 @@ so a page can show it under {{#if}} and something else under {{#unless}}.
                          address with 3 turned to 7.9
   {{ladder-said:8.79>4.32}}  the same, as the line at 4.32 and the tone: the stage in the page's own words
   {{ladder-note:8.79}}   inside the same loop, where the watch stands in the editor's few words, for the
-                         reader: what names an address on the beach, or the editor at work, is left out,
-                         and the words so far follow, as · 3,526 words; nothing when nothing is left
+                         reader: what names an address on the beach, or the editor at work, is left out;
+                         nothing when nothing is left
+  {{ladder-wc:8.79}}     inside the same loop, the watch's words so far as its line has them: 3,526 words
 
   {{at}}             inside a loop, the item's address below the loop's own, as digits: 21 for 3.21
-  {{unlabel:x}}      the line with a leading label taken off ("Progress: of the 27..." gives "Of the 27...")
   {{label:x}}        only that label, or the line's opening words: what a part is called
 """
 import html
@@ -62,7 +62,7 @@ WORD_COUNT = re.compile(r'\s*\u00b7\s*([\d,]+)\s+words\s*$')
 ADDRESS = re.compile(r'\b\d\.\d+\b')
 EDITOR = re.compile(r'\b(Dorylus|helper)', re.I)
 LABEL = re.compile(r'^([^:.]{1,30}):\s*')
-LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said|note):([1-9](?:\.[1-9]+)?)(?:>([1-9](?:\.[1-9]+)?))?$')
+LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said|note|wc):([1-9](?:\.[1-9]+)?)(?:>([1-9](?:\.[1-9]+)?))?$')
 
 
 class Missing(Exception):
@@ -300,13 +300,12 @@ def _top_split(s, sep):
 
 def note(line):
     """Where a watch stands, for the reader: the note after the stage, with every bracket, clause or
-    phrase that names an address on the beach or the editor at work left out, and the words so far after
-    it. None when the line names no stage, or nothing is left."""
+    phrase that names an address on the beach or the editor at work left out; the words so far are read
+    on their own (ladder-wc). None when the line names no stage, or nothing is left."""
     if stage(line) is None:
         return None
     _, _, rest = line.strip().partition(' \u2014 ')
     m = WORD_COUNT.search(rest)
-    count = m.group(1) if m else ''
     if m:
         rest = rest[:m.start()]
     rest = re.sub(r'\s*\([^()]*\)', lambda b: '' if ADDRESS.search(b.group(0)) or EDITOR.search(b.group(0)) else b.group(0), rest)
@@ -316,8 +315,6 @@ def note(line):
         if kept:
             clauses.append(', '.join(kept))
     said = re.sub(r'[*\[\]]', '', '; '.join(clauses)).strip(' ,;')
-    if count:
-        said = (said + ' \u00b7 ' if said else '') + count + ' words'
     return said or None
 
 
@@ -356,7 +353,7 @@ def ladder(ref, ctx):
         node = walk(ctx.tree, addr)
     except Missing:
         return None
-    if kind in ('tone', 'said', 'note'):
+    if kind in ('tone', 'said', 'note', 'wc'):
         if not ctx.path:
             raise Missing('%s is read inside a loop' % ref)
         try:
@@ -365,6 +362,11 @@ def ladder(ref, ctx):
             return None
         if kind == 'note':
             return note(line)
+        if kind == 'wc':
+            if stage(line) is None:
+                return None
+            m = WORD_COUNT.search(line)
+            return m.group(1) + ' words' if m else None
         got = stage(line)
         if got is None:
             return None
@@ -420,9 +422,6 @@ def slot(ref, ctx):
         return html.escape(url(need(ctx, ref[4:]), ctx.root), quote=True)
     if ref.startswith('paras:'):
         return paras(need(ctx, ref[6:]), ctx.root)
-    if ref.startswith('unlabel:'):
-        line = LABEL.sub('', need(ctx, ref[8:]), count=1)
-        return rich(line[:1].upper() + line[1:], ctx.root)
     if ref.startswith('label:'):
         line = plain(need(ctx, ref[6:])).strip()
         m = LABEL.match(line) or re.match(r'^(.{1,60}?)[:.](\s|$)', line)

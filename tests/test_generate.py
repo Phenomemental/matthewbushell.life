@@ -777,14 +777,15 @@ class TheBooksFront(Base):
     def test_each_watch_wears_its_stage(self):
         h = self.book(self.with_ladder(blocks()))
         self.assertIn('<span class="w"><span class="dot tone1" aria-hidden="true"></span>Watch 11'
-                      '<span class="sr"> (nostrud)</span></span>', h)
-        self.assertIn('<span class="dot tone5" aria-hidden="true"></span>Watch 15<span class="sr"> (amet ut minim)</span>', h)
+                      '<span class="st"><span class="sr">: </span>nostrud &middot; 1,000 words</span></span>', h)
+        self.assertIn('<span class="dot tone5" aria-hidden="true"></span>Watch 15<span class="st"><span class="sr">: </span>amet ut minim</span>', h)
+        self.assertIn('Watch 12<span class="st"><span class="sr">: </span>velit amet cillum &middot; 500 words</span>', h)
         self.assertIn('<span class="w">Watch 16</span>', h)
 
     def test_the_ladders_notes_never_reach_the_page(self):
         h = self.book(self.with_front(self.with_ladder(blocks())))
         for note in ('working note', '7.141', 'mostly gaps', 'composed', 'unwritten'):
-            self.assertNotIn(note, h)
+            self.assertNotIn(note, h)  # without the words for where it stands, only the stage and the words so far show
 
     def test_a_sealed_or_strange_line_is_left_out_and_never_holds_the_page(self):
         lines = ['written \u2014 lorem \u00b7 400 words', GRAY, 'lorem \u2014 names no stage', 'arranged \u2014 lorem']
@@ -843,7 +844,8 @@ class TheBooksFront(Base):
                  GRAY]
         h = self.book(self.with_dashboard(self.with_ladder(blocks(), lines)))
         stands = re.findall(r'<p class="stands"><span class="qlabel">Lorem stands</span>(.*?)</p>', h)
-        self.assertEqual(stands, ['his own draft \u00b7 1,000 words', 'a first draft, version 4, from his words; mostly gaps'])
+        self.assertEqual(stands, ['his own draft', 'a first draft, version 4, from his words; mostly gaps'])
+        self.assertIn('nostrud &middot; 1,000 words</span>', h)
         for gone in ('7.141', '7.276', 'Dorylus', 'open questions', 'Encrypted'):
             self.assertNotIn(gone, h)
 
@@ -859,20 +861,29 @@ class TheBooksFront(Base):
         self.assertEqual(boxes[:2], ['3.11', '3.12'])
         self.assertEqual(len(set(boxes)), 27)
 
-    def test_progress_and_its_open_question_wait_for_their_words(self):
-        data = blocks()
+    def test_progress_waits_for_its_words(self):
+        data = self.with_ladder(blocks())
         book = copy.deepcopy(data['spine:wholeless-nights'])
-        book['5'] = {'_': 'Progress: of the lorem watches, four are written.', '1': 'The back cover: does it do the work?'}
+        book['5'] = {'_': 'Progress: a paragraph typed in October, eleven still to begin.', '1': 'The back cover: does it do the work?'}
         data['spine:wholeless-nights'] = book
         h = self.book(data)
         self.assertNotIn('class="progress"', h)
         self.assertNotIn('voices-rest', h)
 
-    def test_progress_and_its_open_question_show_with_their_words(self):
-        h = self.book(self.with_dashboard(blocks()))
-        self.assertIn('<h3 class="h3">Lorem progress</h3>\n      <p>Of the lorem watches, four are written.</p>', h)
-        self.assertIn('<p class="question"><span class="qlabel">Lorem question</span>The back cover: does it do the work?</p>', h)
+    def test_progress_counts_itself_from_the_ladder_never_from_typed_words(self):
+        h = self.book(self.with_front(self.with_dashboard(self.with_ladder(blocks()))))
+        progress = re.search(r'<div class="progress">(.*?)\n    </div>', h, re.S).group(1)
+        self.assertIn('<h3 class="h3">Lorem progress</h3>', progress)
+        self.assertIn('<p>56% lorem to a draft &middot; 1,750 lorem words so far.</p>', progress)
+        self.assertIn('<span style="width:2%"></span>', progress)
+        self.assertIn('<p class="question"><span class="qlabel">Lorem question</span>The back cover: does it do the work?</p>', progress)
+        self.assertNotIn('eleven', h)
+        self.assertNotIn('four are written', h)
         self.assertLess(h.index('class="progress"'), h.index('class="watches"'))
+
+    def test_with_no_ladder_there_is_no_progress(self):
+        h = self.book(self.with_front(self.with_dashboard(blocks())))
+        self.assertNotIn('class="progress"', h)
 
     def test_what_readers_said_elsewhere_has_its_place_with_the_parts_named(self):
         h = self.book(self.with_dashboard(blocks()))
