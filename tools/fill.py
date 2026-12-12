@@ -16,12 +16,32 @@ with a line at "_" and children at digits 1-9.
   {{#refs 3.73}}     the addresses in a semicolon list, each as the item
   {{#if .1}}         shown when something is there
   {{#repeat .1}}     repeated by a number
+  {{#unless 4.9}}    shown when nothing is there
+  {{ladder-pct:8.79}} and its kin: the book's ladder read for the page (below)
   {{root}} and anything in `extra` (content, nav, site, path) are supplied by the generator.
 
 Anything missing, or sealed, raises Missing, so a page that can't be filled is never written.
 A sealed line is a gray envelope: a node whose 9._ is 'gray'. Every step of every walk is checked,
 because the envelope's own 1 and 2 (its ciphertext and nonce) look like ordinary children.
 Links may go only to https addresses, this site's own paths and mailto. Everything else is escaped.
+
+THE LADDER. Where each watch of the book stands is one line per watch, kept by the book's editor
+(spine:wholeless-nights 7.9, mounted on the book's page at 8.79): the stage, ' — ' and a few words, and
+' · N words' at the end where a draft stands. The page reads the stages and the counts, never the words
+between: those are working notes. Each reading is a number, or nothing when the ladder holds no stage,
+so a page can show it under {{#if}} and something else under {{#unless}}.
+
+  {{ladder-known:8.79}}  how many watches have a stage
+  {{ladder-pct:8.79}}    how far to a first draft, in percent: each stage scores (written 5, written in
+                         part 4, a draft or composed 3, arranged 2, scaffold 1, unwritten 0) out of 5 a watch
+  {{ladder-y:8.79}} {{ladder-h:8.79}}  the heart's filled part, from the ground up, on its 390 by 340 drawing
+  {{ladder-words:8.79}}  the words so far, as 33,241; nothing when no line counts any
+  {{ladder-bar:8.79}}    the words so far against a book of about 80,000, in percent
+  {{ladder-count:8.79}}  inside a loop, how many watches are at tone n (the loop's position): 1 written,
+                         2 written in part, 3 a draft or composed, 4 arranged, 5 a scaffold or unwritten
+  {{ladder-tone:8.79}}   inside {{#each 8.3 depth=2}}, the tone of this watch: its line at the same
+                         address with 3 turned to 7.9
+  {{ladder-said:8.79>4.32}}  the same, as the line at 4.32 and the tone: the stage in the page's own words
 """
 import html
 import re
@@ -30,6 +50,9 @@ TOKEN = re.compile(r'\{\{(.*?)\}\}', re.S)
 LINK = re.compile(r'\[([^\]]+)\]\(([^)\s]+)\)')
 EM = re.compile(r'\*([^*\n]+)\*')
 SEALED = 'Encrypted (gray)'
+BOOK_WORDS = 80000
+WORD_COUNT = re.compile(r'\s*\u00b7\s*([\d,]+)\s+words\s*$')
+LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said):([1-9](?:\.[1-9]+)?)(?:>([1-9](?:\.[1-9]+)?))?$')
 
 
 class Missing(Exception):
@@ -78,12 +101,15 @@ def line_of(node):
 
 
 class Ctx:
-    def __init__(self, tree, item=None, n=0, root='', extra=None):
+    def __init__(self, tree, item=None, n=0, root='', extra=None, path=''):
         self.tree, self.item, self.n, self.root = tree, item, n, root
         self.extra = extra if extra is not None else {}
+        self.path = path  # the item's address below the loop's own, as digits: '21' for 3.21 in {{#each 3 depth=2}}
 
     def at(self, ref):
         ref = ref.strip()
+        if ref.startswith('ladder-'):
+            return ladder(ref, self)
         if ref == '.':
             return self.item
         if ref.startswith('.'):
@@ -183,9 +209,12 @@ def render(nodes, ctx):
         elif node['kind'] == 'if':
             if ctx.first(node['ref']) is not None:
                 res.append(render(node['body'], ctx))
+        elif node['kind'] == 'unless':
+            if ctx.first(node['ref']) is None:
+                res.append(render(node['body'], ctx))
         elif node['kind'] == 'each':
-            for i, it in enumerate(items(ctx.at(node['ref']), node['args'], node['ref']), 1):
-                res.append(render(node['body'], Ctx(ctx.tree, it, i, ctx.root, ctx.extra)))
+            for i, (path, it) in enumerate(items(ctx.at(node['ref']), node['args'], node['ref'], paths=True), 1):
+                res.append(render(node['body'], Ctx(ctx.tree, it, i, ctx.root, ctx.extra, path)))
         elif node['kind'] == 'refs':
             raw = line_of(ctx.at(node['ref']))
             for i, a in enumerate([x.strip() for x in (raw or '').split(';') if x.strip()], 1):
@@ -198,27 +227,130 @@ def render(nodes, ctx):
             if not raw.isdigit() or int(raw) > 999:
                 raise Missing('not a number at ' + node['ref'])
             for i in range(int(raw)):
-                res.append(render(node['body'], Ctx(ctx.tree, ctx.item, i + 1, ctx.root, ctx.extra)))
+                res.append(render(node['body'], Ctx(ctx.tree, ctx.item, i + 1, ctx.root, ctx.extra, ctx.path)))
         else:
             raise Missing('unknown block ' + node['kind'])
     return ''.join(res)
 
 
-def items(node, args, where=''):
+def items(node, args, where='', paths=False):
     """Children 1-9 in order. depth=2 gives grandchildren, for lists nested by period.
-    to=5 stops at child 5. A period's own line is never printed."""
+    to=5 stops at child 5. A period's own line is never printed. With paths, each comes with its
+    address below the node, as digits."""
     depth, to = int(args.get('depth', 1)), int(args.get('to', 9))
-    level = [node] if node is not None else []
+    level = [('', node)] if node is not None else []
     for _ in range(depth):
         nxt = []
-        for n in level:
+        for path, n in level:
             if isinstance(n, dict):
                 for d in range(1, to + 1):
                     child = _step(n, str(d), where)
                     if child is not None:
-                        nxt.append(child)
+                        nxt.append((path + str(d), child))
         level = nxt
-    return level
+    return level if paths else [n for _, n in level]
+
+
+# ---- the ladder -----------------------------------------------------------------------------------
+
+def stage(line):
+    """A ladder line's stage as a score from 0 to 5, and the words it counts; None when it names no stage."""
+    if not isinstance(line, str) or SEALED in line:
+        return None
+    word, _, note = line.strip().partition(' \u2014 ')
+    word = word.strip().lower()
+    m = WORD_COUNT.search(note)
+    words = int(m.group(1).replace(',', '')) if m else 0
+    for start, score in (('written in part', 4), ('written', 5), ('draft', 3), ('composed', 3),
+                         ('arranged', 2), ('scaffold', 1), ('unwritten', 0)):
+        if word.startswith(start):
+            return score, words
+    return None
+
+
+def tone(score):
+    """The tally's five tones, from written (1) to still to begin (5)."""
+    return {5: 1, 4: 2, 3: 3, 2: 4, 1: 5, 0: 5}[score]
+
+
+def _plain_child(node, d):
+    """A child that is open: a sealed one, or none, is None, and never stops the page."""
+    if not isinstance(node, dict):
+        return None
+    child = node.get(d)
+    return None if child is None or is_sealed(child) else child
+
+
+def ladder_lines(node):
+    """Every stage on the ladder, period by period: (score, words) for each watch that names one."""
+    out = []
+    if not isinstance(node, dict) or is_sealed(node):
+        return out
+    for p in '123456789':
+        period = _plain_child(node, p)
+        for d in '123456789':
+            try:
+                got = stage(line_of(_plain_child(period, d)))
+            except Missing:
+                got = None
+            if got is not None:
+                out.append(got)
+    return out
+
+
+def ladder(ref, ctx):
+    """A reading of the ladder, as a line: a number in words the page can print, or None."""
+    m = LADDER.match(ref.strip())
+    if not m:
+        raise Missing('not a ladder reading: ' + ref)
+    kind, addr, words_at = m.group(1), m.group(2), m.group(3)
+    try:
+        node = walk(ctx.tree, addr)
+    except Missing:
+        return None
+    if kind in ('tone', 'said'):
+        if not ctx.path:
+            raise Missing('%s is read inside a loop' % ref)
+        try:
+            line = line_of(walk(ctx.tree, addr + ctx.path))
+        except Missing:
+            return None
+        got = stage(line)
+        if got is None:
+            return None
+        if kind == 'tone':
+            return str(tone(got[0]))
+        if not words_at:
+            raise Missing('%s names no words for the stages' % ref)
+        try:
+            said = line_of(walk(ctx.tree, words_at + str(tone(got[0]))))
+        except Missing:
+            return None
+        return said
+    lines = ladder_lines(node)
+    if not lines:
+        return None
+    known = len(lines)
+    share = sum(s for s, _ in lines) / (known * 5.0)
+    total = sum(w for _, w in lines)
+    if kind == 'known':
+        return str(known)
+    if kind == 'pct':
+        return str(int(share * 100 + 0.5))
+    h = round(340 * share, 1)
+    if kind == 'h':
+        return '%g' % h
+    if kind == 'y':
+        return '%g' % round(340 - h, 1)
+    if kind == 'words':
+        return '{:,}'.format(total) if total else None
+    if kind == 'bar':
+        return str(min(100, int(total * 100.0 / BOOK_WORDS + 0.5))) if total else None
+    if kind == 'count':
+        if not 1 <= ctx.n <= 5:
+            raise Missing('%s is read inside a loop of the five tones' % ref)
+        return str(sum(1 for s, _ in lines if tone(s) == ctx.n))
+    return None
 
 
 def slot(ref, ctx):

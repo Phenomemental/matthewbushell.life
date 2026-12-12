@@ -4,6 +4,7 @@
 
 The yes lines and pins used here are the tests' own (tests/fixture.py), never the real ones.
 """
+import copy
 import json
 import os
 import re
@@ -714,6 +715,107 @@ class TheFilmPage(Base):
         first = self.read(self.FILE)
         self.run_with(blocks())
         self.assertEqual(first, self.read(self.FILE))
+
+
+class TheBooksFront(Base):
+    """The book's page reads where each watch stands (spine:wholeless-nights 7.9, at 8.79 on the page): the heart on
+    the cover fills, the words so far are counted, the tally counts itself and each watch wears its stage. The
+    ladder's working notes never reach the page. Its doors open one room at a time, once their words are there."""
+
+    LINES = ['written \u2014 lorem working note 7.141 \u00b7 1,000 words',
+             'written in part \u2014 lorem \u00b7 500 words',
+             'composed \u2014 lorem, mostly gaps',
+             'arranged \u2014 lorem \u00b7 250 words',
+             'unwritten \u2014 lorem']
+
+    def with_ladder(self, data, lines=None):
+        lad = {'_': 'Where each watch stands, for the tests.'}
+        for i, line in enumerate(self.LINES if lines is None else lines):
+            lad.setdefault(str(i // 9 + 1), {'_': 'Lorem period'})[str(i % 9 + 1)] = line
+        book = copy.deepcopy(data['spine:wholeless-nights'])
+        book['7'] = {'_': 'Lorem scaffolds, sealed elsewhere.', '9': lad}
+        data['spine:wholeless-nights'] = book
+        return data
+
+    def with_front(self, data):
+        data['spine:life-work']['4']['9'] = {'_': 'Lorem front', '1': 'Lorem doors', '2': 'lorem to a draft',
+                                             '3': 'lorem words so far.'}
+        return data
+
+    def book(self, data):
+        rep = self.run_with(data)
+        self.assertIn('/book', rep['published'])
+        return self.page('/book')
+
+    def test_with_no_ladder_the_cover_and_the_tally_stand_as_they_were(self):
+        h = self.book(blocks())
+        self.assertNotIn('heart-fill', h)
+        self.assertRegex(h, r'<svg class="mark" viewBox="0 0 390 340" aria-hidden="true" style="width:74%"><use ')
+        self.assertEqual(h.count('<span class="tick"></span>'), 4 + 2 + 7 + 3 + 11)
+        self.assertIn('<span class="tone1">4 nostrud</span>', h)
+        self.assertNotIn('class="dot', h)
+        self.assertNotIn('book-words', h)
+
+    def test_the_heart_fills_from_the_ladder(self):
+        h = self.book(self.with_front(self.with_ladder(blocks())))
+        # 5 + 4 + 3 + 2 + 0 of 25: 56%, so 190.4 of the drawing's 340 is filled, from the ground up
+        self.assertIn('<rect x="0" y="149.6" width="390" height="190.4"/>', h)
+        self.assertIn('<p class="pct">56% lorem to a draft</p>', h)
+        self.assertNotIn('style="width:74%"><use', h)
+        self.assertIn('<p>1,750 lorem words so far.</p>', h)
+        self.assertIn('<span style="width:2%"></span>', h)
+
+    def test_the_tally_counts_itself(self):
+        h = self.book(self.with_ladder(blocks()))
+        self.assertEqual(h.count('<span class="tick"></span>'), 5)
+        for tone, label in enumerate(['nostrud', 'velit amet cillum', 'veniam, cillum duis sit mollit', 'aliquip',
+                                      'amet ut minim'], 1):
+            self.assertIn('<span class="tone%d">1 %s</span>' % (tone, label), h)
+
+    def test_each_watch_wears_its_stage(self):
+        h = self.book(self.with_ladder(blocks()))
+        self.assertIn('<span class="w"><span class="dot tone1" aria-hidden="true"></span>Watch 11'
+                      '<span class="sr"> (nostrud)</span></span>', h)
+        self.assertIn('<span class="dot tone5" aria-hidden="true"></span>Watch 15<span class="sr"> (amet ut minim)</span>', h)
+        self.assertIn('<span class="w">Watch 16</span>', h)
+
+    def test_the_ladders_notes_never_reach_the_page(self):
+        h = self.book(self.with_front(self.with_ladder(blocks())))
+        for note in ('working note', '7.141', 'mostly gaps', 'composed', 'unwritten'):
+            self.assertNotIn(note, h)
+
+    def test_a_sealed_or_strange_line_is_left_out_and_never_holds_the_page(self):
+        lines = ['written \u2014 lorem \u00b7 400 words', GRAY, 'lorem \u2014 names no stage', 'arranged \u2014 lorem']
+        h = self.book(self.with_front(self.with_ladder(blocks(), lines)))
+        self.assertIn('<p class="pct">70% lorem to a draft</p>', h)  # 5 + 2 of 10
+        self.assertEqual(h.count('<span class="tick"></span>'), 2)
+        self.assertIn('<span class="w">Watch 12</span>', h)
+        self.assertNotIn('Encrypted', h)
+
+    def test_no_words_counted_shows_no_words_line(self):
+        h = self.book(self.with_front(self.with_ladder(blocks(), ['written \u2014 lorem', 'arranged \u2014 lorem'])))
+        self.assertIn('class="pct"', h)
+        self.assertNotIn('book-words', h)
+
+    def test_the_doors_wait_for_their_words(self):
+        h = self.book(blocks())
+        self.assertNotIn('data-rooms', h)
+        self.assertNotIn('class="back"', h)
+        for room in ('watches', 'writing', 'books'):
+            self.assertIn('<div class="bookroom" id="%s">' % room, h)
+
+    def test_the_doors_open_the_rooms(self):
+        data = self.with_front(blocks())
+        four = data['spine:life-work']['4']
+        h = self.book(data)
+        doors = re.search(r'<div class="tabs doors book-doors"[^>]*data-rooms>(.*?)</div>', h, re.S).group(1)
+        self.assertEqual(re.findall(r'href="#(\w+)">([^<]+)</a>', doors),
+                         [('watches', four['3']['_']), ('writing', 'Lorem doors'), ('books', four['4']['_'])])
+        self.assertEqual(h.count('<p class="back"><a href="#">&larr; %s</a></p>' % four['1']['_']), 3)
+        front = h.index('class="book-front"')
+        self.assertLess(front, h.index('id="watches"'))
+        self.assertLess(h.index('id="watches"'), h.index('id="writing"'))
+        self.assertLess(h.index('id="writing"'), h.index('id="books"'))
 
 
 if __name__ == '__main__':
