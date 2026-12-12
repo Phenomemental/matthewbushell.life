@@ -34,9 +34,11 @@
   <div class="bar" aria-hidden="true"><span style="width:{{ladder-bar:8.79}}%"></span></div>
 </div>{{/if}}{{/if}}
 
-{{#if 4.91}}<div class="tabs doors book-doors" role="group" aria-label="{{plain:4.1}}" data-rooms>
-  <a class="tab" href="#watches">{{4.3}}</a><a class="tab" href="#writing">{{4.91}}</a><a class="tab" href="#books">{{4.4}}</a>
-</div>{{/if}}
+{{#if 4.91}}<nav class="bdoors" aria-label="{{plain:4.1}}" data-rooms>
+  <a class="bdoor" href="#watches"><span class="marks" aria-hidden="true">{{#each 8.3 depth=2}}<i{{#if ladder-tone:8.79}} class="tone{{ladder-tone:8.79}}"{{/if}}></i>{{/each}}</span><span class="name">{{4.3}}</span></a>
+  <a class="bdoor" href="#writing"><svg viewBox="0 0 88 72" aria-hidden="true"><text x="4" y="52" class="cap">I</text><g class="lines"><line x1="28" y1="16" x2="82" y2="16"/><line x1="28" y1="28" x2="78" y2="28"/><line x1="28" y1="40" x2="82" y2="40"/><line x1="8" y1="58" x2="70" y2="58"/></g><path class="flourish" d="M60 66 q8 -10 22 -14"/></svg><span class="name">{{4.91}}</span></a>
+  <a class="bdoor" href="#books"><svg viewBox="0 0 88 72" aria-hidden="true"><rect x="6" y="22" width="9" height="44" rx="1" fill="var(--b1)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="16.5" y="10" width="11" height="56" rx="1" fill="var(--b2)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="29" y="16" width="8" height="50" rx="1" fill="var(--b3)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="38.5" y="24" width="9" height="42" rx="1" fill="var(--b4)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="49" y="14" width="10" height="52" rx="1" fill="var(--b5)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="60.5" y="6" width="12" height="60" rx="1" fill="var(--b7)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="74" y="18" width="9" height="48" rx="1" fill="var(--b8)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="84.5" y="12" width="8" height="54" rx="1" fill="var(--b6)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="2" y="66" width="84" height="3.5" fill="var(--ink)"/></svg><span class="name">{{4.4}}</span></a>
+</nav>{{/if}}
 </div>
 
 <div class="bookroom" id="watches">
