@@ -797,6 +797,13 @@ class TheBooksFront(Base):
         self.assertIn('class="pct"', h)
         self.assertNotIn('book-words', h)
 
+    def test_the_watches_door_marks_each_watch(self):
+        h = self.book(self.with_front(self.with_ladder(blocks())))
+        marks = re.search(r'<span class="marks" aria-hidden="true">(.*?)</span>', h).group(1)
+        self.assertEqual(marks.count('<i'), 27)
+        self.assertTrue(marks.startswith('<i class="tone1"></i><i class="tone2"></i><i class="tone3"></i>'
+                                         '<i class="tone4"></i><i class="tone5"></i><i></i>'))
+
     def test_the_doors_wait_for_their_words(self):
         h = self.book(blocks())
         self.assertNotIn('data-rooms', h)
@@ -808,8 +815,8 @@ class TheBooksFront(Base):
         data = self.with_front(blocks())
         four = data['spine:life-work']['4']
         h = self.book(data)
-        doors = re.search(r'<div class="tabs doors book-doors"[^>]*data-rooms>(.*?)</div>', h, re.S).group(1)
-        self.assertEqual(re.findall(r'href="#(\w+)">([^<]+)</a>', doors),
+        doors = re.search(r'<nav class="bdoors"[^>]*data-rooms>(.*?)</nav>', h, re.S).group(1)
+        self.assertEqual(re.findall(r'href="#(\w+)">.*?<span class="name">([^<]+)</span></a>', doors),
                          [('watches', four['3']['_']), ('writing', 'Lorem doors'), ('books', four['4']['_'])])
         self.assertEqual(h.count('<p class="back"><a href="#">&larr; %s</a></p>' % four['1']['_']), 3)
         front = h.index('class="book-front"')
