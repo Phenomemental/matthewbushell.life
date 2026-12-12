@@ -339,3 +339,8 @@ button.still:hover,button.still[aria-pressed="true"]{color:var(--accent)}
 button.still:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){button.still{display:none}}
 .figpair.two .fig{flex:1 1 220px;max-width:300px}.figpair.two img{width:100%;height:auto}
+/* Wide screens: the whole sheet grows, words, pictures and spacing together, so a desktop is filled as a phone is. Below 1280px nothing changes. */
+@media (min-width:1280px){.sheet{zoom:1.15}}
+@media (min-width:1500px){.sheet{zoom:1.25}}
+@media (min-width:1800px){.sheet{zoom:1.38}}
+@media (min-width:2200px){.sheet{zoom:1.55}}
