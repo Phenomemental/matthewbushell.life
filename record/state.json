@@ -29,13 +29,24 @@
   }
  },
  "pins": {
+  "/book|function:wholeless-nights|9": {
+   "fingerprint": "c3917d7e1854",
+   "lines": [
+    "9: PROVENANCE — founded 12 December 2026 at Matthew's word ('Can I add tickets to the book page, so people can fund the book? … And they can shape it, through their lived experience', and 'Yes, write it' to the ticket as pictured), by Claude working with him in the Phenomemental Project, thread 'The house: my site and The Approach', so the book can take a ticket (ways:tickets 2.1).",
+    "9.1: SUPPORT — share what is paid for Wholeless Nights, a ticket or a gift, among the four columns as they stand when it lands: its makers, its bringers, its players and the beach. With no weights beneath, the beach's default stands, 75 to the makers, 10 to the bringers, 10 to the players and 5 to the beach (financial-engine 1.13); its ticket stands beneath this line too.",
+    "9.11: makers: Phenomemental — Matthew, whose book it is; an AI that helped counts nothing (financial-engine 1.3)",
+    "9.12: ticket: 30 days · £1, £10, £50 · opens a seat — set by Phenomemental, 12 December 2026"
+   ]
+  },
   "/book|spine:wholeless-nights|3": {
-   "fingerprint": "12a8134daf5f",
+   "fingerprint": "85dffb78bd7b",
    "lines": [
     "3: The watches: the chapters are watches, a working list of 27. Each is a night; read a watch and leave your thoughts beside it in your own notebook.",
     "3.1: Watches one to nine",
     "3.11: The Return — A GP surgery at eighteen, a mother explaining her son, a word the doctor offers. Then a minibus ride across Northampton, and a woman behind the glass who wants him to see. It's 04:16, and the book begins.",
     "3.111: (sealed)",
+    "3.112: (sealed)",
+    "3.113: (sealed)",
     "3.119: ",
     "3.12: The Names — One \"t\" or two. A clerk's note in the margin, an archive in Kent, and a soldier who gave up his surname in 1880. Then the dragon and the phoenix, inked on a day he won't dress up.",
     "3.121: (sealed)",
