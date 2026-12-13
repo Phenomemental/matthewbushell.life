@@ -892,5 +892,60 @@ class TheBooksFront(Base):
         self.assertEqual(re.findall(r'<li data-at="(\d)">([^<]*)</li>', rest), [('1', 'What it is about'), ('3', 'The watches'), ('5', 'Progress')])
         self.assertGreater(h.index('voices-rest'), h.index('id="notes"'))
 
+    TICKET = 'ticket: 30 days \u00b7 \u00a31, \u00a310, \u00a350 \u00b7 opens a seat \u2014 set by Lorem, 12 December 2026'
+
+    def with_ticket(self, data, line=None, words=True, mount=True, pin=True):
+        """The book's law mounted at 9, its ticket line beneath its money line, and the band's words at 4.94."""
+        law = {'_': 'Lorem law of the book.', '9': {'_': 'Lorem provenance', '1': {
+            '_': 'SUPPORT \u2014 lorem the four columns.', '1': 'makers: Lorem'}}}
+        if line is not False:
+            law['9']['1']['2'] = self.TICKET if line is None else line
+        data['function:wholeless-nights'] = law
+        book = [i for i, p in enumerate(PAGES, 1) if p[1] == '/book'][0]
+        if mount:
+            data['spine:life-work']['7']['1'][str(book)] += '; function:wholeless-nights as 9'
+        if pin:
+            data['function:life-work']['4']['2'][str(book)]['2'] = fixture.pin_line(
+                'function:wholeless-nights', '9', law['9'], follows=True)
+        if words:
+            data['spine:life-work']['4'].setdefault('9', {'_': 'Lorem front'})
+            data['spine:life-work']['4']['9']['4'] = {
+                '_': 'Lorem fund it', '1': 'Lorem one ticket', '2': 'lorem days', '3': 'Lorem a seat',
+                '4': 'Lorem your voice', '5': 'Lorem what grows', '6': 'Lorem choose:', '7': 'Lorem any price opens the same.'}
+        return data
+
+    def test_the_ticket_reads_its_terms_from_the_books_law(self):
+        h = self.book(self.with_ticket(self.with_front(self.with_ladder(blocks()))))
+        band = re.search(r'<section class="tickets"[^>]*>(.*?)</section>', h, re.S).group(1)
+        self.assertIn('<h2 class="h2 small" id="tk-h">Lorem fund it</h2>', band)
+        self.assertIn('<p class="sub">Lorem one ticket &middot; 30 lorem days</p>', band)
+        self.assertEqual(re.findall(r'<a href="https://happyseaurchin.com/ticket\?for=wholeless-nights">&pound;(\d+)</a>', band),
+                         ['1', '10', '50'])
+        for words in ('Lorem a seat', 'Lorem your voice', 'Lorem what grows', 'Lorem choose:', 'Lorem any price opens the same.'):
+            self.assertIn(words, band)
+        self.assertLess(h.index('class="book-words"'), h.index('class="tickets"'))
+        self.assertLess(h.index('class="tickets"'), h.index('class="bdoors"'))
+
+    def test_a_price_changed_in_the_law_changes_on_the_page(self):
+        line = 'ticket: 14 days \u00b7 \u00a35, \u00a320 \u00b7 opens a seat \u2014 set by Lorem, 13 December 2026'
+        h = self.book(self.with_ticket(self.with_front(blocks()), line=line))
+        self.assertEqual(re.findall(r'ticket\?for=wholeless-nights">&pound;(\d+)</a>', h), ['5', '20'])
+        self.assertIn('&middot; 14 lorem days', h)
+
+    def test_with_no_ticket_set_there_is_no_band(self):
+        for kw in ({'line': False}, {'mount': False}, {'words': False},
+                   {'line': 'cup ticket: \u00a310 a cup \u2014 set by Lorem, 12 December 2026'}):
+            h = self.book(self.with_ticket(self.with_front(blocks()), **kw))
+            self.assertNotIn('class="tickets"', h, kw)
+            self.assertNotIn('ticket?for=', h, kw)
+
+    def test_a_sealed_ticket_line_is_never_read(self):
+        h = self.book(self.with_ticket(self.with_front(blocks()), line=GRAY))
+        self.assertNotIn('class="tickets"', h)
+
+    def test_the_ticket_mounted_without_a_pin_holds_the_page(self):
+        rep = self.run_with(self.with_ticket(self.with_front(blocks()), pin=False))
+        self.assertNotIn('/book', rep['published'])
+
 if __name__ == '__main__':
     unittest.main()

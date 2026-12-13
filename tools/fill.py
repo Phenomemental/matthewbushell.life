@@ -47,6 +47,16 @@ so a page can show it under {{#if}} and something else under {{#unless}}.
                          nothing when nothing is left
   {{ladder-wc:8.79}}     inside the same loop, the watch's words so far as its line has them: 3,526 words
 
+THE TICKET. A ticket is one line in the law of the thing it is for, set by whoever holds that law
+(ways:tickets 2.14 on the beach): 'ticket: 30 days · £1, £10, £50 · opens a seat — set by …'. The
+book's law, function:wholeless-nights, is mounted whole on the book's page at 9, and the page reads its
+ticket line from there, so the terms on the page are the terms the beach sells. Each reading is
+nothing when the law holds no ticket line, so the band shows only once a ticket is set.
+
+  {{ticket-n:9}}       how many prices the ticket offers, for {{#repeat ticket-n:9}}
+  {{ticket-price:9}}   inside that repeat, the price at the loop's position, in pounds: 10
+  {{ticket-days:9}}    how many days a ticket lasts
+
   {{at}}             inside a loop, the item's address below the loop's own, as digits: 21 for 3.21
   {{label:x}}        only that label, or the line's opening words: what a part is called
 """
@@ -62,6 +72,9 @@ WORD_COUNT = re.compile(r'\s*\u00b7\s*([\d,]+)\s+words\s*$')
 ADDRESS = re.compile(r'\b\d\.\d+\b')
 EDITOR = re.compile(r'\b(Dorylus|helper)', re.I)
 LABEL = re.compile(r'^([^:.]{1,30}):\s*')
+TICKET = re.compile(r'ticket-(n|price|days):([1-9](?:\.[1-9]+)?)$')
+TICKET_LINE = re.compile(r'^\s*ticket:\s*(?P<days>\d+)\s+days?\s*\u00b7\s*(?P<prices>[^\u00b7]*?)\s*\u00b7', re.I)
+PRICE = re.compile(r'\u00a3\s*(\d+(?:\.\d\d)?)')
 LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said|note|wc):([1-9](?:\.[1-9]+)?)(?:>([1-9](?:\.[1-9]+)?))?$')
 
 
@@ -120,6 +133,8 @@ class Ctx:
         ref = ref.strip()
         if ref.startswith('ladder-'):
             return ladder(ref, self)
+        if ref.startswith('ticket-'):
+            return ticket(ref, self)
         if ref == '.':
             return self.item
         if ref.startswith('.'):
@@ -259,6 +274,56 @@ def items(node, args, where='', paths=False):
                         nxt.append((path + str(d), child))
         level = nxt
     return level if paths else [n for _, n in level]
+
+
+# ---- the ticket -----------------------------------------------------------------------------------
+
+def ticket_line(node, depth=0):
+    """The first line in a law that sets a ticket, walking 1 to 9 in order; a sealed part is passed by."""
+    if depth > 9 or is_sealed(node):
+        return None
+    if isinstance(node, str):
+        return node if TICKET_LINE.match(node) else None
+    if not isinstance(node, dict):
+        return None
+    own = node.get('_')
+    if isinstance(own, str) and TICKET_LINE.match(own):
+        return own
+    for d in '123456789':
+        found = ticket_line(node.get(d), depth + 1)
+        if found:
+            return found
+    return None
+
+
+def ticket_terms(law):
+    """(days, [prices in pounds]) from the law's ticket line, or None when it sets none."""
+    line = ticket_line(law)
+    if not line:
+        return None
+    m = TICKET_LINE.match(line)
+    prices = PRICE.findall(m.group('prices'))
+    if not prices:
+        return None
+    return int(m.group('days')), prices
+
+
+def ticket(ref, ctx):
+    m = TICKET.match(ref.strip())
+    if not m:
+        raise Missing('not a ticket reading: ' + ref)
+    kind, at = m.group(1), m.group(2)
+    terms = ticket_terms(walk(ctx.tree, at))
+    if terms is None:
+        return None
+    days, prices = terms
+    if kind == 'n':
+        return str(len(prices))
+    if kind == 'days':
+        return str(days)
+    if 1 <= ctx.n <= len(prices):
+        return prices[ctx.n - 1]
+    return None
 
 
 # ---- the ladder -----------------------------------------------------------------------------------
