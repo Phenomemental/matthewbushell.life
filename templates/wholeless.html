@@ -19,3 +19,34 @@
     </ol>
   </div>
 </section>
+<script>
+// WebMCP (spine:life-work 8.4643): where the browser offers site tools to the AI reading the page,
+// register one tool that reads the framework live from its block on the beach. Nothing else.
+(function () {
+  var mc = document.modelContext || navigator.modelContext;
+  if (!mc || typeof mc.registerTool !== 'function') return;
+  var BLOCK = 'https://beach.happyseaurchin.com/.well-known/pscale-beach?block=teaching:Phenomemental';
+  try {
+    var registered = mc.registerTool({
+      name: 'read_wholeless',
+      title: 'Read the Wholeless framework',
+      description: 'Reads Wholeless, the framework by Mathew Pay, live from the block it is written in (teaching:Phenomemental on the Pscale beach). Use it for anything this page does not say, such as who the figure is lived by, when and how the framework was born, and how the teaching grows. With no place it returns the whole framework; with a place it returns that part: 0 the heart, 1 the figure, 1.3 the breathing centre, 2 who the figure is lived by, 3 how the teaching grows, 9 its birth.',
+      inputSchema: { type: 'object', properties: { place: { type: 'string' } } },
+      annotations: { readOnlyHint: true },
+      execute: function (input, options) {
+        var place = input && input.place != null ? String(input.place).trim() : '';
+        var address = BLOCK + (place ? '&spindle=' + encodeURIComponent(place) : '');
+        var signal = options && options.signal;
+        return fetch(address, signal ? { signal: signal } : {}).then(function (response) {
+          return response.text();
+        }).then(function (answer) {
+          return address + '\n\n' + answer;
+        }, function () {
+          return 'The beach did not answer at ' + address + '.';
+        });
+      }
+    });
+    if (registered && typeof registered.catch === 'function') registered.catch(function () {});
+  } catch (e) {}
+})();
+</script>
