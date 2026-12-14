@@ -44,7 +44,9 @@ the beach too, at `spine:life-work` 8. It is not copied here.
   The generator also writes `manifest.json` there, listing the clips, posters, narration and films present.
 - `assets/` — the look (`site.css`), the page's own moves (`site.js`), the mark, and the reader
   tools copied from Phenomemental/happyseaurchin-beach: `beach.js`, `door.js` (MIT), `door.css`,
-  and `tools.js`.
+  and `tools.js`. `pscale-block-tool.js` offers one block on a Pscale beach to the AI reading a page, as a
+  WebMCP tool, read live from the beach; its settings sit at its top, so any site can copy it and set its
+  own block. /wholeless uses it for teaching:Phenomemental.
 - `tools/generate.py` — the generator. `tools/fill.py` is the slot language it uses.
 - `tools/serve.py` — serves a made site the way GitHub Pages does, for a preview.
 - `tools/issues.py` — opens an issue, once, when a run holds a page or fails.
