@@ -1,0 +1,16 @@
+{
+ "specVersion": "1.0",
+ "host": {
+  "displayName": "Matthew Bushell",
+  "identifier": "https://www.matthewbushell.life"
+ },
+ "entries": [
+  {
+   "identifier": "urn:air:matthewbushell.life:mcp:wholeless",
+   "displayName": "Wholeless, the framework by Mathew Pay",
+   "description": "The beach's open door for agents, where teaching:Phenomemental, Wholeless by Mathew Pay, is read with no sign-in.",
+   "type": "application/mcp-server-card+json",
+   "url": "https://www.matthewbushell.life/.well-known/mcp/server-card.json"
+  }
+ ]
+}
