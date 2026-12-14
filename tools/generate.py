@@ -68,7 +68,7 @@ POOL = 'pool:life-work'
 ROOM = 'https://mirror.onen.ai/?pool=life-work'
 SITE = 'https://www.matthewbushell.life'
 
-ASSETS = ['site.css', 'site.js', 'mark.svg', 'mark-email.png', 'favicon.svg', 'beach.js', 'door.js', 'door.css', 'tools.js', 'living.js']
+ASSETS = ['site.css', 'site.js', 'mark.svg', 'mark-email.png', 'favicon.svg', 'beach.js', 'door.js', 'door.css', 'tools.js', 'living.js', 'pscale-block-tool.js']
 # Pages that stand outside the page map: a template carried whole to its own folder while the site is up.
 # They are in no menu and no sitemap, and read their own words live in the reader's browser.
 STANDALONE = {'the-approach': '/the-approach/', 'the-approach-film': '/the-approach/film/', 'universe': '/universe/', 'listen': '/listen/'}   # the game at /the-approach/, the film beside it, and the old /listen/ sending you on
