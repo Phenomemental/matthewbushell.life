@@ -10,6 +10,16 @@ the beach too, at `spine:life-work` 8. It is not copied here.
 ## What's here
 
 - `templates/` — the pages, as slots that name addresses in `spine:life-work`. No site words.
+  A page line beneath a page line in 7.1 is a sub-page: in no menu, linked from its parent page after the
+  parent's own words, and in the sitemap. `wholeless.html` is the first, `/wholeless`, beneath The Book: its
+  line at 7.173, its yes at `function:life-work` 4.173, its pin in The Book's node at 4.27, and its page lines
+  at 7.573 (title), 7.5731 (description) and 7.5732 (share picture). A sub-page sits at 3 to 9 beneath its
+  parent, because 7.5n1 and 7.5n2 are the parent's own description and share picture; a line with lines
+  beneath it keeps its words at its underscore. `wholeless.head.html` and `wholeless.ld.json` are what that
+  page carries in its head for machines (a rel mcp link, and JSON-LD filled from its words, dated by the
+  touched stamp of `teaching:Phenomemental` in the beach's index); a page with neither has the head it had.
+  `well-known/` is copied to `/.well-known/` while the site is up: the MCP server card for the beach's door
+  (`mcp/server-card.json`, in the shape of SEP-2127) and the AI catalogue that lists it (`ai-catalog.json`).
   `the-approach.html` is a page outside the page map, carried whole to `/the-approach/` while the site is up, in no
   menu and no sitemap: The Approach as a game (its design is on the beach at `spine:the-approach`). It is the universe
   page with a game laid over it that reads the universe only through `window.theUniverse`: Signal, the flight (a
@@ -38,6 +48,8 @@ the beach too, at `spine:life-work` 8. It is not copied here.
 - `tools/generate.py` — the generator. `tools/fill.py` is the slot language it uses.
 - `tools/serve.py` — serves a made site the way GitHub Pages does, for a preview.
 - `tools/issues.py` — opens an issue, once, when a run holds a page or fails.
+- `tools/indexnow.py` — after a deploy, tells Bing through IndexNow which pages' words changed (the
+  report's `changed`). Its key is public by design and served from the site at `/<key>.txt`.
 - `tools/nonsense.json` — test words in the block's exact shape. Lorem ipsum, never real words.
 - `tests/` — the generator's rules on the nonsense words, and the pages in a browser.
 - `site/` — what is published, committed by each run for the record. `record/` says which

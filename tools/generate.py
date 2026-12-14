@@ -13,6 +13,14 @@ reads the words raw over the beach's public wire, and writes plain HTML from tem
   A sealed line is never printed. A page holding 'Encrypted (gray)' or a long base64 run is held, and
   so is one whose words change by more than half at once, until its yes is said again.
   Nothing in the output carries the time of the run, so nothing changes when nothing has changed.
+  A page line beneath a page line is a sub-page (7.173 beneath 7.17): in no menu, linked from its parent,
+  in the sitemap. Its yes sits beneath its parent's (4.173), its pins in its parent's node (4.27), and its
+  page lines at 7.573, the same number again. It sits at 3 to 9, because 7.5n1 and 7.5n2 are the parent's
+  own description and share picture. A line with lines beneath it keeps its own words at its underscore.
+  A page may carry labels for machines in its head: templates/<page>.head.html, and templates/<page>.ld.json
+  for JSON-LD, filled from the page's own words. While the site is up the run also writes the files in
+  templates/well-known/ to /.well-known/, and the IndexNow key file; the report lists the pages whose words
+  changed, for tools/indexnow.py to tell Bing.
 
 The site, run by the workflow:
   python3 tools/generate.py --site URL --root PATH
@@ -24,6 +32,7 @@ A private preview on a words file, outside this repository:
   The words file is JSON. Either a map of block names to blocks,
     {"spine:life-work": {...}, "function:life-work": {...}, "moonstone:Ada": {...}}
   or one block alone, which is taken as spine:life-work (tools/nonsense.json is that shape).
+  A map may also carry "@touched": {block: time}, standing in for the beach's index of when blocks changed.
   Any block or branch of the spine it doesn't hold is read from the beach, unless --offline.
   --preview gives every page on the map a pretend yes and reports pins without holding pages.
   Serve it with: python3 tools/serve.py ~/life-work/preview --root ''
@@ -49,6 +58,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import fill  # noqa: E402
+import indexnow  # noqa: E402
 
 WIRE = 'https://beach.happyseaurchin.com/.well-known/pscale-beach'
 SPINE = 'spine:life-work'
@@ -91,12 +101,23 @@ class Beach:
 
     def __init__(self, wire=WIRE, tries=3):
         self.wire, self.tries = wire, tries
+        self._index = None
 
     def get(self, block, spindle=None):
         q = {'block': block}
         if spindle is not None:
             q['spindle'] = spindle
-        address = self.wire + '?' + urllib.parse.urlencode(q)
+        return self._read(self.wire + '?' + urllib.parse.urlencode(q))
+
+    def touched(self, block):
+        """When a block last changed, as the beach's index has it (the wire with no block): a time, or None.
+        The index is read once a run, and only when a page that is up asks for it."""
+        if self._index is None:
+            self._index = self._read(self.wire) or {}
+        stamp = (self._index.get('touched') or {}).get(block) if isinstance(self._index, dict) else None
+        return stamp if isinstance(stamp, str) else None
+
+    def _read(self, address):
         last = None
         for attempt in range(self.tries):
             try:
@@ -147,10 +168,16 @@ class Words:
                 return merged
         return node
 
+    def touched(self, block):
+        stamps = self.blocks.get('@touched')
+        if isinstance(stamps, dict) and block in stamps:
+            return stamps[block]
+        return self.fallback.touched(block) if self.fallback else None
+
 
 # ---- the page map, the yes lines and the pins -----------------------------------------------------
 
-PAGE_LINE = re.compile(r'^\s*(?P<name>[^,;:]+?)\s*,\s*(?P<path>/[A-Za-z0-9/_-]*)\s*:\s*(?P<reads>.+?)\s*$')
+PAGE_LINE = re.compile(r'^\s*(?P<name>[^;:]+?)\s*,\s*(?P<path>/[A-Za-z0-9/_-]*)\s*:\s*(?P<reads>.+?)\s*$')   # a name may hold a comma
 
 
 def text(node):
@@ -169,8 +196,10 @@ MOUNT = re.compile(r'^(?P<block>\S+)\s+as\s+(?P<at>[0-9])$')
 
 
 class Page:
-    def __init__(self, index, name, path, reads):
-        self.index, self.name, self.path, self.reads = index, name, path, reads
+    def __init__(self, at, name, path, reads, parent=None):
+        """at is the page's place under 7.1 as digits: '7' for 7.17, '73' for the sub-page at 7.173."""
+        self.at, self.name, self.path, self.reads, self.parent = str(at), name, path, reads, parent
+        self.index = int(self.at[0])   # the page at 7.1n, or the parent of a sub-page: its pins are at 4.2n
         self.slug = 'hall' if path == '/' else path.strip('/').replace('/', '-')
         self.file = 'index.html' if path == '/' else path.strip('/') + '.html'
 
@@ -200,57 +229,118 @@ class Page:
         return out
 
 
-def page_map(seven):
+SUB_FIRST = 3   # a sub-page sits at 7.1n3 to 7.1n9: 7.5n1 and 7.5n2 are its parent's description and picture
+
+
+def page_map(seven, notes=None):
     """7.1: one line per page, 'name, path: what it reads', separated by semicolons. A number is a branch
     of the spine; a name is another block the page pins; 'block as 8' mounts that block whole at 8 (or 9)
-    of the page's tree, so a template can walk it. 7.19's 'Every page' line has no path and is not a page:
-    the look is baked into site.css, so it is not read."""
+    of the page's tree, so a template can walk it. A line that isn't in that form is not a page.
+    A page line beneath a page line is a sub-page (7.173 beneath 7.17), and the line above keeps its own
+    words at its underscore. A sub-page's page lines are at 7.5 and the same digits (7.573), so it sits at
+    3 to 9: 7.5n1 and 7.5n2 are its parent's own description and share picture. Sub-pages come right after
+    their parent."""
+    notes = notes if notes is not None else []
     node = raw_at(seven, '1')
     if not isinstance(node, dict):
         raise Fatal('the page map at spine:life-work 7.1 is not there')
     pages, seen = [], set()
-    for d in range(1, 10):
-        child = node.get(str(d))
+
+    def read(child, at, parent):
         if fill.is_sealed(child):
-            raise Fatal('the page map line at 7.1%d is sealed' % d)
+            raise Fatal('the page map line at 7.1%s is sealed' % at)
         m = PAGE_LINE.match(text(child))
         if not m:
-            continue
+            return None
         reads = [r.strip() for r in m.group('reads').split(';') if r.strip()]
         for r in reads:
             if re.fullmatch(r'[0-9]', r) and not re.fullmatch(r'[1-7]', r):
                 raise Fatal('page %s reads branch %s, which holds no site words' % (m.group('name'), r))
             if MOUNT.match(r) and not re.fullmatch(r'[89]', MOUNT.match(r).group('at')):
                 raise Fatal('page %s mounts a block at %s; a mount sits at 8 or 9' % (m.group('name'), MOUNT.match(r).group('at')))
-        page = Page(d, m.group('name').strip(), m.group('path'), reads)
+        page = Page(at, m.group('name').strip(), m.group('path'), reads, parent)
         if page.path in seen:
             raise Fatal('two pages at ' + page.path)
         seen.add(page.path)
         pages.append(page)
+        return page
+
+    for d in range(1, 10):
+        child = node.get(str(d))
+        page = read(child, str(d), None)
+        if not isinstance(child, dict):
+            continue
+        for k in range(1, 10):
+            sub = child.get(str(k))
+            if sub is None:
+                continue
+            at = '%d%d' % (d, k)
+            if fill.is_sealed(sub):
+                raise Fatal('the page map line at 7.1%s is sealed' % at)
+            if not PAGE_LINE.match(text(sub)):
+                continue
+            if page is None:
+                notes.append('the page line at 7.1%s sits beneath a line that is not a page, so it is not one' % at)
+            elif k < SUB_FIRST:
+                notes.append('the page line at 7.1%s is not read: its page lines would be at 7.5%s, which is %s own %s. '
+                             'A sub-page sits at 7.1%d3 to 7.1%d9' % (at, at, page.name + "'s", 'description' if k == 1 else 'share picture', d, d))
+            else:
+                read(sub, at, page)
     return pages
 
 
 YES_LINE = re.compile(r'^\s*(?P<name>.+?)\s*[,;:—–]\s*(?P<when>.*\d.*?)\s*$')
+SEPARATORS = ',;:—–'
 
 
 def yes_lines(law, notes):
-    """function:life-work 4.1: one line per page, its name and the date of the yes."""
+    """function:life-work 4.1: one line per page, its name and the date of the yes. A sub-page's yes sits
+    beneath its parent's, as its page line does in 7.1 (4.173 beneath 4.17); the line above keeps its own
+    words at its underscore. The lines, in order."""
     node = raw_at(law, '4.1')
-    out = {}
+    out = []
     if not isinstance(node, dict):
         return out
+
+    def take(child, at):
+        if fill.is_sealed(child):
+            notes.append('the yes line at function:life-work 4.1%s is sealed, so it counts for nothing' % at)
+            return False
+        t = text(child).strip()
+        if YES_LINE.match(t):
+            out.append(t)
+        elif t:
+            notes.append('the yes line at function:life-work 4.1%s has no date, so it counts for nothing' % at)
+        return True
+
     for d in range(1, 10):
         child = node.get(str(d))
         if child is None:
             continue
-        if fill.is_sealed(child):
-            notes.append('the yes line at function:life-work 4.1%d is sealed, so it counts for nothing' % d)
-            continue
-        m = YES_LINE.match(text(child))
-        if m:
-            out[fold(m.group('name'))] = text(child).strip()
-        elif text(child).strip():
-            notes.append('the yes line at function:life-work 4.1%d has no date, so it counts for nothing' % d)
+        if take(child, str(d)) and isinstance(child, dict):
+            for k in range(1, 10):
+                if child.get(str(k)) is not None:
+                    take(child[str(k)], '%d%d' % (d, k))
+    return out
+
+
+def yes_for(pages, lines, notes):
+    """Each page's yes line, by path: a line that starts with the page's name, then a comma (or ; : — –),
+    then words with a date in them. A name may hold a comma ('Wholeless, the framework by Mathew Pay'), so
+    where two pages' names both fit a line, the longer name takes it; a later line for a page stands over
+    an earlier one."""
+    out = {}
+    for line in lines:
+        f, best = fold(line), None
+        for p in pages:
+            n = fold(p.name)
+            if f.startswith(n) and len(f) > len(n) and f[len(n)] in SEPARATORS and re.search(r'\d', f[len(n) + 1:]):
+                if best is None or len(n) > len(fold(best.name)):
+                    best = p
+        if best is None:
+            notes.append('a yes line names a page that is not on the map: ' + line)
+        else:
+            out[best.path] = line
     return out
 
 
@@ -493,11 +583,102 @@ def pictures_in(page_html, root):
                   set(re.findall(r'(?:src|content)="https?://[^"]*/pictures/([^"?#]*)"', page_html)))
 
 
+# ---- labels for machines -------------------------------------------------------------------------------
+
+def touched_extra(source, page, wanted):
+    """{{touched-8}} and {{touched-9}}: when the block mounted at 8 or 9 last changed, from the beach's index,
+    or nothing. Read only when a page's labels ask for it."""
+    out = {'touched-8': '', 'touched-9': ''}
+    if not wanted:
+        return out
+    for at, block in page.mounts.items():
+        stamp = source.touched(block)
+        if stamp:
+            out['touched-' + at] = stamp
+    return out
+
+
+def plain_fill(line, tree, item, root, extra):
+    """A slot-filled line as plain words, for JSON: the markup made into words and nothing escaped."""
+    return html.unescape(TAG.sub('', fill.fill(line, tree, item=item, root=root, extra=extra))).strip()
+
+
+def fill_json(node, words):
+    """Every string with a slot in it is filled; a value that comes out empty is left out."""
+    if isinstance(node, dict):
+        out = {}
+        for k, v in node.items():
+            v = fill_json(v, words)
+            if v not in ('', None, [], {}):
+                out[k] = v
+        return out
+    if isinstance(node, list):
+        return [v for v in (fill_json(v, words) for v in node) if v not in ('', None, [], {})]
+    if isinstance(node, str) and '{{' in node:
+        return words(node)
+    return node
+
+
+def machine_head(page, tree, item, root, site, source):
+    """What a page carries in its head for machines, beyond its title, description, share picture and
+    canonical address: templates/<page>.head.html, filled like a page, and templates/<page>.ld.json, filled
+    slot by slot as plain words and written as JSON-LD. Nothing for a page with neither, so its head is as it
+    was. Raises fill.Missing when a slot can't be filled or the words look wrong."""
+    head, ld = read_template(page.slug + '.head.html'), read_template(page.slug + '.ld.json')
+    if head is None and ld is None:
+        return ''
+    extra = {'site': site, 'path': page.path}
+    extra.update(touched_extra(source, page, '{{touched-' in (head or '') + (ld or '')))
+    parts = []
+    if head is not None:
+        parts.append(fill.fill(head, tree, item=item, root=root, extra=extra).strip())
+    if ld is not None:
+        try:
+            skeleton = json.loads(ld)
+        except ValueError as e:
+            raise fill.Missing('templates/%s.ld.json is not JSON (%s)' % (page.slug, e))
+        labels = fill_json(skeleton, lambda line: plain_fill(line, tree, item, root, extra))
+        said = json.dumps(labels, ensure_ascii=False, indent=1)
+        if fill.SEALED in said:
+            raise fill.Missing("its labels for machines hold 'Encrypted (gray)'")
+        for run in BASE64_RUN.findall(said):
+            if re.search(r'[0-9]', run) and re.search(r'[a-z]', run) and re.search(r'[A-Z]', run):
+                raise fill.Missing('its labels for machines hold a long run like scrambled text: %s…' % run[:16])
+        parts.append('<script type="application/ld+json">\n%s\n</script>' % said.replace('</', '<\\/'))
+    return ''.join('\n' + p for p in parts if p)
+
+
+def machine_files(site, notes):
+    """While the site is up: each file in templates/well-known/ at /.well-known/, with {{site}} filled and
+    checked as JSON (the MCP server card and the AI catalogue that lists it), and the IndexNow key at
+    /<key>.txt, where Bing checks it."""
+    files = {}
+    folder = os.path.join(REPO, 'templates', 'well-known')
+    for dirpath, _, filenames in os.walk(folder):
+        for fn in sorted(filenames):
+            rel = os.path.relpath(os.path.join(dirpath, fn), folder).replace(os.sep, '/')
+            with open(os.path.join(dirpath, fn), encoding='utf-8') as f:
+                body = f.read().replace('{{site}}', site)
+            if '{{' in body:
+                notes.append('/.well-known/%s is not written: a slot in it was not filled' % rel)
+                continue
+            if fn.endswith('.json'):
+                try:
+                    json.loads(body)
+                except ValueError as e:
+                    notes.append('/.well-known/%s is not written: it is not JSON (%s)' % (rel, e))
+                    continue
+            files['.well-known/' + rel] = body
+    files[indexnow.KEY + '.txt'] = indexnow.KEY
+    return files
+
+
 # ---- the run -----------------------------------------------------------------------------------------
 
 class Result:
     def __init__(self):
         self.published, self.held, self.issues, self.notes, self.files = [], [], [], [], {}
+        self.changed = []   # the addresses of pages whose words changed in this run, or that went up
 
     def issue(self, title, body):
         if not any(i['title'] == title for i in self.issues):
@@ -617,11 +798,8 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
     seven = source.get(SPINE, '7')
     if not isinstance(seven, dict):
         raise Fatal('spine:life-work 7 could not be read')
-    pages = page_map(seven)
-    yeses = yes_lines(law, res.notes)
-    for name in yeses:
-        if not any(fold(p.name) == name for p in pages):
-            res.notes.append('a yes line names a page that is not on the map: ' + yeses[name])
+    pages = page_map(seven, res.notes)
+    yeses = yes_for(pages, yes_lines(law, res.notes), res.notes)
 
     record = {'pages': {}, 'pins': {}}
     if record_path and os.path.exists(record_path):
@@ -634,7 +812,7 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
     def yes_of(page):
         if preview:
             return 'preview'
-        return yeses.get(fold(page.name))
+        return yeses.get(page.path)
 
     wanted = [p for p in pages if yes_of(p)]
     spine = {'7': seven}
@@ -662,6 +840,7 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
     base = read_template('_base.html')
     aside = set_aside(seven)
     state = {}  # page path -> ('fresh', content) | ('held', why)
+    trees = {}  # page path -> the tree its content was filled from, for its labels for machines
 
     for page in wanted:
         tpl = read_template(page.slug + '.html')
@@ -714,12 +893,17 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
         if why:
             state[page.path] = ('held', why)
             continue
+        item = raw_at(seven, '5' + page.at)
+        if item is None or fill.is_sealed(item):
+            state[page.path] = ('held', 'nothing at 7.5%s, the page lines' % page.at)
+            continue
         try:
-            content = tool_ids(fill.fill(tpl, tree, root=root))
+            content = tool_ids(fill.fill(tpl, tree, item=item, root=root))
         except fill.Missing as e:
             state[page.path] = ('held', str(e))
             continue
         state[page.path] = ('fresh', content)
+        trees[page.path] = tree
 
     # what is up: every page made fresh, and every held page that was up before
     def live_set():
@@ -741,7 +925,7 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
                 continue
             nav = []
             for p in pages:
-                if p.path in live and p.path not in ('/support', '/'):
+                if p.path in live and p.path not in ('/support', '/') and p.parent is None:
                     href = root + (p.path if p.path != '/' else '/')
                     here = ' class="here" aria-current="page"' if p.path == page.path else ''
                     nav.append('<a href="%s"%s>%s</a>' % (html.escape(href), here, html.escape(p.name)))
@@ -756,15 +940,20 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
                         else:
                             doors.append('<a class="tab" href="%s">%s</a>' % (html.escape(root + p.path), html.escape(p.name)))
             doors_html = ('<div class="tabs doors foot-doors" role="group" aria-label="The places">%s</div>' % ''.join(doors)) if doors else ''
-            item = raw_at(seven, '5%d' % page.index)
+            # a sub-page that is up is linked from its parent, after the parent's own words
+            subpages = ''.join('\n<p class="golink"><a href="%s">%s</a></p>' % (html.escape(root + p.path), html.escape(p.name))
+                               for p in pages if p.parent is page and p.path in live)
+            item = raw_at(seven, '5' + page.at)
             try:
+                if fill.is_sealed(item) or item is None:
+                    raise fill.Missing('nothing at 7.5%s, the page lines' % page.at)
                 extra = {
                     'content': value, 'nav': '\n'.join(nav), 'doors': doors_html, 'site': site, 'path': page.path,
                     'tools': tools_html(root, site, spine, aside),
                     'robots': '<meta name="robots" content="noindex">' if preview else '',
+                    'subpages': subpages,
+                    'head': machine_head(page, trees[page.path], item, root, site, source),
                 }
-                if fill.is_sealed(item) or item is None:
-                    raise fill.Missing('nothing at 7.5%d, the page lines' % page.index)
                 page_html = fill.fill(base, {'7': seven}, item=item, root=root, extra=extra)
             except fill.Missing as e:
                 state[page.path] = ('held', str(e))
@@ -811,6 +1000,9 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
         if page.path in finished:
             files[page.file] = finished[page.path]
             res.published.append(page.path)
+            before = old(page)
+            if not preview and (before is None or visible_words(before) != visible_words(finished[page.path])):
+                res.changed.append(site + page.path)
             new_record['pages'][page.path] = {'yes': yes_of(page)}
         else:
             reason = value if kind == 'held' else 'it could not be finished'
@@ -873,6 +1065,7 @@ def generate(source, out, site=SITE, root='', pictures=None, record_path=None, p
                 listed[kind] = sorted(fn[:-len(ext)] for fn in os.listdir(folder) if fn.endswith(ext)) if os.path.isdir(folder) else []
             if any(listed.values()):
                 files[path.strip('/') + '/manifest.json'] = json.dumps(listed, sort_keys=True, indent=1) + '\n'
+        files.update(machine_files(site, res.notes))
         urls = ['%s%s' % (site, p.path) for p in pages if p.path in live]
         files['sitemap.xml'] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                                 '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -976,7 +1169,7 @@ def main(argv=None):
         print('The run failed: %s' % e, file=sys.stderr)
         if a.report:
             with open(a.report, 'w', encoding='utf-8') as f:
-                json.dump({'failed': str(e), 'issues': [], 'published': [], 'held': [], 'notes': []}, f, indent=1)
+                json.dump({'failed': str(e), 'issues': [], 'published': [], 'held': [], 'notes': [], 'changed': []}, f, indent=1)
         return 1
 
     print('Published: %s' % (', '.join(res.published) or 'nothing; the site is the holding page'))
@@ -987,7 +1180,7 @@ def main(argv=None):
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:
             json.dump({'failed': None, 'published': res.published, 'held': res.held,
-                       'issues': res.issues, 'notes': res.notes}, f, ensure_ascii=False, indent=1)
+                       'issues': res.issues, 'notes': res.notes, 'changed': res.changed}, f, ensure_ascii=False, indent=1)
     return 0
 
 

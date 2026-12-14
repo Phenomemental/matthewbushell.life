@@ -1,0 +1,22 @@
+{
+ "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+ "name": "life.matthewbushell/wholeless",
+ "version": "0.4.0",
+ "title": "Wholeless, the framework by Mathew Pay, on the beach",
+ "description": "Open door for agents to the beach: read teaching:Phenomemental, Wholeless by Mathew Pay. No sign-in.",
+ "websiteUrl": "{{site}}/",
+ "remotes": [
+  {
+   "type": "streamable-http",
+   "url": "https://bsp.hermitcrab.me/mcp/v1",
+   "supportedProtocolVersions": ["2025-06-18"]
+  }
+ ],
+ "_meta": {
+  "life.matthewbushell/access": "Open to read, with no sign-in and no key.",
+  "life.matthewbushell/beach": "https://beach.happyseaurchin.com",
+  "life.matthewbushell/block": "teaching:Phenomemental",
+  "life.matthewbushell/read": "bsp(agent_id=\"https://beach.happyseaurchin.com\", block=\"teaching:Phenomemental\")",
+  "life.matthewbushell/wire": "https://beach.happyseaurchin.com/.well-known/pscale-beach?block=teaching:Phenomemental"
+ }
+}

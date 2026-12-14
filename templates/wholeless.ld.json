@@ -1,0 +1,26 @@
+{
+ "@context": "https://schema.org",
+ "@type": "DefinedTermSet",
+ "@id": "{{site}}{{path}}#wholeless",
+ "name": "Wholeless",
+ "alternateName": "{{.}}",
+ "description": "{{8.1}}",
+ "url": "{{site}}{{path}}",
+ "inLanguage": "en-GB",
+ "author": {
+  "@type": "Person",
+  "name": "Mathew Pay",
+  "sameAs": "https://www.matthewbushell.life"
+ },
+ "dateModified": "{{touched-8}}",
+ "hasDefinedTerm": [
+  {
+   "@type": "DefinedTerm",
+   "@id": "{{site}}{{path}}#the-breathing-centre",
+   "name": "The breathing centre",
+   "description": "{{8.13}} {{8.131}}",
+   "url": "{{site}}{{path}}#the-breathing-centre",
+   "inDefinedTermSet": {"@id": "{{site}}{{path}}#wholeless"}
+  }
+ ]
+}

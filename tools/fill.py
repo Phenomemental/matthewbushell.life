@@ -12,7 +12,8 @@ with a line at "_" and children at digits 1-9.
   {{paras:x}}        the line as paragraphs: a blank line starts a new one, a line break is kept
   {{head:x}} {{tail:x}}  the line split at its first dash ' — ': the words before it, and the words after
   {{n}}              the loop's position, from 1
-  {{#each 3.14}}     children 1 to 9 in order; depth=2 for lists nested by period, to=5 to stop early
+  {{#each 3.14}}     children 1 to 9 in order; depth=2 for lists nested by period, to=5 to stop early,
+                     from=4 to start late
   {{#refs 3.73}}     the addresses in a semicolon list, each as the item
   {{#if .1}}         shown when something is there
   {{#repeat .1}}     repeated by a number
@@ -260,15 +261,15 @@ def render(nodes, ctx):
 
 def items(node, args, where='', paths=False):
     """Children 1-9 in order. depth=2 gives grandchildren, for lists nested by period.
-    to=5 stops at child 5. A period's own line is never printed. With paths, each comes with its
-    address below the node, as digits."""
-    depth, to = int(args.get('depth', 1)), int(args.get('to', 9))
+    to=5 stops at child 5, and from=4 starts at child 4. A period's own line is never printed. With paths,
+    each comes with its address below the node, as digits."""
+    depth, to, start = int(args.get('depth', 1)), int(args.get('to', 9)), int(args.get('from', 1))
     level = [('', node)] if node is not None else []
     for _ in range(depth):
         nxt = []
         for path, n in level:
             if isinstance(n, dict):
-                for d in range(1, to + 1):
+                for d in range(start, to + 1):
                     child = _step(n, str(d), where)
                     if child is not None:
                         nxt.append((path + str(d), child))

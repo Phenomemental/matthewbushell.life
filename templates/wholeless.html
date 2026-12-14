@@ -1,0 +1,21 @@
+<header style="margin-bottom:clamp(24px,4vw,40px)">
+  <h1 class="h1">{{.}}</h1>
+</header>
+<div class="read">
+  {{paras:8}}
+</div>
+
+<section class="sec" id="the-figure">
+  <div class="read">
+    <p class="drop">{{8.1}}</p>
+    <ol style="margin:1.4em 0 0;padding-left:1.6em">
+      {{#each 8.1 to=2}}<li value="{{at}}" style="margin:0 0 1.2em"><p style="margin:0 0 .4em">{{.}}</p>{{#each . to=8}}<p style="margin:0 0 .4em;font-style:italic">{{.}}</p>{{/each}}</li>
+      {{/each}}<li value="3" id="the-breathing-centre" style="margin:0 0 1.2em">
+        <h2 class="h2 small" style="text-align:left;margin:0 0 .4em">The breathing centre</h2>
+        <p style="margin:0 0 .4em">{{8.13}}</p>{{#each 8.13 to=8}}<p style="margin:0 0 .4em;font-style:italic">{{.}}</p>{{/each}}
+      </li>
+      {{#each 8.1 from=4 to=8}}<li value="{{at}}" style="margin:0 0 1.2em"><p style="margin:0 0 .4em">{{.}}</p>{{#each . to=8}}<p style="margin:0 0 .4em;font-style:italic">{{.}}</p>{{/each}}</li>
+      {{/each}}
+    </ol>
+  </div>
+</section>

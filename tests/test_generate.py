@@ -947,5 +947,254 @@ class TheBooksFront(Base):
         rep = self.run_with(self.with_ticket(self.with_front(blocks()), pin=False))
         self.assertNotIn('/book', rep['published'])
 
+
+# ---- a sub-page: Wholeless beneath The Book (spine:life-work 8.46) --------------------------------------
+
+TEACHING = {'_': 'Lorem heart one\nLorem heart two\nLorem the teaching grows, for the tests.',
+            '1': {'_': 'Lorem one figure, for the tests.',
+                  '1': {'_': 'Lorem one axis, two ends.', '1': 'Lorem never finished.'},
+                  '2': {'_': 'Lorem two flows.', '1': 'Lorem never tied.'},
+                  '3': {'_': 'Lorem the centre is open page held by a dotted ring.', '1': 'Lorem receiving comes first here.'},
+                  '5': {'_': 'Lorem the points warm as they pass the centre.', '1': 'Lorem needing.'},
+                  '9': {'_': 'Lorem carried word for word, not printed.'}},
+            '2': {'_': 'Lorem we are the figure, not printed.'}}
+SUB = 'Wholeless, the framework by Mathew Pay'
+STAMP = '2026-12-08T09:07:48.969Z'
+
+
+def with_sub(data, at='3', yes=True, pin=True, lines=True, touched=True, teaching=None):
+    """The Book's line at 7.17 and its yes at 4.17 become nodes, with Wholeless beneath them."""
+    data = copy.deepcopy(data)
+    seven = data['spine:life-work']['7']
+    seven['1']['7'] = {'_': seven['1']['7'], at: '%s, /wholeless: teaching:Phenomemental as 8' % SUB}
+    if lines:
+        seven['5']['7'][at] = {'_': SUB, '1': 'Lorem the framework, for the tests.', '2': 'placeholder.svg'}
+    law = data['function:life-work']['4']
+    if yes:
+        law['1']['7'] = {'_': law['1']['7'], at: '%s, 14 December 2026' % SUB}
+    if pin:
+        law['2']['7']['3'] = fixture.pin_line('teaching:Phenomemental', '1', TEACHING['1'], date='14 December 2026', follows=True)
+    data['teaching:Phenomemental'] = copy.deepcopy(teaching or TEACHING)
+    if touched:
+        data['@touched'] = {'teaching:Phenomemental': STAMP}
+    return data
+
+
+class ASubPage(Base):
+    def other(self, data):
+        """The same words, made in a run of its own: every file by name."""
+        run = fixture.Run()
+        try:
+            run(data)
+            return {f: self.raw(run, f) for f in run.files()}
+        finally:
+            run.close()
+
+    def raw(self, run, name):
+        with open(os.path.join(run.out, name), 'rb') as f:
+            return f.read()
+
+    def test_lines_beneath_the_book_change_nothing_until_the_yes(self):
+        before = self.other(blocks())
+        self.run_with(with_sub(blocks(), yes=False))
+        after = {f: self.raw(self.run_, f) for f in self.run_.files()}
+        self.assertEqual(before, after)
+        self.assertIsNone(self.read('wholeless.html'))
+
+    def test_with_its_yes_it_is_up_beneath_the_book(self):
+        before = self.other(blocks())
+        rep = self.run_with(with_sub(blocks()))
+        self.assertEqual(rep['published'], ALL[:7] + ['/wholeless'] + ALL[7:])
+        self.assertEqual(rep['held'], [])
+        for f, h in before.items():
+            if f not in ('book.html', 'sitemap.xml'):
+                self.assertEqual(self.raw(self.run_, f), h, f)
+        h = self.read('wholeless.html')
+        self.assertIn('<title>%s</title>' % SUB, h)
+        self.assertIn('<h1 class="h1">%s</h1>' % SUB, h)
+        self.assertIn('<link rel="canonical" href="https://phenomemental.github.io/matthewbushell.life/wholeless">', h)
+        self.assertNotIn('noindex', h)
+        nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', h, re.S).group(1)
+        self.assertEqual(re.findall(r'>([^<]+)</a>', nav), ['Within', 'Home', 'Work', 'Community', 'Cyberspace', 'The Book', 'Say hello'])
+        for words in ('Lorem heart one', 'Lorem one figure', 'open page held by a dotted ring', 'Lorem receiving comes first here.',
+                      'warm as they pass the centre', 'Lorem never tied.'):
+            self.assertIn(words, h)
+        self.assertNotIn('not printed', h)
+        self.assertIn('<h2 class="h2 small" style="text-align:left;margin:0 0 .4em">The breathing centre</h2>', h)
+        body = h[h.index('<body>'):]
+        self.assertLess(body.index('Lorem two flows'), body.index('>The breathing centre</h2>'))
+        self.assertLess(body.index('>The breathing centre</h2>'), body.index('dotted ring'))
+        self.assertLess(h.index('Lorem receiving'), h.index('warm as they pass'))
+        self.assertIn('<li value="5"', h)
+        book = self.read('book.html')
+        self.assertEqual(book.replace('\n<p class="golink"><a href="%s/wholeless">%s</a></p>' % (ROOT, SUB), '').encode(), before['book.html'])
+        self.assertIn('<loc>https://phenomemental.github.io/matthewbushell.life/wholeless</loc>', self.read('sitemap.xml'))
+        self.assertLess(self.read('sitemap.xml').index('/book<'), self.read('sitemap.xml').index('/wholeless<'))
+        self.assertEqual(self.raw(self.run_, 'robots.txt'), before['robots.txt'])
+
+    def test_its_labels_for_machines(self):
+        self.run_with(with_sub(blocks()))
+        h = self.read('wholeless.html')
+        self.assertIn('<link rel="mcp" href="https://phenomemental.github.io/matthewbushell.life/.well-known/mcp/server-card.json">', h)
+        ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))
+        self.assertEqual(ld['@type'], 'DefinedTermSet')
+        self.assertEqual(ld['name'], 'Wholeless')
+        self.assertEqual(ld['alternateName'], SUB)
+        self.assertEqual(ld['author'], {'@type': 'Person', 'name': 'Mathew Pay', 'sameAs': 'https://www.matthewbushell.life'})
+        self.assertEqual(ld['dateModified'], STAMP)
+        term = ld['hasDefinedTerm'][0]
+        self.assertEqual((term['@type'], term['name']), ('DefinedTerm', 'The breathing centre'))
+        self.assertEqual(term['description'], 'Lorem the centre is open page held by a dotted ring. Lorem receiving comes first here.')
+        self.assertEqual(term['inDefinedTermSet'], {'@id': ld['@id']})
+        for path in ALL:
+            self.assertNotIn('application/ld+json', self.page(path), path)
+            self.assertNotIn('rel="mcp"', self.page(path), path)
+
+    def test_with_no_touched_stamp_the_date_is_left_out(self):
+        self.run_with(with_sub(blocks(), touched=False))
+        h = self.read('wholeless.html')
+        ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', h, re.S).group(1))
+        self.assertNotIn('dateModified', ld)
+
+    def test_a_sub_page_at_1_or_2_is_not_read(self):
+        before = self.other(blocks())
+        for at, what in (('1', 'description'), ('2', 'share picture')):
+            rep = self.run_with(with_sub(blocks(), at=at, lines=False))
+            self.assertNotIn('/wholeless', rep['published'])
+            self.assertTrue(any('7.17%s' % at in n and what in n and '7.173 to 7.179' in n for n in rep['notes']), rep['notes'])
+            self.assertEqual(self.raw(self.run_, 'book.html'), before['book.html'])
+
+    def test_with_no_pin_it_is_held(self):
+        rep = self.run_with(with_sub(blocks(), pin=False))
+        self.assertNotIn('/wholeless', rep['published'])
+        self.assertIn('/book', rep['published'])
+        why = [h['why'] for h in rep['held'] if h['page'] == SUB]
+        self.assertEqual(why, ['it reads teaching:Phenomemental and has no pin for it at function:life-work 4.27'])
+
+    def test_with_no_page_lines_it_is_held(self):
+        rep = self.run_with(with_sub(blocks(), lines=False))
+        self.assertNotIn('/wholeless', rep['published'])
+        self.assertIn('nothing at 7.573', [h['why'] for h in rep['held'] if h['page'] == SUB][0])
+
+    def test_a_sealed_line_in_the_teaching_holds_it(self):
+        teaching = copy.deepcopy(TEACHING)
+        teaching['1']['3']['1'] = GRAY
+        rep = self.run_with(with_sub(blocks(), teaching=teaching))
+        self.assertNotIn('/wholeless', rep['published'])
+        self.assertNotIn('Encrypted', self.all_text())
+
+    def test_a_name_may_hold_a_comma_and_the_longer_name_takes_the_yes(self):
+        seven = {'1': {'1': 'Wholeless, /w: 1', '2': {'_': 'The Book, /book: 4', '3': SUB + ', /wholeless: spine:x as 8'}}}
+        pages = generate.page_map(seven)
+        self.assertEqual([(p.name, p.path, p.at, p.parent and p.parent.path) for p in pages],
+                         [('Wholeless', '/w', '1', None), ('The Book', '/book', '2', None), (SUB, '/wholeless', '23', '/book')])
+        notes = []
+        yes = generate.yes_for(pages, [SUB + ', 14 December 2026', 'Wholeless, 1 December 2026', 'The Book: 12 December 2026',
+                                       'Wholeless Nights, 2 December 2026'], notes)
+        self.assertEqual(yes, {'/wholeless': SUB + ', 14 December 2026', '/w': 'Wholeless, 1 December 2026',
+                               '/book': 'The Book: 12 December 2026'})
+        self.assertEqual(notes, ['a yes line names a page that is not on the map: Wholeless Nights, 2 December 2026'])
+
+    def test_the_server_card_the_catalogue_and_the_key(self):
+        self.run_with(with_sub(blocks()))
+        site = 'https://phenomemental.github.io/matthewbushell.life'
+        card = json.loads(self.read('.well-known/mcp/server-card.json'))
+        self.assertEqual(card['remotes'], [{'type': 'streamable-http', 'url': 'https://bsp.hermitcrab.me/mcp/v1',
+                                            'supportedProtocolVersions': ['2025-06-18']}])
+        self.assertLessEqual(len(card['description']), 100)
+        self.assertIn('teaching:Phenomemental', card['description'])
+        self.assertNotIn('headers', card['remotes'][0])
+        catalogue = json.loads(self.read('.well-known/ai-catalog.json'))
+        self.assertEqual(catalogue['entries'][0]['type'], 'application/mcp-server-card+json')
+        self.assertEqual(catalogue['entries'][0]['url'], site + '/.well-known/mcp/server-card.json')
+        self.assertEqual(self.read(fixture.generate.indexnow.KEY + '.txt'), fixture.generate.indexnow.KEY)
+        self.run_with(blocks(yes=[]))
+        self.assertIsNone(self.read('.well-known/ai-catalog.json'))
+
+    def test_the_report_lists_the_pages_whose_words_changed(self):
+        site = 'https://phenomemental.github.io/matthewbushell.life'
+        rep = self.run_with(blocks())
+        self.assertEqual(rep['changed'], [site + p for p in ALL])
+        rep = self.run_with(blocks())
+        self.assertEqual(rep['changed'], [])
+        rep = self.run_with(with_sub(blocks()))
+        self.assertEqual(rep['changed'], [site + '/book', site + '/wholeless'])
+        stamped = with_sub(blocks())
+        stamped['@touched']['teaching:Phenomemental'] = '2026-12-15T10:00:00Z'
+        rep = self.run_with(stamped)
+        self.assertEqual(rep['changed'], [])
+        self.assertIn('"dateModified": "2026-12-15T10:00:00Z"', self.read('wholeless.html'))
+
+    def test_the_touched_stamp_is_read_from_the_index_once(self):
+        asked = []
+
+        class Answer:
+            def read(self):
+                return json.dumps({'touched': {'teaching:Phenomemental': STAMP}}).encode()
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake(req, timeout=None):
+            asked.append(req.full_url)
+            return Answer()
+        with mock.patch('urllib.request.urlopen', fake):
+            beach = generate.Beach()
+            self.assertEqual(beach.touched('teaching:Phenomemental'), STAMP)
+            self.assertIsNone(beach.touched('no:such'))
+        self.assertEqual(asked, ['https://beach.happyseaurchin.com/.well-known/pscale-beach'])
+
+
+class IndexNow(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, os.path.join(fixture.REPO, 'tools'))
+        import indexnow
+        self.mod = indexnow
+        self.dir = fixture.tempfile.mkdtemp()
+
+    def tearDown(self):
+        fixture.shutil.rmtree(self.dir, ignore_errors=True)
+
+    def report(self, changed):
+        path = os.path.join(self.dir, 'report.json')
+        with open(path, 'w') as f:
+            json.dump({'changed': changed}, f)
+        return path
+
+    def test_the_request(self):
+        body = self.mod.payload('https://www.matthewbushell.life/', ['https://www.matthewbushell.life/wholeless',
+                                                                     'https://elsewhere.example/x'])
+        self.assertEqual(body, {'host': 'www.matthewbushell.life', 'key': self.mod.KEY,
+                                'keyLocation': 'https://www.matthewbushell.life/%s.txt' % self.mod.KEY,
+                                'urlList': ['https://www.matthewbushell.life/wholeless']})
+        self.assertRegex(self.mod.KEY, r'^[0-9a-f]{32}$')
+
+    def test_it_sends_once_and_only_with_something_changed(self):
+        sent = []
+
+        class Answer:
+            status = 202
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def fake(req, timeout=None):
+            sent.append((req.full_url, req.get_method(), json.loads(req.data.decode())))
+            return Answer()
+        with mock.patch('urllib.request.urlopen', fake), mock.patch('sys.stdout'):
+            self.assertEqual(self.mod.main([self.report([]), '--site', 'https://www.matthewbushell.life']), 0)
+            self.assertEqual(sent, [])
+            self.assertEqual(self.mod.main([self.report(['https://www.matthewbushell.life/wholeless']),
+                                            '--site', 'https://www.matthewbushell.life']), 0)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0][:2], ('https://www.bing.com/indexnow', 'POST'))
+        self.assertEqual(sent[0][2]['urlList'], ['https://www.matthewbushell.life/wholeless'])
+
 if __name__ == '__main__':
     unittest.main()
