@@ -13,6 +13,13 @@
   "sameAs": "https://www.matthewbushell.life"
  },
  "dateModified": "{{touched-8}}",
+ "isBasedOn": {
+  "@type": "CreativeWork",
+  "name": "teaching:Phenomemental",
+  "description": "An open block on Pscale, read as plain JSON with no key and no connector.",
+  "url": "https://beach.happyseaurchin.com/.well-known/pscale-beach?block=teaching:Phenomemental",
+  "encodingFormat": "application/json"
+ },
  "hasDefinedTerm": [
   {
    "@type": "DefinedTerm",
