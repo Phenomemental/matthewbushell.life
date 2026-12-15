@@ -1,0 +1,19 @@
+# Matthew Bushell
+
+> Matthew Bushell (author name Mathew Pay): digital social innovator, writer, therapeutic coach and LERO coordinator in Northampton. Author of Wholeless, a framework kept as a tree of words on Pscale, the open commons David Pinto built.
+
+## Pages
+- [Within](https://www.matthewbushell.life/within): my practice, from the five places to presence and emotional fitness
+- [Home](https://www.matthewbushell.life/home): my years and who I come home to
+- [Work](https://www.matthewbushell.life/work): what I do now
+- [Community](https://www.matthewbushell.life/community): the communities I'm part of
+- [Cyberspace](https://www.matthewbushell.life/cyberspace): my digital work
+- [The Book](https://www.matthewbushell.life/book): Wholeless Nights
+- [Wholeless](https://www.matthewbushell.life/wholeless): the framework, as a page
+
+## Wholeless, the tree itself
+Each line is a place, and its number is the path to it.
+- [The whole tree](https://beach.happyseaurchin.com/.well-known/pscale-beach?block=teaching:Phenomemental)
+- [Its first branch](https://beach.happyseaurchin.com/.well-known/pscale-beach?block=teaching:Phenomemental&spindle=1)
+- [The breathing centre](https://beach.happyseaurchin.com/.well-known/pscale-beach?block=teaching:Phenomemental&spindle=1.3)
+Add &spindle= and a number to read any other place in it.

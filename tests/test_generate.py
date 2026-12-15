@@ -1108,8 +1108,12 @@ class ASubPage(Base):
         self.assertEqual(catalogue['entries'][0]['type'], 'application/mcp-server-card+json')
         self.assertEqual(catalogue['entries'][0]['url'], site + '/.well-known/mcp/server-card.json')
         self.assertEqual(self.read(fixture.generate.indexnow.KEY + '.txt'), fixture.generate.indexnow.KEY)
+        with open(os.path.join(fixture.generate.REPO, 'templates', 'llms.txt'), encoding='utf-8') as f:
+            self.assertEqual(self.read('llms.txt'), f.read())
+        self.assertTrue(self.read('llms.txt').startswith('# Matthew Bushell\n'))
         self.run_with(blocks(yes=[]))
         self.assertIsNone(self.read('.well-known/ai-catalog.json'))
+        self.assertIsNone(self.read('llms.txt'))
 
     def test_the_report_lists_the_pages_whose_words_changed(self):
         site = 'https://phenomemental.github.io/matthewbushell.life'
