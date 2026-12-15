@@ -19,7 +19,7 @@ reads the words raw over the beach's public wire, and writes plain HTML from tem
   own description and share picture. A line with lines beneath it keeps its own words at its underscore.
   A page may carry labels for machines in its head: templates/<page>.head.html, and templates/<page>.ld.json
   for JSON-LD, filled from the page's own words. While the site is up the run also writes the files in
-  templates/well-known/ to /.well-known/, and the IndexNow key file; the report lists the pages whose words
+  templates/well-known/ to /.well-known/, the IndexNow key file and templates/llms.txt at /llms.txt; the report lists the pages whose words
   changed, for tools/indexnow.py to tell Bing.
 
 The site, run by the workflow:
@@ -650,8 +650,8 @@ def machine_head(page, tree, item, root, site, source):
 
 def machine_files(site, notes):
     """While the site is up: each file in templates/well-known/ at /.well-known/, with {{site}} filled and
-    checked as JSON (the MCP server card and the AI catalogue that lists it), and the IndexNow key at
-    /<key>.txt, where Bing checks it."""
+    checked as JSON (the MCP server card and the AI catalogue that lists it), the IndexNow key at
+    /<key>.txt, where Bing checks it, and templates/llms.txt at /llms.txt as it stands, a short note to AIs."""
     files = {}
     folder = os.path.join(REPO, 'templates', 'well-known')
     for dirpath, _, filenames in os.walk(folder):
@@ -670,6 +670,8 @@ def machine_files(site, notes):
                     continue
             files['.well-known/' + rel] = body
     files[indexnow.KEY + '.txt'] = indexnow.KEY
+    with open(os.path.join(REPO, 'templates', 'llms.txt'), encoding='utf-8') as f:
+        files['llms.txt'] = f.read()
     return files
 
 
