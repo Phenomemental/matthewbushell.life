@@ -14,6 +14,7 @@ with a line at "_" and children at digits 1-9.
   {{n}}              the loop's position, from 1
   {{#each 3.14}}     children 1 to 9 in order; depth=2 for lists nested by period, to=5 to stop early,
                      from=4 to start late
+  {{#each 8.3 order=book}}  the watches of the book, in the book's own order (BOOK_ORDER, below)
   {{#refs 3.73}}     the addresses in a semicolon list, each as the item
   {{#if .1}}         shown when something is there
   {{#repeat .1}}     repeated by a number
@@ -40,7 +41,7 @@ so a page can show it under {{#if}} and something else under {{#unless}}.
   {{ladder-bar:8.79}}    the words so far against a book of about 80,000, in percent
   {{ladder-count:8.79}}  inside a loop, how many watches are at tone n (the loop's position): 1 written,
                          2 written in part, 3 a draft or composed, 4 arranged, 5 a scaffold or unwritten
-  {{ladder-tone:8.79}}   inside {{#each 8.3 depth=2}}, the tone of this watch: its line at the same
+  {{ladder-tone:8.79}}   inside {{#each 8.3 order=book}}, the tone of this watch: its line at the same
                          address with 3 turned to 7.9
   {{ladder-said:8.79>4.32}}  the same, as the line at 4.32 and the tone: the stage in the page's own words
   {{ladder-note:8.79}}   inside the same loop, where the watch stands in the editor's few words, for the
@@ -69,6 +70,12 @@ LINK = re.compile(r'\[([^\]]+)\]\(([^)\s]+)\)')
 EM = re.compile(r'\*([^*\n]+)\*')
 SEALED = 'Encrypted (gray)'
 BOOK_WORDS = 80000
+# The book's own order, by each watch's address below spine:wholeless-nights 3. An address never changes,
+# because readers' answers and the ladder hang on it; to move a watch, move its address here, and in ORDER
+# in wholeless-nights.html (Phenomemental/happyseaurchin-beach), which shows the same book.
+BOOK_ORDER = ('11 12 13 14 15 16 17 18 42 19 21 22 24 27 23 43 25 26 45 28 29 46 44 31 32 33 34 '
+              '291 35 36 37 38 47 39').split()
+BOOK_UNPLACED = ['41']  # a watch whose place is still Matthew's to set: shown last, with no number
 WORD_COUNT = re.compile(r'\s*\u00b7\s*([\d,]+)\s+words\s*$')
 ADDRESS = re.compile(r'\b\d\.\d+\b')
 EDITOR = re.compile(r'\b(Dorylus|helper)', re.I)
@@ -238,6 +245,9 @@ def render(nodes, ctx):
         elif node['kind'] == 'unless':
             if ctx.first(node['ref']) is None:
                 res.append(render(node['body'], ctx))
+        elif node['kind'] == 'each' and node['args'].get('order') == 'book':
+            for n, path, it in book_watches(ctx.at(node['ref']), node['ref']):
+                res.append(render(node['body'], Ctx(ctx.tree, it, n, ctx.root, ctx.extra, path)))
         elif node['kind'] == 'each':
             for i, (path, it) in enumerate(items(ctx.at(node['ref']), node['args'], node['ref'], paths=True), 1):
                 res.append(render(node['body'], Ctx(ctx.tree, it, i, ctx.root, ctx.extra, path)))
@@ -275,6 +285,29 @@ def items(node, args, where='', paths=False):
                         nxt.append((path + str(d), child))
         level = nxt
     return level if paths else [n for _, n in level]
+
+
+def book_watches(node, where=''):
+    """The watches as (number, address, node), in the book's order. Beneath a watch, only an open line of
+    the form 'Title \u2014 synopsis' is a watch of its own, as The Second Time is. A watch the order doesn't
+    know yet still shows, after the rest; one with no place yet comes last, and its number is ''."""
+    found, seen = {}, []
+    for path, it in items(node, {'depth': 2}, where, paths=True):
+        found[path] = it
+        seen.append(path)
+        for d in '123456789':
+            sub = _plain_child(it, d)
+            try:
+                line = line_of(sub) or ''
+            except Missing:
+                continue
+            if ' \u2014 ' in line and SEALED not in line:
+                found[path + d] = sub
+                seen.append(path + d)
+    placed = [p for p in BOOK_ORDER if p in found]
+    placed += [p for p in seen if p not in BOOK_ORDER and p not in BOOK_UNPLACED]
+    out = [(i, p, found[p]) for i, p in enumerate(placed, 1)]
+    return out + [('', p, found[p]) for p in BOOK_UNPLACED if p in found]
 
 
 # ---- the ticket -----------------------------------------------------------------------------------
@@ -393,19 +426,22 @@ def _plain_child(node, d):
 
 
 def ladder_lines(node):
-    """Every stage on the ladder, period by period: (score, words) for each watch that names one."""
+    """Every stage on the ladder, period by period: (score, words) for each watch that names one, with a
+    watch that stands beneath another (The Second Time) counted as its own."""
     out = []
     if not isinstance(node, dict) or is_sealed(node):
         return out
     for p in '123456789':
         period = _plain_child(node, p)
         for d in '123456789':
-            try:
-                got = stage(line_of(_plain_child(period, d)))
-            except Missing:
-                got = None
-            if got is not None:
-                out.append(got)
+            watch = _plain_child(period, d)
+            for one in [watch] + [_plain_child(watch, k) for k in '123456789']:
+                try:
+                    got = stage(line_of(one))
+                except Missing:
+                    got = None
+                if got is not None:
+                    out.append(got)
     return out
 
 

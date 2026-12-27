@@ -861,6 +861,23 @@ class TheBooksFront(Base):
         self.assertEqual(boxes[:2], ['3.11', '3.12'])
         self.assertEqual(len(set(boxes)), 27)
 
+    def test_the_watches_stand_in_the_books_order_and_every_one_counts(self):
+        data = self.with_front(self.with_ladder(blocks()))
+        book = data['spine:wholeless-nights']
+        book['3']['2']['9'] = {'_': 'Watch 29 \u2014 lorem', '1': 'The Second Time \u2014 lorem', '2': GRAY, '3': '2026-12-27T05:00:00Z'}
+        book['3']['4'] = {'_': 'Lorem period', '1': 'Stacey \u2014 lorem', '2': 'Intercom \u2014 lorem', '8': 'A new one \u2014 lorem'}
+        book['7']['9']['2'] = {'_': 'Lorem period', '9': {'_': 'composed \u2014 lorem \u00b7 10 words', '1': 'arranged \u2014 lorem \u00b7 1,818 words'}}
+        h = self.book(data)
+        got = re.findall(r'<span class="n">(\d*)</span>.*?data-comment-at="3\.(\d+)"', h)
+        self.assertEqual(len(got), 31)
+        self.assertEqual(got[7:10], [('8', '18'), ('9', '42'), ('10', '19')])
+        self.assertLess([a for _, a in got].index('34'), [a for _, a in got].index('291'))
+        self.assertEqual([a for _, a in got][-3:], ['39', '48', '41'])
+        self.assertEqual([n for n, _ in got], [str(i) for i in range(1, 31)] + [''])
+        self.assertIn('The Second Time<span class="st"><span class="sr">: </span>aliquip &middot; 1,818 words</span>', h)
+        self.assertIn('<p>3,578 lorem words so far.</p>', h)
+        self.assertNotIn('Encrypted', h)
+
     def test_progress_waits_for_its_words(self):
         data = self.with_ladder(blocks())
         book = copy.deepcopy(data['spine:wholeless-nights'])
