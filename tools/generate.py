@@ -720,7 +720,7 @@ def tools_html(root, site, spine, aside):
 
 
 def set_aside(seven):
-    """7.3: voices the site doesn't show, 'name at address', or a slot in pool:life-work."""
+    """7.3: voices the site doesn't show, 'name at address', or a slot in pool:life-work or another room."""
     voices, slots = [], []
 
     def go(n):
@@ -735,9 +735,9 @@ def set_aside(seven):
             take(n)
 
     def take(line):
-        m = re.search(r'pool:life-work\D*?(\d+)', line)
+        m = re.search(r'pool:([a-z-]+)\D*?(\d+)', line)
         if m:
-            slots.append(m.group(1))
+            slots.append(m.group(2) if m.group(1) == 'life-work' else m.group(1) + ':' + m.group(2))
             return
         m = re.match(r'^\s*(.+?)\s*(?:\bat\b|,)\s*(\d+(?:\.\d+)?)\s*\.?\s*$', line, re.I)
         if m:

@@ -1,0 +1,60 @@
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "{{site}}/#site",
+   "url": "{{site}}/",
+   "name": "Matthew Bushell",
+   "inLanguage": "en-GB",
+   "publisher": {"@id": "{{site}}/#matthew"}
+  },
+  {
+   "@type": "Person",
+   "@id": "{{site}}/#matthew",
+   "name": "Matthew Bushell",
+   "alternateName": ["Mathew Pay", "Phenomemental"],
+   "description": "{{1.11}}",
+   "url": "{{site}}/",
+   "image": "{{site}}/pictures/{{7.211}}",
+   "jobTitle": ["Writer", "Therapeutic Coach", "Peer Trainer", "Lived Experience Recovery Organisation (LERO) Coordinator", "Digital Social Innovator"],
+   "homeLocation": {"@type": "City", "name": "Northampton, England"},
+   "alumniOf": {"@type": "CollegeOrUniversity", "name": "University of Northampton"},
+   "memberOf": {"@type": "Organization", "name": "International Society for Bipolar Disorders, Lived Experience Council", "url": "https://www.isbd.org/lived-experience-council/"},
+   "knowsAbout": ["Bipolar disorder", "Lived experience", "Peer support", "Therapeutic coaching", "Men's mental health", "Natural Inclusion", "Creative writing", "Digital social innovation"],
+   "sameAs": [
+    "https://www.linkedin.com/in/yourbipolarcoach/",
+    "https://www.instagram.com/yourbipolarcoach/",
+    "https://www.facebook.com/yourbipolarcoach/",
+    "https://www.tiktok.com/@yourbipolarcoach",
+    "https://5th.place/matthew-bushell/",
+    "https://www.associationforcoaching.com/member/Yourbipolarcoach"
+   ]
+  },
+  {
+   "@type": "Book",
+   "@id": "{{site}}/book#book",
+   "name": "Wholeless Nights",
+   "alternativeHeadline": "Bipolar & the included middle",
+   "author": {"@id": "{{site}}/#matthew"},
+   "url": "{{site}}/book",
+   "inLanguage": "en-GB",
+   "creativeWorkStatus": "In progress"
+  },
+  {
+   "@type": "Article",
+   "headline": "Natural Inclusionality: From Self Recovery to Self Discovery",
+   "author": {"@id": "{{site}}/#matthew"},
+   "datePublished": "2025-02-19",
+   "url": "https://occurrity.com/publications/natural-inclusionality-fromself-recovery-to-self-discovery/"
+  },
+  {
+   "@type": "ScholarlyArticle",
+   "headline": "From Peer Support to Therapeutic Coaching: A Personal Journey of Recovery and Advocacy",
+   "author": {"@id": "{{site}}/#matthew"},
+   "datePublished": "2025-09",
+   "isPartOf": {"@type": "Periodical", "name": "Bipolar Disorders"},
+   "sameAs": "https://doi.org/10.1111/bdi.70042"
+  }
+ ]
+}

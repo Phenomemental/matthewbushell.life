@@ -1,13 +1,16 @@
 <div style="max-width:620px;margin:0 auto">
-  <p class="clock" data-clock style="text-align:right;margin-bottom:22px">In Northampton, on UK time.</p>
+  <h1 class="h1">{{6.16}}</h1>
+  <p class="clock" data-clock style="margin:8px 0 22px">In Northampton, on UK time.</p>
   <p style="margin:0 0 1em;font-size:1.25em;font-style:italic">{{6.1}}</p>
   <p style="margin:0 0 1em">{{6.11}}</p>
   <p style="margin:0 0 1em">{{6.12}}</p>
-  <p style="margin:0 0 1em">{{6.13}}</p>
+  {{#if 6.17}}<p class="btnlink mainbtn" style="margin:0 0 1.6em">{{6.17}}</p>{{/if}}
+  {{#if 6.18}}<h2 class="h3">{{6.18}}</h2>{{/if}}
+  <p style="margin:0 0 .8em">{{6.13}}</p>
   <form data-tool="note" style="margin:0 0 1.4em">
     <label for="note" class="sr">Your note</label>
     <textarea id="note" class="field" rows="4"></textarea>
-    <button type="button" class="btn solid" style="margin-top:8px">Send</button>
+    <button type="button" class="btn solid" style="margin-top:8px">Leave a public note</button>
     <p class="boxline">{{6.2}}</p>
   </form>
   <span class="hand" style="font-size:1.9em;margin:0 0 4px">{{6.14}}</span>

@@ -9,7 +9,9 @@
  "inLanguage": "en-GB",
  "author": {
   "@type": "Person",
+  "@id": "{{site}}/#matthew",
   "name": "Mathew Pay",
+  "alternateName": "Matthew Bushell",
   "sameAs": "https://www.matthewbushell.life"
  },
  "dateModified": "{{touched-8}}",

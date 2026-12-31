@@ -81,5 +81,18 @@ document.documentElement.classList.add('js');
       navigator.clipboard.writeText(words.textContent).then(function () { said('Copied'); }, pick);
     });
   });
+
+  // a link to something folded away opens the fold it is in
+  var unfold = function () {
+    var id = decodeURIComponent(location.hash.slice(1)), n = id && document.getElementById(id);
+    var d = n && n.closest('details');
+    if (d) { d.open = true; setTimeout(function () { d.scrollIntoView(); }, 60); }
+  };
+  window.addEventListener('hashchange', unfold);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (a && a.pathname === location.pathname && a.hash === location.hash) setTimeout(unfold, 0);
+  });
+  unfold();
 })();
 

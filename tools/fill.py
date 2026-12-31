@@ -27,7 +27,7 @@ with a line at "_" and children at digits 1-9.
 Anything missing, or sealed, raises Missing, so a page that can't be filled is never written.
 A sealed line is a gray envelope: a node whose 9._ is 'gray'. Every step of every walk is checked,
 because the envelope's own 1 and 2 (its ciphertext and nonce) look like ordinary children.
-Links may go only to https addresses, this site's own paths and mailto. Everything else is escaped.
+Links may go only to https addresses, this site's own paths, mailto, and numbers to call or text. Everything else is escaped.
 
 THE LADDER. Where each watch of the book stands is one line per watch, kept by the book's editor
 (spine:wholeless-nights 7.9, mounted on the book's page at 8.79): the stage, ' — ' and a few words, and
@@ -174,6 +174,8 @@ def url(u, root):
     if re.fullmatch(r'https://[^\s"\'<>`\\]+', u):
         return u
     if re.fullmatch(r'mailto:[^\s"\'<>`?\\]+@[^\s"\'<>`?\\]+', u):
+        return u
+    if re.fullmatch(r'tel:\+?\d{3,15}|sms:\+?\d{3,15}(?:\?body=[A-Za-z]+)?', u):  # a number to tap, on Finding support
         return u
     raise Missing('link not allowed: ' + u)
 
