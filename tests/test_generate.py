@@ -914,7 +914,7 @@ TEACHING = {'_': 'Lorem heart one\nLorem heart two\nLorem the teaching grows, fo
                   '5': {'_': 'Lorem the points warm as they pass the centre.', '1': 'Lorem needing.'},
                   '9': {'_': 'Lorem carried word for word, not printed.'}},
             '2': {'_': 'Lorem we are the figure, not printed.'}}
-SUB = 'Wholeless, the framework by Mathew Pay'
+SUB = 'Wholeless, a word by Mathew Pay'
 STAMP = '2026-12-08T09:07:48.969Z'
 
 
@@ -922,9 +922,9 @@ def with_sub(data, at='3', yes=True, pin=True, lines=True, touched=True, teachin
     """The Book's line at 7.17 and its yes at 4.17 become nodes, with Wholeless beneath them."""
     data = copy.deepcopy(data)
     seven = data['spine:life-work']['7']
-    seven['1']['7'] = {'_': seven['1']['7'], at: '%s, /wholeless: teaching:Phenomemental as 8' % SUB}
+    seven['1']['7'] = {'_': seven['1']['7'], at: '%s, /wholeless: 4; teaching:Phenomemental as 8' % SUB}
     if lines:
-        seven['5']['7'][at] = {'_': SUB, '1': 'Lorem the framework, for the tests.', '2': 'placeholder.svg'}
+        seven['5']['7'][at] = {'_': SUB, '1': 'Lorem the word, for the tests.', '2': 'placeholder.svg'}
     law = data['function:life-work']['4']
     if yes:
         law['1']['7'] = {'_': law['1']['7'], at: '%s, 14 December 2026' % SUB}
@@ -934,6 +934,17 @@ def with_sub(data, at='3', yes=True, pin=True, lines=True, touched=True, teachin
     if touched:
         data['@touched'] = {'teaching:Phenomemental': STAMP}
     return data
+
+
+class TheTools(unittest.TestCase):
+    def test_every_beach_helper_the_scripts_call_is_there(self):
+        """The note boxes once called Beach.postNote, which beach.js gives out as Beach.note, so no note was ever sent."""
+        def js(name):
+            with open(os.path.join(fixture.REPO, 'assets', name), encoding='utf-8') as f:
+                return f.read()
+        given = set(re.findall(r'^    (\w+):', js('beach.js').split('window.Beach = {')[1].split('\n  };')[0], re.M))
+        for name in ('tools.js', 'door.js', 'living.js', 'site.js'):
+            self.assertEqual(set(re.findall(r'\bBeach\.(\w+)', js(name))) - given, set(), name)
 
 
 class ASubPage(Base):
@@ -972,16 +983,14 @@ class ASubPage(Base):
         self.assertNotIn('noindex', h)
         nav = re.search(r'<nav class="nav"[^>]*>(.*?)</nav>', h, re.S).group(1)
         self.assertEqual(re.findall(r'>([^<]+)</a>', nav), ['Within', 'Home', 'Work', 'Community', 'Cyberspace', 'The Book', 'Say hello'])
-        for words in ('Lorem heart one', 'Lorem one figure', 'open page held by a dotted ring', 'Lorem receiving comes first here.',
-                      'warm as they pass the centre', 'Lorem never tied.'):
+        for words in ('Lorem 26, dolor', 'Lorem 2611, dolor', 'Lorem 2653, dolor', 'Lorem 26731, dolor', '<p>Lorem heart one</p>'):
             self.assertIn(words, h)
-        self.assertNotIn('not printed', h)
-        self.assertIn('<h2 class="h2 small" style="text-align:left;margin:0 0 .4em">The breathing centre</h2>', h)
-        body = h[h.index('<body>'):]
-        self.assertLess(body.index('Lorem two flows'), body.index('>The breathing centre</h2>'))
-        self.assertLess(body.index('>The breathing centre</h2>'), body.index('dotted ring'))
-        self.assertLess(h.index('Lorem receiving'), h.index('warm as they pass'))
-        self.assertIn('<li value="5"', h)
+        # of the teaching the page prints the heart line alone; the rest is for whoever walks it
+        for words in ('Lorem heart two', 'Lorem one figure', 'not printed'):
+            self.assertNotIn(words, h[h.index('<body>'):])
+        self.assertIn('data-tool="note" data-pool="pool:wholeless-nights"', h)
+        self.assertIn('<a href="https://happyseaurchin.com/beach-mcp">', h)
+        self.assertRegex(h, r'assets/mark\.svg[^"]*#m')
         book = self.read('book.html')
         self.assertEqual(book.replace('\n<p class="golink"><a href="%s/wholeless">%s</a></p>' % (ROOT, SUB), '').encode(), before['book.html'])
         self.assertIn('<loc>https://phenomemental.github.io/matthewbushell.life/wholeless</loc>', self.read('sitemap.xml'))
@@ -999,8 +1008,7 @@ class ASubPage(Base):
         self.assertEqual(ld['author'], {'@type': 'Person', 'name': 'Mathew Pay', 'sameAs': 'https://www.matthewbushell.life'})
         self.assertEqual(ld['dateModified'], STAMP)
         term = ld['hasDefinedTerm'][0]
-        self.assertEqual((term['@type'], term['name']), ('DefinedTerm', 'The breathing centre'))
-        self.assertEqual(term['description'], 'Lorem the centre is open page held by a dotted ring. Lorem receiving comes first here.')
+        self.assertEqual((term['@type'], term['name'], term['description']), ('DefinedTerm', 'Wholeless', 'Lorem the word, for the tests.'))
         self.assertEqual(term['inDefinedTermSet'], {'@id': ld['@id']})
         for path in ALL:
             self.assertNotIn('application/ld+json', self.page(path), path)
@@ -1034,8 +1042,13 @@ class ASubPage(Base):
 
     def test_a_sealed_line_in_the_teaching_holds_it(self):
         teaching = copy.deepcopy(TEACHING)
-        teaching['1']['3']['1'] = GRAY
+        teaching['1']['3']['1'] = GRAY   # not a line the page prints, so the page stands and shows none of it
         rep = self.run_with(with_sub(blocks(), teaching=teaching))
+        self.assertIn('/wholeless', rep['published'])
+        self.assertNotIn('Encrypted', self.all_text())
+        self.run_.close()
+        self.run_ = fixture.Run()
+        rep = self.run_with(with_sub(blocks(), teaching=dict(TEACHING, **GRAY)))   # the heart line itself, sealed
         self.assertNotIn('/wholeless', rep['published'])
         self.assertNotIn('Encrypted', self.all_text())
 
