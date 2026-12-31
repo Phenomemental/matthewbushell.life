@@ -67,5 +67,19 @@ document.documentElement.classList.add('js');
     // a page opened at a room: the browser's own jump to the address can come after this script, so settle again
     window.addEventListener('load', function () { if (location.hash) setTimeout(showRoom, 0); });
   }
+
+  // a Copy button beside words to paste elsewhere; hidden until this script can work it
+  document.querySelectorAll('[data-copy]').forEach(function (b) {
+    var words = document.getElementById(b.getAttribute('data-copy'));
+    if (!words) return;
+    var name = b.textContent;
+    b.hidden = false;
+    b.addEventListener('click', function () {
+      var said = function (t) { b.textContent = t; setTimeout(function () { b.textContent = name; }, 2500); };
+      var pick = function () { window.getSelection().selectAllChildren(words); said('Selected, now copy'); };
+      if (!navigator.clipboard) return pick();
+      navigator.clipboard.writeText(words.textContent).then(function () { said('Copied'); }, pick);
+    });
+  });
 })();
 

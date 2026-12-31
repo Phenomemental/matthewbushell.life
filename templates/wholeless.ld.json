@@ -4,7 +4,7 @@
  "@id": "{{site}}{{path}}#wholeless",
  "name": "Wholeless",
  "alternateName": "{{.}}",
- "description": "{{8.1}}",
+ "description": "{{7.5731}}",
  "url": "{{site}}{{path}}",
  "inLanguage": "en-GB",
  "author": {
@@ -23,10 +23,10 @@
  "hasDefinedTerm": [
   {
    "@type": "DefinedTerm",
-   "@id": "{{site}}{{path}}#the-breathing-centre",
-   "name": "The breathing centre",
-   "description": "{{8.13}} {{8.131}}",
-   "url": "{{site}}{{path}}#the-breathing-centre",
+   "@id": "{{site}}{{path}}#word",
+   "name": "Wholeless",
+   "description": "{{7.5731}}",
+   "url": "{{site}}{{path}}",
    "inDefinedTermSet": {"@id": "{{site}}{{path}}#wholeless"}
   }
  ]

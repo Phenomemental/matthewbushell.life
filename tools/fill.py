@@ -11,6 +11,7 @@ with a line at "_" and children at digits 1-9.
   {{url:x}}          the line as a link address
   {{paras:x}}        the line as paragraphs: a blank line starts a new one, a line break is kept
   {{about:x}}            a watch's words after its first dash, without a closing '(Watch 29, added ...)' note
+  {{first:x}}            only the first line of a line that has line breaks
   {{head:x}} {{tail:x}}  the line split at its first dash ' — ': the words before it, and the words after
   {{n}}              the loop's position, from 1
   {{#each 3.14}}     children 1 to 9 in order; depth=2 for lists nested by period, to=5 to stop early,
@@ -536,6 +537,8 @@ def slot(ref, ctx):
         # what a watch is about, for a reader: its tail, without the working note some lines close on
         tail = need(ctx, ref[6:]).partition(' \u2014 ')[2]
         return rich(WATCH_NOTE.sub('', tail).strip(), ctx.root)
+    if ref.startswith('first:'):
+        return rich(need(ctx, ref[6:]).strip().split('\n')[0], ctx.root)
     if ref.startswith('head:') or ref.startswith('tail:'):
         line = need(ctx, ref[5:])
         head, dash, tail = line.partition(' — ')
