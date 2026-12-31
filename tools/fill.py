@@ -10,6 +10,7 @@ with a line at "_" and children at digits 1-9.
   {{plain:x}}        the line with no markup, for attributes
   {{url:x}}          the line as a link address
   {{paras:x}}        the line as paragraphs: a blank line starts a new one, a line break is kept
+  {{about:x}}            a watch's words after its first dash, without a closing '(Watch 29, added ...)' note
   {{head:x}} {{tail:x}}  the line split at its first dash ' — ': the words before it, and the words after
   {{n}}              the loop's position, from 1
   {{#each 3.14}}     children 1 to 9 in order; depth=2 for lists nested by period, to=5 to stop early,
@@ -88,6 +89,9 @@ LADDER = re.compile(r'ladder-(known|pct|y|h|words|bar|count|tone|said|note|wc):(
 
 class Missing(Exception):
     pass
+
+
+WATCH_NOTE = re.compile(r'\s*\(Watch \d+\b.*\)\s*$', re.S)
 
 
 def is_sealed(node):
@@ -528,6 +532,10 @@ def slot(ref, ctx):
         line = plain(need(ctx, ref[6:])).strip()
         m = LABEL.match(line) or re.match(r'^(.{1,60}?)[:.](\s|$)', line)
         return m.group(1).strip() if m else (line if len(line) <= 60 else line[:57].rsplit(' ', 1)[0] + '\u2026')
+    if ref.startswith('about:'):
+        # what a watch is about, for a reader: its tail, without the working note some lines close on
+        tail = need(ctx, ref[6:]).partition(' \u2014 ')[2]
+        return rich(WATCH_NOTE.sub('', tail).strip(), ctx.root)
     if ref.startswith('head:') or ref.startswith('tail:'):
         line = need(ctx, ref[5:])
         head, dash, tail = line.partition(' — ')

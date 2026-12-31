@@ -13,7 +13,6 @@
       </div>
       {{#if ladder-pct:8.79}}<div class="heart">
         <svg class="mark" viewBox="0 0 390 340" aria-hidden="true"><defs><clipPath id="heart-fill"><rect x="0" y="{{ladder-y:8.79}}" width="390" height="{{ladder-h:8.79}}"/></clipPath></defs><g class="unfilled"><use href="{{root}}/assets/mark.svg#m"></use></g><g class="filled" clip-path="url(#heart-fill)"><use href="{{root}}/assets/mark.svg#m"></use></g></svg>
-        {{#if 4.92}}<p class="pct">{{ladder-pct:8.79}}% {{4.92}}</p>{{/if}}
       </div>{{/if}}{{#unless ladder-pct:8.79}}
       <svg class="mark" viewBox="0 0 390 340" aria-hidden="true" style="width:74%"><use href="{{root}}/assets/mark.svg#m"></use></svg>{{/unless}}
       <p class="a">{{4.22}}</p>
@@ -34,28 +33,8 @@
   <div class="bar" aria-hidden="true"><span style="width:{{ladder-bar:8.79}}%"></span></div>
 </div>{{/if}}{{/if}}
 
-{{#if 4.94}}{{#if ticket-n:9}}<section class="tickets" aria-labelledby="tk-h">
-  <h2 class="h2 small" id="tk-h">{{4.94}}</h2>
-  {{#if 4.941}}{{#if 4.942}}<p class="sub">{{4.941}} &middot; {{ticket-days:9}} {{4.942}}</p>{{/if}}{{/if}}
-  <div class="tk1">
-    <div class="tk-stub" aria-hidden="true"><span>Ticket</span></div>
-    <div class="tk-in">
-      <ul class="tk-opens">
-        {{#if 4.943}}<li><svg class="tk-art" viewBox="0 0 88 72" aria-hidden="true"><path class="ln" d="M30 10 v34 M58 10 v34 M30 14 h28 M30 24 h28 M24 44 h40 v6 h-40 z M28 50 v16 M60 50 v16"/><path class="ac" d="M34 32 q10 -8 20 0"/></svg><span>{{4.943}}</span></li>{{/if}}
-        {{#if 4.944}}<li><svg class="tk-art" viewBox="0 0 88 72" aria-hidden="true"><path class="ln" d="M12 14 h64 v36 h-34 l-14 12 v-12 h-16 z"/><path class="ac" d="M24 26 h40 M24 36 h28"/></svg><span>{{4.944}}</span></li>{{/if}}
-        {{#if 4.945}}<li><svg class="tk-art" viewBox="0 0 88 72" aria-hidden="true"><path class="ln" d="M14 64 h60"/><path class="ln" d="M44 64 v-34"/><path class="ac fill" d="M44 40 q-18 2 -22 -14 q18 -2 22 14 z M44 32 q16 0 20 -16 q-18 0 -20 16 z"/><circle class="ac" cx="44" cy="12" r="3"/></svg><span>{{4.945}}</span></li>{{/if}}
-      </ul>
-      <div class="tk-pay">
-        {{#if 4.946}}<p>{{4.946}}</p>{{/if}}
-        <div class="tk-prices">{{#repeat ticket-n:9}}<a href="https://happyseaurchin.com/ticket?for=wholeless-nights">&pound;{{ticket-price:9}}</a>{{/repeat}}</div>
-      </div>
-    </div>
-  </div>
-  {{#if 4.947}}<p class="tk-foot">{{4.947}}</p>{{/if}}
-</section>{{/if}}{{/if}}
-
 {{#if 4.91}}<nav class="bdoors" aria-label="{{plain:4.1}}" data-rooms>
-  <a class="bdoor" href="#watches"><span class="marks" aria-hidden="true">{{#each 8.3 order=book}}<i{{#if ladder-tone:8.79}} class="tone{{ladder-tone:8.79}}"{{/if}}></i>{{/each}}</span><span class="name">{{4.3}}</span></a>
+  <a class="bdoor" href="#watches"><span class="marks" aria-hidden="true">{{#each 8.3 order=book}}<i></i>{{/each}}</span><span class="name">{{4.3}}</span></a>
   <a class="bdoor" href="#writing"><svg viewBox="0 0 88 72" aria-hidden="true"><text x="4" y="52" class="cap">I</text><g class="lines"><line x1="28" y1="16" x2="82" y2="16"/><line x1="28" y1="28" x2="78" y2="28"/><line x1="28" y1="40" x2="82" y2="40"/><line x1="8" y1="58" x2="70" y2="58"/></g><path class="flourish" d="M60 66 q8 -10 22 -14"/></svg><span class="name">{{4.91}}</span></a>
   <a class="bdoor" href="#books"><svg viewBox="0 0 88 72" aria-hidden="true"><rect x="6" y="22" width="9" height="44" rx="1" fill="var(--b1)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="16.5" y="10" width="11" height="56" rx="1" fill="var(--b2)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="29" y="16" width="8" height="50" rx="1" fill="var(--b3)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="38.5" y="24" width="9" height="42" rx="1" fill="var(--b4)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="49" y="14" width="10" height="52" rx="1" fill="var(--b5)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="60.5" y="6" width="12" height="60" rx="1" fill="var(--b7)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="74" y="18" width="9" height="48" rx="1" fill="var(--b8)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="84.5" y="12" width="8" height="54" rx="1" fill="var(--b6)" stroke="var(--spine-edge)" stroke-width=".8"/><rect x="2" y="66" width="84" height="3.5" fill="var(--ink)"/></svg><span class="name">{{4.4}}</span></a>
 </nav>{{/if}}
@@ -66,17 +45,9 @@
   <section class="sec" style="text-align:center">
     <h2 class="h2 small">{{4.3}}</h2>
     <p class="sub" style="margin:6px auto 16px">{{4.31}}</p>
-    {{#if ladder-known:8.79}}<div class="tally" aria-hidden="true">{{#each 4.32}}<span class="ticks tone{{n}}">{{#repeat ladder-count:8.79}}<span class="tick"></span>{{/repeat}}</span>{{/each}}</div>
-    <p class="legend">{{#each 4.32}}<span class="tone{{n}}">{{ladder-count:8.79}} {{.}}</span>{{/each}}</p>{{/if}}{{#unless ladder-known:8.79}}<div class="tally" aria-hidden="true">{{#each 4.32}}<span class="ticks tone{{n}}">{{#repeat .1}}<span class="tick"></span>{{/repeat}}</span>{{/each}}</div>
-    <p class="legend">{{#each 4.32}}<span class="tone{{n}}">{{.1}} {{.}}</span>{{/each}}</p>{{/unless}}
-    {{#if 4.34}}{{#if 4.92}}{{#if ladder-pct:8.79}}<div class="progress">
-      <h3 class="h3">{{4.34}}</h3>
-      <p>{{ladder-pct:8.79}}% {{4.92}}{{#if 4.93}}{{#if ladder-words:8.79}} &middot; {{ladder-words:8.79}} {{4.93}}{{/if}}{{/if}}</p>
-      {{#if 4.93}}{{#if ladder-words:8.79}}<div class="bar" aria-hidden="true"><span style="width:{{ladder-bar:8.79}}%"></span></div>{{/if}}{{/if}}
-      {{#if 4.341}}{{#if 8.51}}<p class="question"><span class="qlabel">{{4.341}}</span>{{8.51}}</p>{{/if}}{{/if}}
-    </div>{{/if}}{{/if}}{{/if}}
+    {{#if 4.93}}{{#if ladder-words:8.79}}<p class="legend">{{ladder-words:8.79}} {{4.93}}</p>{{/if}}{{/if}}
     <div class="watches">
-      {{#each 8.3 order=book}}<details class="watch"><summary><span class="n">{{n}}</span><span class="w">{{#if ladder-tone:8.79}}<span class="dot tone{{ladder-tone:8.79}}" aria-hidden="true"></span>{{/if}}{{head:.}}{{#if ladder-said:8.79>4.32}}<span class="st"><span class="sr">: </span>{{ladder-said:8.79>4.32}}{{#if ladder-wc:8.79}} &middot; {{ladder-wc:8.79}}{{/if}}</span>{{/if}}</span></summary><p>{{tail:.}}</p>{{#if 4.35}}{{#if ladder-note:8.79}}<p class="stands"><span class="qlabel">{{4.35}}</span>{{ladder-note:8.79}}</p>{{/if}}{{/if}}<div class="tools" data-family="wholeless-nights" data-comment-at="3.{{at}}"></div></details>{{/each}}
+      {{#each 8.3 order=book}}<details class="watch"><summary><span class="n">{{n}}</span><span class="w">{{head:.}}{{#if ladder-wc:8.79}}<span class="st"><span class="sr">: </span>{{ladder-wc:8.79}}</span>{{/if}}</span></summary><p>{{about:.}}</p><div class="tools" data-family="wholeless-nights" data-comment-at="3.{{at}}"></div></details>{{/each}}
     </div>
     <div class="tools" data-share data-comment-at="4.3"></div>
   </section>
