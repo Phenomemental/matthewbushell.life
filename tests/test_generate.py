@@ -719,9 +719,8 @@ class TheFilmPage(Base):
 
 class TheBooksFront(Base):
     """The book's page reads where each watch stands (spine:wholeless-nights 7.9, at 8.79 on the page): the heart on
-    the cover fills, the words so far are counted, the tally counts itself and each watch wears its stage. The
-    ladder's working notes reach the page only as where each watch stands, once those words are there, with
-    every address and the editor at work left out. Each watch has a box for readers' thoughts, in their own
+    the cover fills, the words so far are counted, in all and for each watch. The ladder's stages and working
+    notes stay off the page (31 December 2026, at Matthew's word). Each watch has a box for readers' thoughts, in their own
     notebook of the book. Its doors open one room at a time, once their words are there."""
 
     LINES = ['written \u2014 lorem working note 7.141 \u00b7 1,000 words',
@@ -753,8 +752,6 @@ class TheBooksFront(Base):
         h = self.book(blocks())
         self.assertNotIn('heart-fill', h)
         self.assertRegex(h, r'<svg class="mark" viewBox="0 0 390 340" aria-hidden="true" style="width:74%"><use ')
-        self.assertEqual(h.count('<span class="tick"></span>'), 4 + 2 + 7 + 3 + 11)
-        self.assertIn('<span class="tone1">4 nostrud</span>', h)
         self.assertNotIn('class="dot', h)
         self.assertNotIn('book-words', h)
 
@@ -762,25 +759,22 @@ class TheBooksFront(Base):
         h = self.book(self.with_front(self.with_ladder(blocks())))
         # 5 + 4 + 3 + 2 + 0 of 25: 56%, so 190.4 of the drawing's 340 is filled, from the ground up
         self.assertIn('<rect x="0" y="149.6" width="390" height="190.4"/>', h)
-        self.assertIn('<p class="pct">56% lorem to a draft</p>', h)
+        self.assertNotIn('lorem to a draft', h)  # the heart fills, and says no figure
         self.assertNotIn('style="width:74%"><use', h)
         self.assertIn('<p>1,750 lorem words so far.</p>', h)
         self.assertIn('<span style="width:2%"></span>', h)
 
-    def test_the_tally_counts_itself(self):
-        h = self.book(self.with_ladder(blocks()))
-        self.assertEqual(h.count('<span class="tick"></span>'), 5)
-        for tone, label in enumerate(['nostrud', 'velit amet cillum', 'veniam, cillum duis sit mollit', 'aliquip',
-                                      'amet ut minim'], 1):
-            self.assertIn('<span class="tone%d">1 %s</span>' % (tone, label), h)
-
-    def test_each_watch_wears_its_stage(self):
-        h = self.book(self.with_ladder(blocks()))
-        self.assertIn('<span class="w"><span class="dot tone1" aria-hidden="true"></span>Watch 11'
-                      '<span class="st"><span class="sr">: </span>nostrud &middot; 1,000 words</span></span>', h)
-        self.assertIn('<span class="dot tone5" aria-hidden="true"></span>Watch 15<span class="st"><span class="sr">: </span>amet ut minim</span>', h)
-        self.assertIn('Watch 12<span class="st"><span class="sr">: </span>velit amet cillum &middot; 500 words</span>', h)
-        self.assertIn('<span class="w">Watch 16</span>', h)
+    def test_a_watch_shows_what_it_is_about_and_its_words_so_far(self):
+        data = self.with_front(self.with_ladder(blocks()))
+        data['spine:wholeless-nights']['3']['1']['2'] = ('Intercom \u2014 A lorem night. (Watch 29, added 13 December at my word: '
+                                                         '"lorem (ipsum)." Its line is still mine to write.)')
+        h = self.book(data)
+        self.assertIn('<span class="w">Watch 11<span class="st"><span class="sr">: </span>1,000 words</span></span>', h)
+        self.assertIn('<span class="w">Watch 15</span>', h)
+        self.assertIn('<p>A lorem night.</p>', h)
+        for gone in ('still mine to write', 'class="dot', 'class="tally"', 'class="stands"', 'class="progress"', 'velit amet cillum &middot;'):
+            self.assertNotIn(gone, h)
+        self.assertEqual(h.count('1,750 lorem words so far.'), 2)  # on the front, and with the watches
 
     def test_the_ladders_notes_never_reach_the_page(self):
         h = self.book(self.with_front(self.with_ladder(blocks())))
@@ -790,22 +784,20 @@ class TheBooksFront(Base):
     def test_a_sealed_or_strange_line_is_left_out_and_never_holds_the_page(self):
         lines = ['written \u2014 lorem \u00b7 400 words', GRAY, 'lorem \u2014 names no stage', 'arranged \u2014 lorem']
         h = self.book(self.with_front(self.with_ladder(blocks(), lines)))
-        self.assertIn('<p class="pct">70% lorem to a draft</p>', h)  # 5 + 2 of 10
-        self.assertEqual(h.count('<span class="tick"></span>'), 2)
+        self.assertIn('<rect x="0" y="102" width="390" height="238"/>', h)  # 5 + 2 of 10
         self.assertIn('<span class="w">Watch 12</span>', h)
         self.assertNotIn('Encrypted', h)
 
     def test_no_words_counted_shows_no_words_line(self):
         h = self.book(self.with_front(self.with_ladder(blocks(), ['written \u2014 lorem', 'arranged \u2014 lorem'])))
-        self.assertIn('class="pct"', h)
+        self.assertIn('heart-fill', h)
         self.assertNotIn('book-words', h)
 
     def test_the_watches_door_marks_each_watch(self):
         h = self.book(self.with_front(self.with_ladder(blocks())))
         marks = re.search(r'<span class="marks" aria-hidden="true">(.*?)</span>', h).group(1)
         self.assertEqual(marks.count('<i'), 27)
-        self.assertTrue(marks.startswith('<i class="tone1"></i><i class="tone2"></i><i class="tone3"></i>'
-                                         '<i class="tone4"></i><i class="tone5"></i><i></i>'))
+        self.assertNotIn('tone', marks)
 
     def test_the_doors_wait_for_their_words(self):
         h = self.book(blocks())
@@ -837,23 +829,6 @@ class TheBooksFront(Base):
         data['spine:wholeless-nights'] = book
         return data
 
-    def test_where_each_watch_stands_is_shown_for_the_reader(self):
-        lines = ['written \u2014 his own draft; in prose at 7.141, open questions at 7.149 (Dorylus, 10 December) \u00b7 1,000 words',
-                 'composed \u2014 a first draft, version 4 (the current copy, at 7.276), from his words; mostly gaps',
-                 'unwritten \u2014 at 7.151 (Dorylus, night)',
-                 GRAY]
-        h = self.book(self.with_dashboard(self.with_ladder(blocks(), lines)))
-        stands = re.findall(r'<p class="stands"><span class="qlabel">Lorem stands</span>(.*?)</p>', h)
-        self.assertEqual(stands, ['his own draft', 'a first draft, version 4, from his words; mostly gaps'])
-        self.assertIn('nostrud &middot; 1,000 words</span>', h)
-        for gone in ('7.141', '7.276', 'Dorylus', 'open questions', 'Encrypted'):
-            self.assertNotIn(gone, h)
-
-    def test_where_each_watch_stands_waits_for_its_words(self):
-        h = self.book(self.with_ladder(blocks(), ['written \u2014 his own draft \u00b7 1,000 words']))
-        self.assertNotIn('class="stands"', h)
-        self.assertNotIn('his own draft', h)
-
     def test_each_watch_has_a_box_for_readers_in_their_notebook_of_the_book(self):
         h = self.book(blocks())
         boxes = re.findall(r'<div class="tools" data-family="wholeless-nights" data-comment-at="(3\.\d\d)"', h)
@@ -874,33 +849,9 @@ class TheBooksFront(Base):
         self.assertLess([a for _, a in got].index('34'), [a for _, a in got].index('291'))
         self.assertEqual([a for _, a in got][-3:], ['39', '48', '41'])
         self.assertEqual([n for n, _ in got], [str(i) for i in range(1, 31)] + [''])
-        self.assertIn('The Second Time<span class="st"><span class="sr">: </span>aliquip &middot; 1,818 words</span>', h)
+        self.assertIn('The Second Time<span class="st"><span class="sr">: </span>1,818 words</span>', h)
         self.assertIn('<p>3,578 lorem words so far.</p>', h)
         self.assertNotIn('Encrypted', h)
-
-    def test_progress_waits_for_its_words(self):
-        data = self.with_ladder(blocks())
-        book = copy.deepcopy(data['spine:wholeless-nights'])
-        book['5'] = {'_': 'Progress: a paragraph typed in October, eleven still to begin.', '1': 'The back cover: does it do the work?'}
-        data['spine:wholeless-nights'] = book
-        h = self.book(data)
-        self.assertNotIn('class="progress"', h)
-        self.assertNotIn('voices-rest', h)
-
-    def test_progress_counts_itself_from_the_ladder_never_from_typed_words(self):
-        h = self.book(self.with_front(self.with_dashboard(self.with_ladder(blocks()))))
-        progress = re.search(r'<div class="progress">(.*?)\n    </div>', h, re.S).group(1)
-        self.assertIn('<h3 class="h3">Lorem progress</h3>', progress)
-        self.assertIn('<p>56% lorem to a draft &middot; 1,750 lorem words so far.</p>', progress)
-        self.assertIn('<span style="width:2%"></span>', progress)
-        self.assertIn('<p class="question"><span class="qlabel">Lorem question</span>The back cover: does it do the work?</p>', progress)
-        self.assertNotIn('eleven', h)
-        self.assertNotIn('four are written', h)
-        self.assertLess(h.index('class="progress"'), h.index('class="watches"'))
-
-    def test_with_no_ladder_there_is_no_progress(self):
-        h = self.book(self.with_front(self.with_dashboard(blocks())))
-        self.assertNotIn('class="progress"', h)
 
     def test_what_readers_said_elsewhere_has_its_place_with_the_parts_named(self):
         h = self.book(self.with_dashboard(blocks()))
@@ -931,23 +882,11 @@ class TheBooksFront(Base):
                 '4': 'Lorem your voice', '5': 'Lorem what grows', '6': 'Lorem choose:', '7': 'Lorem any price opens the same.'}
         return data
 
-    def test_the_ticket_reads_its_terms_from_the_books_law(self):
+    def test_the_ticket_band_is_off_the_page_until_matthew_has_his_own(self):
+        """Taken off 31 December 2026 at his word: its links paid through the beach's ticket page."""
         h = self.book(self.with_ticket(self.with_front(self.with_ladder(blocks()))))
-        band = re.search(r'<section class="tickets"[^>]*>(.*?)</section>', h, re.S).group(1)
-        self.assertIn('<h2 class="h2 small" id="tk-h">Lorem fund it</h2>', band)
-        self.assertIn('<p class="sub">Lorem one ticket &middot; 30 lorem days</p>', band)
-        self.assertEqual(re.findall(r'<a href="https://happyseaurchin.com/ticket\?for=wholeless-nights">&pound;(\d+)</a>', band),
-                         ['1', '10', '50'])
-        for words in ('Lorem a seat', 'Lorem your voice', 'Lorem what grows', 'Lorem choose:', 'Lorem any price opens the same.'):
-            self.assertIn(words, band)
-        self.assertLess(h.index('class="book-words"'), h.index('class="tickets"'))
-        self.assertLess(h.index('class="tickets"'), h.index('class="bdoors"'))
-
-    def test_a_price_changed_in_the_law_changes_on_the_page(self):
-        line = 'ticket: 14 days \u00b7 \u00a35, \u00a320 \u00b7 opens a seat \u2014 set by Lorem, 13 December 2026'
-        h = self.book(self.with_ticket(self.with_front(blocks()), line=line))
-        self.assertEqual(re.findall(r'ticket\?for=wholeless-nights">&pound;(\d+)</a>', h), ['5', '20'])
-        self.assertIn('&middot; 14 lorem days', h)
+        self.assertNotIn('class="tickets"', h)
+        self.assertNotIn('ticket?for=', h)
 
     def test_with_no_ticket_set_there_is_no_band(self):
         for kw in ({'line': False}, {'mount': False}, {'words': False},
