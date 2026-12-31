@@ -284,10 +284,10 @@
       if (ev) ev.preventDefault();
       var t = box.value.trim();
       if (!t) { st.textContent = 'Write something first.'; box.focus(); return; }
-      if (!Beach || !Beach.postNote) { st.textContent = 'That didn’t get through. Please try again in a moment.'; return; }
+      if (!Beach || !Beach.note) { st.textContent = 'That didn’t get through. Please try again in a moment.'; return; }
       var me = Door && Door.me();
       send.disabled = true; st.textContent = 'Sending…';
-      Beach.postNote(ROOM, me ? me.name : 'a visitor', t).then(function () {
+      Beach.note(ROOM, me ? me.name : 'a visitor', t).then(function () {
         clear(); box.value = ''; st.textContent = 'Sent. Anyone can read it.'; paint(true);
       }, function () { st.textContent = 'That didn’t get through. Please try again in a moment.'; })
         .then(function () { send.disabled = false; });
