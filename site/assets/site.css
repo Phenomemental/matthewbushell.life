@@ -424,3 +424,15 @@ button.still:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .spl summary{font-size:1.15em}
 .spl ul{list-style:none;margin:0;padding:0}
 .spl li{padding:9px 0;border-top:1px solid var(--line-soft);line-height:1.4}
+/* folded roles on Work, and the clear way in on Say hello */
+details.role{padding:0}
+details.role summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:9px 0;cursor:pointer;list-style:none}
+details.role summary::-webkit-details-marker{display:none}
+details.role summary::before{content:'+';color:var(--accent);font-size:1.3em;line-height:1;width:.8em}
+details.role[open] summary::before{content:'\2212'}
+details.role summary h2{margin:0}
+details.role[open]{padding-bottom:22px}
+details.role summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.role.before{max-width:700px;margin:0 auto;border-top:1px solid var(--line-soft)}
+.mainbtn a{background:var(--accent);color:var(--on-accent);margin:0}
+.g a[href^="tel:"],.g a[href^="sms:"],.sub a[href^="tel:"]{font-weight:600;white-space:nowrap;display:inline-block;padding:5px 0}
