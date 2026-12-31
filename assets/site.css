@@ -396,3 +396,17 @@ button.still:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .copybox p{margin:0 0 8px;font-style:italic}
 .more{border-top:1px solid var(--line);padding:6px 0}
 .more summary{cursor:pointer;padding:8px 0;font-weight:600}
+/* what I do, at the top of Work: the roles by name, in three small groups */
+.wdo section{margin:clamp(22px,4vw,36px) 0}
+.wdo .h2{text-align:center;margin:0 0 14px}
+.wds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.wd{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);padding:18px 20px 12px;line-height:1.42}
+.wd .h3{margin:0 0 2px}
+.wd p{margin:0 0 8px}
+.wd .ev{color:var(--muted);font-style:italic;font-size:.94em}
+.wd .go{margin:auto 0 0;line-height:2.4}
+.wdlead{max-width:640px;margin:0 auto;text-align:center;font-size:1.2em;line-height:1.45}
+.wdo .btnlink{text-align:center}
+.wdo .btnlink a{margin:8px 4px 0}
+.wdo .btnlink a:first-child{background:var(--accent);color:var(--on-accent)}
+.wdo .btnlink a:first-child:hover{background:var(--ink)}
