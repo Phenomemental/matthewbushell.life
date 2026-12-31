@@ -410,3 +410,17 @@ button.still:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .wdo .btnlink a{margin:8px 4px 0}
 .wdo .btnlink a:first-child{background:var(--accent);color:var(--on-accent)}
 .wdo .btnlink a:first-child:hover{background:var(--ink)}
+/* speaking and writing, on Work */
+.spk{margin:clamp(40px,6vw,64px) 0 0}
+.spk>.wdlead{margin-top:14px}
+.spk>.fig{max-width:760px;margin:clamp(20px,3vw,30px) auto 0}
+.spk>.h2.small{margin:clamp(28px,4vw,42px) 0 14px}
+.wds.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.spk .btnlink{text-align:center}
+.spk .btnlink a{background:var(--accent);color:var(--on-accent)}
+.spk .btnlink a:hover{background:var(--ink)}
+.spl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px clamp(20px,3vw,34px);align-items:start}
+.spl .fig img{aspect-ratio:3/2;object-fit:cover}
+.spl summary{font-size:1.15em}
+.spl ul{list-style:none;margin:0;padding:0}
+.spl li{padding:9px 0;border-top:1px solid var(--line-soft);line-height:1.4}

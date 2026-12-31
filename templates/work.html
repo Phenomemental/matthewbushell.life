@@ -13,7 +13,25 @@
   {{/each}}
   <p class="btnlink">{{3.2459}} {{3.2458}}</p>
 </div>
-<h2 class="h2" style="text-align:center;margin:clamp(30px,5vw,48px) 0 clamp(18px,3vw,28px)">{{3.2457}}</h2>{{/if}}
+{{/if}}
+{{#if 3.2443}}<section id="speaking" class="spk">
+  <h2 class="h2">{{3.2443}}</h2>
+  <p class="wdlead">{{3.2444}}</p>
+  <figure class="fig"><img src="{{root}}/pictures/{{plain:7.214}}" alt="{{plain:7.2142}}"><figcaption>{{7.2141}}</figcaption></figure>
+  <h3 class="h2 small">{{3.2447}}</h3>
+  <div class="wds two">
+    {{#each 3.2447 to=4}}<article class="wd"><h4 class="h3">{{.}}</h4><p>{{.1}}</p><p class="go">{{.2}}</p></article>
+    {{/each}}
+  </div>
+  <p class="btnlink">{{3.24479}}</p>
+  <h3 class="h2 small">{{3.2448}}</h3>
+  <div class="spl">
+    {{#each 3.2448}}<section>{{#if .9}}{{#refs .9}}<figure class="fig"><img src="{{root}}/pictures/{{plain:.}}" alt="{{plain:.2}}"><figcaption>{{.1}}</figcaption></figure>{{/refs}}{{/if}}
+    <details class="fold"><summary>{{.}}</summary><ul>{{#each . to=8}}<li><b>{{.}}</b>{{.1}}</li>{{/each}}</ul></details></section>
+    {{/each}}
+  </div>
+</section>{{/if}}
+{{#if 3.2457}}<h2 class="h2" style="text-align:center;margin:clamp(30px,5vw,48px) 0 clamp(18px,3vw,28px)">{{3.2457}}</h2>{{/if}}
 {{#if 3.233}}{{#refs 3.233}}<figure class="fig" style="max-width:720px;margin:0 auto clamp(24px,4vw,38px)"><img src="{{root}}/pictures/{{plain:.}}" alt="{{plain:.2}}"><figcaption>{{.1}}</figcaption></figure>{{/refs}}{{/if}}
 <div class="read dropfirst">
   {{paras:3.23}}
@@ -22,7 +40,6 @@
 <div class="read"><p>{{3.232}}</p></div>
 {{#if 3.234}}{{#refs 3.234}}<figure class="fig" style="max-width:520px;margin:clamp(22px,4vw,34px) auto"><img src="{{root}}/pictures/{{plain:.}}" alt="{{plain:.2}}"><figcaption>{{.1}}</figcaption></figure>{{/refs}}{{/if}}
 <div class="read" style="margin-bottom:clamp(24px,4vw,40px)"><p>{{3.236}}</p></div>
-{{#if 3.26}}<div class="secfigs">{{#refs 3.26}}<figure class="fig"><img src="{{root}}/pictures/{{plain:.}}" alt="{{plain:.2}}"><figcaption>{{.1}}</figcaption></figure>{{/refs}}</div>{{/if}}
 <div class="roles">
   {{#refs 3.27}}<article id="{{plain:.37}}" class="role">
     <h2>{{.3}}</h2>
@@ -31,9 +48,6 @@
     {{#if .39}}<div class="figpair">{{#refs .39}}<figure class="fig"><img src="{{root}}/pictures/{{plain:.}}" alt="{{plain:.2}}"><figcaption>{{.1}}</figcaption></figure>{{/refs}}</div>{{/if}}
     {{#if .33}}<p class="more"><a href="{{url:.34}}">{{.33}} →</a></p>{{/if}}
   </article>{{/refs}}
-</div>
-<div class="grid2 shorts">
-  {{#refs 3.29}}<article class="g"><h3 class="h3">{{.}}</h3><p>{{.1}}</p>{{#if .5}}<p class="more"><a href="{{url:.6}}">{{.5}} →</a></p>{{/if}}{{#if .9}}{{#refs .9}}<figure class="fig"><img src="{{root}}/pictures/{{plain:.}}" alt="{{plain:.2}}"><figcaption>{{.1}}</figcaption></figure>{{/refs}}{{/if}}</article>{{/refs}}
 </div>
 {{#if 3.251}}<div class="before"><h4>{{3.65}}</h4><ul>{{#each 3.25 depth=2}}<li><em>{{.}}</em>{{.1}}</li>{{/each}}</ul></div>{{/if}}
 {{#if 1.61}}<section aria-labelledby="say" class="sec" style="text-align:center">
