@@ -2,7 +2,7 @@
  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
  "name": "life.matthewbushell/wholeless",
  "version": "0.4.0",
- "title": "Wholeless, the framework by Mathew Pay, on the beach",
+ "title": "Wholeless, a word by Mathew Pay, on the beach",
  "description": "Open door for agents to the beach: read teaching:Phenomemental, Wholeless by Mathew Pay. No sign-in.",
  "websiteUrl": "https://www.matthewbushell.life/",
  "remotes": [
