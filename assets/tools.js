@@ -237,8 +237,8 @@
   });
 
   /* ── the note box on Say hello: it writes to the room, pool:life-work, with no key ── */
-  function poolNotes(pool) {
-    var out = [];
+  function poolNotes(pool, room) {
+    var out = [], pre = !room || room === POOL ? '' : room.replace(/^pool:/, '') + ':';
     (function walk(node, addr) {
       if (!node || typeof node !== 'object' || sealed(node)) return;
       if (node._ && typeof node._ === 'object') walk(node._, addr);
@@ -246,7 +246,7 @@
         var e = node[String(d)], a = addr + d;
         if (!e || sealed(e)) continue;
         if (typeof e === 'object' && typeof e._ === 'string' && typeof e['3'] === 'string') {
-          if (e._.trim() && !SLOTS[a]) out.push({ who: typeof e['1'] === 'string' && e['1'].length <= 60 ? e['1'] : '', when: e['3'], text: e._ });
+          if (e._.trim() && !SLOTS[pre + a]) out.push({ who: typeof e['1'] === 'string' && e['1'].length <= 60 ? e['1'] : '', when: e['3'], text: e._ });
         } else if (typeof e === 'object') walk(e, a);
       }
     })(pool, '');
@@ -269,7 +269,7 @@
     form.parentNode.insertBefore(fold, form.nextSibling);
     function paint(open) {
       get(ROOM).then(function (pool) {
-        var notes = poolNotes(pool);
+        var notes = poolNotes(pool, ROOM);
         list.innerHTML = notes.map(function (n) {
           return '<li><b>' + esc(n.who || 'a visitor') + '</b>' + (when(n.when) ? ' · ' + esc(when(n.when)) : '') + '<br>' + esc(n.text) + '</li>';
         }).join('');

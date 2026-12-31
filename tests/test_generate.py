@@ -160,6 +160,9 @@ class EveryPage(Base):
         self.run_with(blocks(aside=['Lorem Ipsum at 3.6', 'pool:life-work 4']))
         cfg = json.loads(re.search(r'id="life-work">(.*?)</script>', self.page('/within')).group(1))
         self.assertEqual(cfg['aside'], {'voices': ['loremipsum@3.6'], 'slots': ['4']})
+        self.run_with(blocks(aside=['pool:life-work 4', 'pool:wholeless-nights 1']))
+        cfg = json.loads(re.search(r'id="life-work">(.*?)</script>', self.page('/within')).group(1))
+        self.assertEqual(cfg['aside']['slots'], ['4', 'wholeless-nights:1'])
 
     def test_a_branch_opening_line_is_never_printed(self):
         data = blocks()
@@ -355,6 +358,20 @@ class Guards(Base):
         rep = self.run_with(data)
         self.assertEqual(rep['published'], ['/work'])
         self.assertIn('href="https://example.com/a?b=1&amp;c=2"', self.page('/work'))
+
+    def test_a_number_can_be_tapped(self):
+        self.assertEqual(fixture.generate.fill.rich('Call [116 123](tel:116123) or [text](sms:85258?body=SHOUT).'),
+                         'Call <a href="tel:116123">116 123</a> or <a href="sms:85258?body=SHOUT">text</a>.')
+        for bad in ('tel:abc', 'tel:', 'sms:85258?body=a%20b', 'tel:999;x=1'):
+            with self.assertRaises(fixture.generate.fill.Missing):
+                fixture.generate.fill.rich('[x](%s)' % bad)
+
+    def test_the_hall_says_who_he_is_to_machines(self):
+        self.run_with(blocks())
+        said = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', self.page('/'), re.S).group(1))
+        person = [n for n in said['@graph'] if n['@type'] == 'Person'][0]
+        self.assertEqual(person['name'], 'Matthew Bushell')
+        self.assertIn('Mathew Pay', person['alternateName'])
 
     def test_a_page_whose_words_change_by_more_than_half_is_held(self):
         self.run_with(blocks())
@@ -1005,13 +1022,15 @@ class ASubPage(Base):
         self.assertEqual(ld['@type'], 'DefinedTermSet')
         self.assertEqual(ld['name'], 'Wholeless')
         self.assertEqual(ld['alternateName'], SUB)
-        self.assertEqual(ld['author'], {'@type': 'Person', 'name': 'Mathew Pay', 'sameAs': 'https://www.matthewbushell.life'})
+        self.assertEqual({k: ld['author'][k] for k in ('@type', 'name', 'sameAs')}, {'@type': 'Person', 'name': 'Mathew Pay', 'sameAs': 'https://www.matthewbushell.life'})
+        self.assertTrue(ld['author']['@id'].endswith('/#matthew'))
         self.assertEqual(ld['dateModified'], STAMP)
         term = ld['hasDefinedTerm'][0]
         self.assertEqual((term['@type'], term['name'], term['description']), ('DefinedTerm', 'Wholeless', 'Lorem the word, for the tests.'))
         self.assertEqual(term['inDefinedTermSet'], {'@id': ld['@id']})
         for path in ALL:
-            self.assertNotIn('application/ld+json', self.page(path), path)
+            if path != '/':  # the hall says who he is
+                self.assertNotIn('application/ld+json', self.page(path), path)
             self.assertNotIn('rel="mcp"', self.page(path), path)
 
     def test_with_no_touched_stamp_the_date_is_left_out(self):
