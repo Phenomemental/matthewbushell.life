@@ -22,8 +22,8 @@
 
   // The tool's name (letters, digits, _ - and . only), its title, and what it does, for the AI to read.
   var NAME = 'read_wholeless';
-  var TITLE = 'Read the Wholeless framework';
-  var DESCRIPTION = 'Reads Wholeless, the framework by Mathew Pay, live from the block it is written in (teaching:Phenomemental on the Pscale beach). Use it for anything this page does not say, such as who the figure is lived by, when and how the framework was born, and how the teaching grows. With no place it returns the whole framework; with a place it returns that part: 0 the heart, 1 the figure, 1.3 the breathing centre, 2 who the figure is lived by, 3 how the teaching grows, 9 its birth.';
+  var TITLE = 'Read Wholeless';
+  var DESCRIPTION = 'Reads Wholeless, a word by Mathew Pay, live from the block it is written in (teaching:Phenomemental on the Pscale beach). Use it for anything this page does not say, such as who the figure is lived by, when and how the word was born, and how the teaching grows. With no place it returns the whole teaching; with a place it returns that part: 0 the heart, 1 the figure, 1.3 the breathing centre, 2 who the figure is lived by, 3 how the teaching grows, 9 its birth.';
 
   // The places in the block, each with its plain name, in the order they are listed.
   var PLACES = [
