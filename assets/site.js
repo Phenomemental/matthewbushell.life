@@ -4,7 +4,7 @@ document.documentElement.classList.add('js');
   function clock() {
     var d = new Date();
     var f = function (o) { return new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Europe/London' }, o)).format(d); };
-    var line = 'It’s ' + f({ hour: '2-digit', minute: '2-digit', hour12: false }) + ' on a ' + f({ weekday: 'long' }) + ' in Northampton.';
+    var line = 'It’s ' + f({ hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).replace(/\s/g, '').toLowerCase() + ' on a ' + f({ weekday: 'long' }) + ' in Northampton.';
     document.querySelectorAll('[data-clock]').forEach(function (el) { el.textContent = line; });
     /* The sundial's shadow, on Within: up at noon, left in the morning, right in the evening, down at midnight. */
     var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(d);
