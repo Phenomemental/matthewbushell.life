@@ -270,11 +270,20 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 .gcharge{position:relative;margin-top:6px;width:150px;height:6px;border-radius:3px;background:rgba(234,223,196,.18);overflow:hidden;pointer-events:none}
 .gcharge i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7fb0ff,#cfe4ff);transition:width .3s}
 .gcharge.low i{background:#c21d4e}
+.gtop .ghome{display:block;pointer-events:auto;margin-top:10px;min-height:44px;padding:0 14px;font-size:17px;color:#ffe2c4;border-color:rgba(255,207,158,.6)}
+.gtop .ghome[hidden]{display:none}
+.groom{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#05070d}
+.groom[hidden]{display:none}
+.groom header{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));background:rgba(8,12,24,.97);border-bottom:1px solid rgba(255,207,158,.35)}
+.groom header b{flex:1 1 auto;min-width:0;font:500 19px/1.2 "Cormorant Garamond",Georgia,serif;color:#ffe2c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.groom header a{flex:none;color:#e6dcc6;font-size:15px;padding:12px 6px;text-underline-offset:3px}
+.groom header .ubtn{flex:none;min-height:44px;padding:0 14px;font-size:17px}
+.groom iframe{flex:1 1 auto;width:100%;min-height:0;border:0;background:#05070d}
 .gchargel{margin:3px 0 0;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#cdbf9f;pointer-events:none;text-shadow:0 0 6px #000}
 .gcall{z-index:14}
 .gradio{position:absolute;z-index:12;top:calc(68px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
 .gsnd{position:absolute;z-index:12;top:calc(120px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));min-height:44px;padding:0 14px;font-size:17px}
-@media (max-width:480px){.gsay{top:calc(176px + env(safe-area-inset-top))}}
+@media (max-width:480px){.gsay{top:calc(176px + env(safe-area-inset-top));right:calc(100px + env(safe-area-inset-right))}}
 .gfoot{margin:10px 0 0;font-size:15px;color:#6b5a3e}
 .glink{background:none;border:0;padding:4px 2px;font:inherit;color:#8a2441;text-decoration:underline;cursor:pointer}
 .gthr-hold{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:500 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#cdbf9f;pointer-events:none}
@@ -364,6 +373,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 <p class="ghud" id="ghud" hidden></p>
 <div class="gcharge" id="gcharge" hidden><i id="gcharge-fill" style="width:100%"></i></div>
 <p class="gchargel" id="gchargel" hidden>CHARGE</p>
+<button type="button" class="ubtn ghome" id="ghome" hidden>The house</button>
 </div>
 <div class="gright">
 <button type="button" class="ubtn gexit" id="gexit" hidden aria-label="Stop flying">×</button>
@@ -945,6 +955,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       lane: function (t) { pad(tones(t, 60, 72).slice(0, 2), t, 2.4, 0.03); },
       pips10: function (t) { for (var k = 0; k < 10; k++) box(81, t + 0.6 + k * 0.23, 0.07, 0); },
       reply: function (t) { for (var k = 0; k < 10; k++) box(76, t + 0.5 + k * 0.23, 0.06, 0); },
+      lamp: function (t, x) { var ts = tones(t, 72, 96), c = Math.max(0, Math.min(1, x.c || 0)); box(ts[Math.round(c * (ts.length - 1))], t, 0.03 + 0.035 * c, 0); },
+      beam: function (t) { var ts = tones(t, 60, 93); ts.forEach(function (m, i) { box(m, t + i * 0.06, 0.045, (i % 2 ? 0.25 : -0.25)); }); ep(ts[0], t, 0.055, 1.8, 0); pad(tones(t, 55, 67), t, 1.6, 0.025); },
       dock: function (t) { var ts = tones(t, 48, 64); ep(ts[0], t, 0.06, 0.5, 0); ep(ts[2] || ts[1], t + 0.12, 0.055, 1.2, 0); },
       dive: function (t) { tones(t, 67, 96).forEach(function (m, i) { box(m, t + i * 0.07, 0.05, (i % 2 ? 0.3 : -0.3)); }); pad(tones(t, 55, 67), t, 2.2, 0.03); },
       low: function (t) { var ts = tones(t, 55, 67); ep(ts[1] || ts[0], t, 0.05, 0.6, 0); ep(ts[0], t + 0.32, 0.05, 1.2, 0); },
@@ -2076,6 +2088,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   window.addEventListener('keydown', function (e) {
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (!flying) return;
+    if (ROOM) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRoom(); } return; }
+    if (BEAM && !BEAM.met) { e.preventDefault(); return; }
     var k0 = e.key.toLowerCase();
     if (SCR.open && SCR.tab === 'star' && SCR.json && !SCR.sealed && !e.metaKey && !e.ctrlKey) {
       if (/^[0-9]$/.test(k0)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) walkKey(Number(k0)); return; }
@@ -2147,6 +2161,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
         holding = C.throttle < 0.03;
       }
     }
+    if (BEAM) {   /* caught in a lamp's beam: the nose turns to it and the craft is held; once the place has spoken, any steer or throttle flies on */
+      if (BEAM.met && !ROOM && !WARP && (turn || climb || C.throttle >= 0.05)) houseRelease(false);
+      else {
+        var bp = BEAM.pl.p, bv = [bp[0] - C.p[0], bp[1] - C.p[1], bp[2] - C.p[2]], byw = Math.atan2(bv[2], bv[0]), bpt = Math.atan2(bv[1], Math.hypot(bv[0], bv[2])), bk = Math.min(1, dt * 3);
+        C.yaw += Math.atan2(Math.sin(byw - C.yaw), Math.cos(byw - C.yaw)) * bk; C.pitch += (Math.max(-1.2, Math.min(1.2, bpt)) - C.pitch) * bk;
+        turn = climb = 0; holding = true; if (C.throttle > 0) setThrottle(0);
+      }
+    }
     if (HCH && !AP && !holding && !turn && !climb && !C.joy) {
       /* on the way round the house, the next lamp close ahead draws the nose gently onto it, so a near miss becomes an arrival */
       var hv = [HCH.p[0] - C.p[0], HCH.p[1] - C.p[1], HCH.p[2] - C.p[2]], hl = Math.hypot(hv[0], hv[1], hv[2]) || 1e-4, hh0 = heading();
@@ -2205,6 +2227,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       if (C.rideT <= 0) { say('Riding the ' + ride.L.key + ' current', 'LANE'); sfx('lane'); }
       C.rideT = 0.6;
     } else C.rideT -= dt;
+    if (BEAM) { var hv0 = hoverAt(BEAM.pl); for (var kb = 0; kb < 3; kb++) C.v[kb] += ((hv0[kb] - C.p[kb]) * 2.4 - C.v[kb]) * Math.min(1, dt * 5); }
     var sp = Math.hypot(C.v[0], C.v[1], C.v[2]); if (sp > 0.8) for (var k3 = 0; k3 < 3; k3++) C.v[k3] *= 0.8 / sp;
     for (var k4 = 0; k4 < 3; k4++) C.p[k4] += C.v[k4] * dt;
     // the edge of the beach turns you back gently
@@ -2241,14 +2264,16 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       for (var k8 = 0; k8 < 3; k8++) ARC.p[k8] += dm[k8] / dml * mvm;
       if (dml < 0.03 + MCH.star.wr) { MCH.lost = true; MSTATE.noisy[MCH.n] = true; saveM(); hudKey = ''; sfx('taken'); say('The Archive got there first. It is talking over her: you will hear her through it.', 'THE ARCHIVE'); }
     } else {
-      var aspeed = al < 0.6 ? 0.05 : 0.03, wander = [Math.cos(t * 0.13) * 0.6 - ARC.p[0] * 0.3, -ARC.p[1], Math.sin(t * 0.11) * 0.6 - ARC.p[2] * 0.3];
-      for (var k7 = 0; k7 < 3; k7++) ARC.p[k7] += (al < 0.6 ? ad[k7] / al : wander[k7]) * aspeed * dt;
+      /* outside a rescue it is only weather: it drifts, and keeps its distance from you */
+      var wander = [Math.cos(t * 0.13) * 0.6 - ARC.p[0] * 0.3, -ARC.p[1], Math.sin(t * 0.11) * 0.6 - ARC.p[2] * 0.3];
+      for (var k7 = 0; k7 < 3; k7++) ARC.p[k7] += (al < 0.5 ? -ad[k7] / al * 0.08 : wander[k7] * 0.03) * dt;
     }
-    if (al < 0.045) {
+    var hunting = (MIS && MIS.state === 'on') || (MCH && !MCH.lost);
+    if (hunting && al < 0.045) {
       if (C.slowT <= 0) { say('I can keep it all for you.', 'THE ARCHIVE'); sfx('archive'); }
       C.slowT = 1.5; for (var k6 = 0; k6 < 3; k6++) C.v[k6] += ad[k6] / al * 0.3 * dt;
     }
-    if (al < 0.4 && t - arcSaid > 25 && !(MIS && MIS.state === 'on')) { arcSaid = t; say('Something dark is moving through the stars. Keep clear of it.'); }
+    if (MCH && !MCH.lost && al < 0.4 && t - arcSaid > 25 && !(MIS && MIS.state === 'on')) { arcSaid = t; say('Something dark is moving through the stars. Keep clear of it.'); }
     C.slowT -= dt;
     houseStep(spd, dt);
   }
@@ -2373,6 +2398,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       cx.globalAlpha = 1;
     }
     drawCraft(t);
+    drawWarp(t);
     // the steering ring under your finger
     if (C.joy) { cx.strokeStyle = 'rgba(234,223,196,.35)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(C.joy.x0 - uniLeft(), C.joy.y0 - uniTop(), 34, 0, 6.283); cx.stroke(); cx.fillStyle = 'rgba(234,223,196,.5)'; cx.beginPath(); cx.arc(C.joy.x - uniLeft(), C.joy.y - uniTop(), 9, 0, 6.283); cx.fill(); }
     hud();
@@ -2448,7 +2474,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function hud() {
     var lc = litCount(), cs = Object.keys(done).length, nn = Object.keys(NEW).length;
     var mis = MIS && MIS.state === 'on' ? MIS : null, ch = Math.round(C.charge * 40);
-    var key = lc + '/' + cs + '/' + nn + '/' + (MCH ? MCH.n + (MCH.lost ? 'x' : '') : '') + '/' + (near ? near.name : '') + '/' + (dock ? dock.name : 0) + (diving ? 1 : 0) + (houseClose() ? 'h' : '') + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
+    var key = lc + '/' + cs + '/' + nn + '/' + (MCH ? MCH.n + (MCH.lost ? 'x' : '') : '') + '/' + (near ? near.name : '') + '/' + (dock ? dock.name : 0) + (diving ? 1 : 0) + (houseClose() ? 'h' + (lampBeside() || {}).name : '') + (BEAM ? 'b' : '') + '/' + (mis ? mis.lit + ':' + mis.takenNow : '-') + '/' + ch + '/' + LIVE.written.length + ':' + LIVE.present.length;
     if (key === hudKey) return; hudKey = key;
     // built as nodes, never as HTML: family names come from anyone on the beach
     var hd = $('ghud'), line = function (parts) { var sp = document.createElement('span'); parts.forEach(function (x, i) { if (i % 2) { var b = document.createElement('b'); b.textContent = x; sp.appendChild(b); } else sp.appendChild(document.createTextNode(x)); }); hd.appendChild(sp); };
@@ -2459,7 +2485,9 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     else if (nn) line(['NEW STARS ', String(nn)]);
     if (!mis && (LIVE.written.length || LIVE.present.length)) line(['WRITTEN THIS HOUR ', String(LIVE.written.length), LIVE.present.length ? ' \u00b7 HERE ' : '', LIVE.present.length ? String(LIVE.present.length) : '']);
     $('gcharge-fill').style.width = Math.round(C.charge * 100) + '%'; $('gcharge').classList.toggle('low', C.charge < 0.15);
-    var hcl = !dock && houseClose(), dc = $('gdock'); dc.hidden = !(near || dock) || !!diving || hcl;
+    var hcl = !dock && houseClose(), hlb = hcl ? lampBeside() : null, dc = $('gdock'); dc.hidden = (!(near || dock) || !!diving || hcl) && !(hlb && !BEAM);
+    if (hlb && !BEAM) { $('gdocks').textContent = 'THE HOUSE'; $('gdockn').textContent = hlb.name; $('gdockhere').textContent = 'Go in'; $('gdockhere').hidden = false; $('gdockin').hidden = true; $('gdockout').hidden = true; }
+    else $('gdockhere').textContent = 'Dock';
     if ((near || dock) && !diving && !hcl) { $('gdocks').textContent = dock ? 'DOCKED' : 'BESIDE'; var dn = dock || near; $('gdockn').textContent = dn.name + ' \u00b7 ' + fmtSize(dn.size); $('gdockhere').hidden = !!dock; $('gdockin').hidden = !dock; $('gdockout').hidden = !dock; }
   }
 
@@ -2469,7 +2497,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     raf = 0; if (!flying) return;
     var t = tm / 1000, dt = Math.min(0.05, Math.max(0, t - (lastT || t))); lastT = t;
     if (t - liveAt > 3 && U.live) { liveAt = t; LIVE = U.live() || LIVE; }
-    if (!document.hidden) { camDt = dt; step(dt, t - t0); draw(t); }
+    if (!document.hidden && !ROOM) { camDt = dt; step(dt, t - t0); draw(t); }
     raf = requestAnimationFrame(frame);
   }
   function start() {
@@ -2500,7 +2528,8 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (!landOn) presenceRelease();
     flying = false; if (raf) cancelAnimationFrame(raf); raf = 0; save('throttle', C.throttle); C.joy = null; keys = {};
     save('lit', Object.keys(lit)); save('lastFlight', Date.now()); lastFlight = Date.now();
-    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys', 'gsnd', 'gdock'].forEach(function (id) { $(id).hidden = true; });
+    ['gfly', 'ghud', 'gexit', 'gsay', 'gwhisper', 'gpad', 'gthr', 'gcharge', 'gchargel', 'gradio', 'gcall', 'gkeys', 'gsnd', 'gdock', 'ghome'].forEach(function (id) { $(id).hidden = true; });
+    BEAM = null; WARP = null; if (ROOM) closeRoom(true);
     uni.classList.remove('inflight'); U.hold(false);
     if (landOn) { docked = { name: landOn.name, inside: false }; U.backTo('Back aboard', comeBack); setTimeout(function () { if (!U.walk(landOn.name, close)) { docked = null; veil(false); U.follow(landOn.name, ''); } }, 60); }
   }
@@ -2509,7 +2538,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   function undock() { dock = null; undockT = performance.now() / 1000 + 1.5; hudKey = ''; SCR.closedFor = ''; if (SCR.open && SCR.tab === 'star') renderScreen(); }
   function dockAt(s) { dock = s; hudKey = ''; sfx('dock'); readStar(s.name); if (maraArrive(s) || (PLAY && PLAY.on)) {} else if (SCR.closedFor !== s.name) openScreen('star'); else if (SCR.open) renderScreen(); if (lastDockLog !== s.name) { lastDockLog = s.name; logEntry('Docked at ' + s.name + '.', s.name); } beatSoon(); }
   /* Dock, beside a star: the craft stops there and docks, whatever speed it was passing at */
-  function dockHere() { if (!flying || dock || diving || !near || houseClose()) return; if (AP) apOff(false); setThrottle(0); for (var k = 0; k < 3; k++) C.v[k] *= 0.15; dockAt(near); }
+  function dockHere() { var lb = flying && !dock && !diving && !BEAM ? lampBeside() : null; if (lb) { hArrived = lb.name; houseCatch(lb, true); return; } if (!flying || dock || diving || !near || houseClose()) return; if (AP) apOff(false); setThrottle(0); for (var k = 0; k < 3; k++) C.v[k] *= 0.15; dockAt(near); }
   function veil(on, text, quick) { var v = $('gfade'); v.classList.toggle('quick', !!quick); v.textContent = text || ''; v.classList.toggle('on', !!on); }
   function goIn() {
     if (!dock || diving || !flying) return;
@@ -2684,7 +2713,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     HANDLE = h; save('handle', h); YOU = { now: null, ahead: null, h: '' }; LOGV.entries = null; computeMine(); hudKey = ''; renderScreen();
     if (h) { loadYou(); say('Flying as ' + h + '. Your stars carry a gold ring; home is marked.', 'THE CRAFT'); presenceStart(); }
   }
-  function computeMine() { MINE = {}; HOME = null; if (!HANDLE || !STARS.length) return; STARS.forEach(function (s) { if (U.owner(s.name) === HANDLE) MINE[s.name] = 1; }); HOME = BY['passport:' + HANDLE] || BY['shell:' + HANDLE] || null; }
+  function computeMine() { MINE = {}; HOME = null; if (!HANDLE || !STARS.length) return; STARS.forEach(function (s) { if (U.owner(s.name) === HANDLE) MINE[s.name] = 1; }); HOME = (HANDLE === HOUSE_OWNER && BY[HOUSE_BLOCK]) || BY['passport:' + HANDLE] || BY['shell:' + HANDLE] || null; }
   function loadYou() {
     var h = HANDLE; if (!h || YOU.h === h) return; YOU.h = h;
     U.block('now:' + h).then(function (r) { if (HANDLE === h) { YOU.now = r; if (SCR.open && SCR.tab === 'you') renderScreen(); } }, function () { if (HANDLE === h) { YOU.now = { missing: true }; if (SCR.open && SCR.tab === 'you') renderScreen(); } });
@@ -2724,7 +2753,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       open.forEach(function (d) { b.appendChild(mk('p', 'gcardl', lineAt(rung[String(d)]))); });
     });
     var row = mk('div', 'grow2');
-    if (HOME && flying) row.appendChild(btn('Set course for home', function () { setCourse(HOME.name); }));
+    if (HOME && flying) row.appendChild(btn('Set course for home', function () { if (HOUSE && HOME === HOUSE.star) { closeScreen(); apTo(HOUSE.hall); } else setCourse(HOME.name); }));
     row.appendChild(btn('Change handle', function () { setHandle(''); }));
     b.appendChild(row);
   }
@@ -3016,6 +3045,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   //      its five places (spine:life-work 3.1 to 3.5) circle it as small lamps, one inside another, Within at the centre. The first
   //      call on the radio is to fly in to it from the outside, place by place, and meet who lives there. The words are read live from
   //      the beach, each place's name and its line, and none is kept in this page; each place opens its own room on the site. ====
+  var HOUSE_OWNER = 'Phenomemental', HHALL = '';
   var HOUSE_BLOCK = 'spine:life-work', HOUSE_ORDER = [4, 3, 2, 1, 5], HOUSE_RING = { 5: 0, 1: 1, 2: 2, 3: 3, 4: 4 };
   var HSTATE = load('house', null) || { at: 0, declined: 0 };
   var HOUSE = null, HCH = null, HREAD = null, HPAGES = [], HROOT = PARTS.replace(/\/the-approach\/?$/, '');
@@ -3030,6 +3060,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       var pages = {}, pm = j['7'] && j['7']['1'];
       HPAGES = [];
       if (pm && typeof pm === 'object') for (var k = 1; k <= 9; k++) { var ln = hText(pm[k]), m = /^([^,]+),\s*(\/[^:;\s]*)/.exec(ln); if (m) { pages[m[1].trim().toLowerCase()] = m[2]; HPAGES.push({ name: m[1].trim(), path: m[2] }); } }
+      var hallPg = HPAGES.filter(function (p) { return p.path === '/'; })[0]; HHALL = hallPg ? hallPg.name : '';
       var places = [];
       HOUSE_ORDER.forEach(function (i) {
         var n = j['3'][i]; if (!n || typeof n !== 'object') return;
@@ -3046,13 +3077,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     var st = BY[HOUSE_BLOCK]; if (!st || !places) return null;
     var c = st.p, base = hh2(HOUSE_BLOCK);
     places.forEach(function (pl) { var r = st.wr + 0.08 + pl.ring * 0.055, a = base + pl.ring * 2.4; pl.r = r; pl.p = [c[0] + r * Math.cos(a), c[1] + (pl.ring - 2) * 0.008, c[2] + r * Math.sin(a)]; pl.wr = 0.008; });
-    return { star: st, places: places };
+    /* the hall: the house's own star, the front door the site opens at */
+    return { star: st, places: places, hall: { name: HHALL || 'The hall', ord: 'The hall', line: '', path: '/', p: c, wr: st.wr, hall: true } };
   }
   function hh2(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) / 4294967295) * 6.283; }
   function houseNext() { return HOUSE ? HOUSE.places[HSTATE.at] || null : null; }
   /* read and placed as the craft takes off; a house under way when the craft last landed is taken up again */
   function houseWake() {
-    readHouse().then(function (pl) { if (!pl) return; if (!HOUSE) HOUSE = placeHouse(pl); if (HOUSE && HSTATE.going && !HCH) { HCH = houseNext(); hudKey = ''; } });
+    readHouse().then(function (pl) { if (!pl) return; if (!HOUSE) HOUSE = placeHouse(pl); if (HOUSE && HSTATE.going && !HCH) { HCH = houseNext(); hudKey = ''; } if (HANDLE) computeMine(); $('ghome').hidden = !HOUSE || !flying; });
   }
   /* the radio's first turn: the house, until it is met; while it is under way the radio says where the next lamp is */
   var hRemind = 0;
@@ -3060,7 +3092,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     if (HSTATE.done || !BY[HOUSE_BLOCK]) return false;
     if (MIS && MIS.state === 'on') return false;
     if (!HOUSE) return false;
-    if (HCH) { if (fromButton && Date.now() - hRemind < 30000) return false; hRemind = Date.now(); say('The next lamp is ' + HCH.name + '. Follow the warm arrow, and stop beside it.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + HOUSE.places.length); return true; }
+    if (HCH) { if (fromButton && Date.now() - hRemind < 30000) return false; hRemind = Date.now(); say('The next lamp is ' + HCH.name + '. Follow the warm arrow, and fly into its light.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + HOUSE.places.length); return true; }
     if (HSTATE.declined && Date.now() - HSTATE.declined < 600000 && !fromButton) return false;
     houseCall(); return true;
   }
@@ -3076,77 +3108,165 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
     HCH = houseNext(); hudKey = '';
     if (!HCH) return;
     logEntry('Set out for the house: five places, from the outside in.', HOUSE_BLOCK);
-    say(HCH.name + ' first, the outermost. Follow the warm arrow, and stop beside it.', 'THE HOUSE · 1 OF ' + HOUSE.places.length);
+    say(HCH.name + ' first, the outermost. Follow the warm arrow, and fly into its light.', 'THE HOUSE · 1 OF ' + HOUSE.places.length);
   }
-  /* close enough to a lamp to dock at it: within its reach, and the craft stopped, as docking always asks */
-  /* (and while the craft is still beside the lamp it last docked at, no star nearby takes the dock from it) */
+  /* close enough for a lamp's beam to reach you: within 0.07 of a lamp, or 0.05 of the hall's face (the house's own star) */
   var HAT = null, hArrived = '';
-  function hBeside(pl) { return !!(pl && Math.sqrt(dist2(pl.p, C.p)) - pl.wr < 0.07); }
-  /* the lamp you are beside, if any: the tour's next lamp first, then the autopilot's, then whichever is nearest */
+  function hReach(pl) { return Math.sqrt(dist2(pl.p, C.p)) - pl.wr; }
+  function hBeside(pl) { return !!(pl && hReach(pl) < (pl.hall ? 0.05 : 0.07)); }
+  function hAll() { return HOUSE ? HOUSE.places.concat([HOUSE.hall]) : []; }
+  /* the lamp you are beside, if any: the one whose beam holds you, then the tour's next, then the autopilot's, then the nearest */
   function lampBeside() {
-    if (!HOUSE) return null; if (hBeside(HCH)) return HCH; if (AP && hBeside(AP.pl)) return AP.pl;
-    var best = null, bd = 1e9; HOUSE.places.forEach(function (pl) { var d = dist2(pl.p, C.p); if (hBeside(pl) && d < bd) { bd = d; best = pl; } }); return best;
+    if (!HOUSE) return null; if (BEAM) return BEAM.pl; if (hBeside(HCH)) return HCH; if (AP && hBeside(AP.pl)) return AP.pl;
+    var best = null, bd = 1e9; hAll().forEach(function (pl) { var d = hReach(pl); if (hBeside(pl) && d < bd) { bd = d; best = pl; } }); return best;
   }
   function houseClose() { return !!lampBeside(); }
   /* round the house nothing tugs at the craft: the rings of lamps and a little beyond */
   function houseZone() { if (!HOUSE) return false; var out = HOUSE.places.reduce(function (m, pl) { return Math.max(m, pl.r); }, 0) + 0.12; return dist2(HOUSE.star.p, C.p) < out * out; }
+  /* where a beam holds the craft: a little way out from the lamp, on the side you came in from */
+  function hoverAt(pl) {
+    var d = [C.p[0] - pl.p[0], C.p[1] - pl.p[1], C.p[2] - pl.p[2]], l = Math.hypot(d[0], d[1], d[2]);
+    if (l < 1e-5) { var h = heading(); d = [-h[0], -h[1], -h[2]]; l = 1; }
+    var r = pl.wr + (pl.hall ? 0.04 : 0.032); return [pl.p[0] + d[0] / l * r, pl.p[1] + d[1] / l * r, pl.p[2] + d[2] / l * r];
+  }
+  var hPing = 0;
   function houseStep(spd, dt) {
     if (!HOUSE || !flying) return;
     if (HAT && !hBeside(HAT)) HAT = null;
-    if (HCH || AP) {
+    if (HCH || AP || BEAM) {
       /* while you are visiting, the Archive keeps away from the house: it is a welcome, not a race */
       var hc = HOUSE.star.p, ah = [ARC.p[0] - hc[0], ARC.p[1] - hc[1], ARC.p[2] - hc[2]], ahl = Math.hypot(ah[0], ah[1], ah[2]) || 1e-4;
       if (ahl < 0.5) for (var k = 0; k < 3; k++) ARC.p[k] += ah[k] / ahl * 0.12 * dt;
     }
-    /* any lamp, at any time: slow down beside it (or let the autopilot bring you) and its place speaks, with its room to open */
+    if (BEAM || ROOM) return;
+    /* any lamp, at any time, by hand or on the autopilot: come to it slowly, or fly straight at it, and its beam catches you.
+       Passing one by sideways does nothing, and the one you have just left lets you go */
     var pl = lampBeside();
-    if (pl && ((spd < 0.12 && C.throttle < 0.08) || (AP && AP.pl === pl))) {
-      if (hArrived !== pl.name) { hArrived = pl.name; if (AP) apOff(false); if (HTO === pl) HTO = null; if (pl === HCH) houseArrive(pl); else houseVisit(pl); }
-    } else if (!pl) hArrived = '';
+    if (pl) {
+      if (hArrived !== pl.name) {
+        var tv = [pl.p[0] - C.p[0], pl.p[1] - C.p[1], pl.p[2] - C.p[2]], tl = Math.hypot(tv[0], tv[1], tv[2]) || 1e-4, h = heading(), facing = (tv[0] * h[0] + tv[1] * h[1] + tv[2] * h[2]) / tl > 0.5;
+        if (AP ? AP.pl === pl : ((spd < 0.12 && C.throttle < 0.08) || facing)) { hArrived = pl.name; houseCatch(pl); return; }
+      }
+    } else hArrived = '';
+    /* the lamp you are making for sings, quicker and higher the closer you come; with none chosen, the nearest one in the house */
+    var goal = AP ? AP.pl : (HTO || HCH);
+    if (!goal && houseZone()) { var gd = 1e9; HOUSE.places.forEach(function (p2) { var d2 = hReach(p2); if (d2 < gd) { gd = d2; goal = p2; } }); }
+    if (goal) {
+      var dd = Math.max(0, hReach(goal)), now = performance.now() / 1000;
+      if (dd < 0.6 && now - hPing > 0.22 + dd * 2.2) { hPing = now; sfx('lamp', { c: 1 - dd / 0.6 }); }
+    }
   }
-  function roomOf(pl) { return { id: 'gcall-room', text: 'Open this room', go: function () { window.open(HROOT + (pl.path || ('/' + pl.name.toLowerCase())), '_blank', 'noopener'); } }; }
-  /* a lamp met out of the tour's order, or after it: the place, its line, and its room */
+  /* the beam: it catches the craft, slows it, turns it to the lamp, and the lamp's door opens; then the place speaks */
+  var BEAM = null, WARP = null, ROOM = null;
+  function houseCatch(pl, thenIn) {
+    if (!pl || !flying || BEAM || ROOM) return;
+    if (AP) apOff(false); if (HTO === pl) HTO = null; if (dock) undock();
+    if (SCR.open) closeScreen();
+    closePanel(); hush(); setThrottle(0); HAT = pl; hudKey = '';
+    BEAM = { pl: pl, t0: performance.now() / 1000, met: false }; sfx('beam');
+    if (!thenIn) say((pl.hall ? 'The house' : pl.name) + ' has you in its light.', 'THE HOUSE');
+    setTimeout(function () { if (!BEAM || BEAM.pl !== pl || !flying) return; BEAM.met = true; hudKey = ''; if (thenIn) houseEnter(pl); else houseMeet(pl); }, CALM ? 250 : 1200);
+  }
+  function houseMeet(pl) { if (pl.hall) hallMeet(pl); else if (pl === HCH) houseArrive(pl); else houseVisit(pl); }
+  /* let go: the beam opens, and the craft is yours again */
+  function houseRelease(byButton) {
+    if (!BEAM) return; var pl = BEAM.pl; BEAM = null; WARP = null; hudKey = ''; closePanel(); hush(); HAT = pl; hArrived = pl.name;
+    if (byButton) setThrottle(0.25);
+    if (HCH && HCH !== pl) say('The tour goes on at ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE');
+  }
+  function goInBtn(pl) { return { id: 'gcall-room', text: 'Go in', yes: true, go: function () { houseEnter(pl); } }; }
+  function flyOnBtn(after) { return { id: 'gcall-on', text: 'Fly on', go: function () { houseRelease(true); if (after) after(); } }; }
+  function roomOf(pl) { return goInBtn(pl); }
+  function hPage(path, name) { var pg = HPAGES.filter(function (p) { return p.path === path; })[0]; return pg ? pg.name : name; }
+  /* a lamp met out of the tour's order, or after it: the place, its line, and its door */
   function houseVisit(pl) {
-    sfx('dock'); setThrottle(0); HAT = pl; hudKey = '';
     var lines = [pl.name]; if (pl.line) lines.push(pl.line);
-    var room = roomOf(pl); room.yes = true;
-    panel('The house · ' + (pl.ord || pl.name), lines, [room, { id: 'gcall-on', text: 'Fly on', go: function () { closePanel(); hush(); if (HCH) say('The tour goes on at ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE'); } }], null);
+    panel('The house · ' + (pl.ord || pl.name), lines, [goInBtn(pl), flyOnBtn()], null);
     speak([pl.name + '.', pl.line || ''], 500);
   }
-  /* the autopilot (set from the screen's HOUSE): it flies you to a place's lamp and stops you beside it */
+  /* the hall, the house's own star: its door, and the craft will take you on to any of the five places */
+  function hallMeet(pl) {
+    var btns = [goInBtn(pl)];
+    HOUSE.places.slice().reverse().forEach(function (p2, i) { btns.push({ id: 'gcall-to' + i, text: p2.name, go: function () { houseRelease(false); apTo(p2); } }); });
+    btns.push(flyOnBtn());
+    panel('The house · the hall', [pl.name, 'The front door. Go in, or let the craft carry you to one of the five places.'], btns, null);
+    speak([pl.name + '.'], 500);
+  }
+  /* going in: the lamp opens round you, the stars stream past, and the room comes up inside the craft, the sky one tap away */
+  function houseEnter(pl) {
+    if (!flying || ROOM || WARP) return;
+    var at = BEAM ? BEAM.pl : pl;
+    if (!BEAM) BEAM = { pl: at, t0: performance.now() / 1000, met: true };
+    closePanel(); hush(); sfx('dive'); setThrottle(0);
+    WARP = { pl: pl, at: at, t0: performance.now() / 1000 }; hudKey = '';
+    logEntry('Went in to ' + pl.name + ', in the house.', HOUSE_BLOCK);
+    setTimeout(function () { if (WARP && WARP.pl === pl && flying) openRoom(pl, at); }, CALM ? 300 : 1150);
+  }
+  function roomUrl(pl) { return HROOT + (pl.path || ('/' + pl.name.toLowerCase())); }
+  function roomEl() {
+    var r = $('groom'); if (r) return r;
+    r = document.createElement('section'); r.className = 'groom'; r.id = 'groom'; r.hidden = true; r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true');
+    var hd = document.createElement('header'), back = document.createElement('button'), tt = document.createElement('b'), out = document.createElement('a'), fr = document.createElement('iframe');
+    back.type = 'button'; back.className = 'ubtn gyes'; back.id = 'groomback'; back.textContent = '← Back to the sky'; back.addEventListener('click', function () { closeRoom(); });
+    tt.id = 'groomt'; out.id = 'groomo'; out.target = '_blank'; out.rel = 'noopener'; out.textContent = 'Own tab';
+    fr.id = 'groomf'; fr.setAttribute('title', 'A room of the house');
+    hd.appendChild(back); hd.appendChild(tt); hd.appendChild(out); r.appendChild(hd); r.appendChild(fr);
+    document.body.appendChild(r); return r;
+  }
+  function openRoom(pl, at) {
+    var r = roomEl(), url = roomUrl(pl);
+    ROOM = { pl: pl, at: at || pl }; WARP = null;
+    $('groomt').textContent = pl.name; $('groomo').href = url; $('groomf').src = url; r.setAttribute('aria-label', pl.name + ', a room of the house');
+    r.hidden = false; $('groomback').focus();
+  }
+  function closeRoom(quiet) {
+    var r = $('groom'); if (r) { r.hidden = true; $('groomf').src = 'about:blank'; }
+    var was = ROOM; ROOM = null; WARP = null; hudKey = '';
+    if (quiet || !was) return;
+    var at = was.at; BEAM = null; HAT = at; hArrived = at.name; setThrottle(0); C.v = [0, 0, 0];
+    say('Back in the sky, beside ' + (at.hall ? 'the house' : at.name) + '. Throttle up to fly on.', 'THE HOUSE');
+    if (HFIN) setTimeout(houseDone, CALM ? 600 : 2200);
+    try { $('gfly').focus(); } catch (e) {}
+  }
+  $('ghome').addEventListener('click', function () {
+    if (!HOUSE || !flying || BEAM || ROOM) return;
+    if (SCR.open) closeScreen();
+    if (hBeside(HOUSE.hall)) { hArrived = HOUSE.hall.name; houseCatch(HOUSE.hall); return; }
+    apTo(HOUSE.hall);
+  });
+  /* the autopilot (from the house button, the hall, or the screen's HOUSE): it flies you to a lamp, and its beam takes you from there */
   var AP = null;
   function apTo(pl) {
     if (!pl || !flying) return;
     if (dock) undock(); closePanel(); hArrived = ''; HAT = null;
     setThrottle(Math.max(C.throttle, 0.3)); AP = { pl: pl, thr: C.throttle }; hudKey = '';
-    say('Flying you to ' + pl.name + '. Steer any time to take the controls back.', 'THE HOUSE');
+    say('Flying you to ' + (pl.hall ? 'the house' : pl.name) + '. Steer any time to take the controls back.', 'THE HOUSE');
   }
-  function apOff(said) { if (!AP) return; var to = AP.pl; AP = null; hudKey = ''; HTO = said ? to : null; if (said) say('Your hands now. The warm arrow still points to ' + to.name + '.', 'THE HOUSE'); }
+  function apOff(said) { if (!AP) return; var to = AP.pl; AP = null; hudKey = ''; HTO = said ? to : null; if (said) say('Your hands now. The warm arrow still points to ' + (to.hall ? 'the house' : to.name) + '.', 'THE HOUSE'); }
   var HTO = null;   /* a lamp you chose and then took the controls from: its arrow stays until you arrive */
+  var HFIN = false;  /* the tour's last place met: its farewell waits until you come back out of a room */
   function houseArrive(pl) {
-    sfx('dock'); setThrottle(0); HAT = pl;
+    HAT = pl;
     var n = HOUSE.places.length, k = HOUSE.places.indexOf(pl) + 1, last = k >= n;
-    HSTATE.at = k; if (last) { HSTATE.done = Date.now(); HSTATE.going = 0; } saveH();
+    HSTATE.at = k; if (last) { HSTATE.done = Date.now(); HSTATE.going = 0; HFIN = true; } saveH();
     HCH = last ? null : houseNext(); hudKey = '';
     logEntry('Met ' + pl.name + (pl.ord ? ', ' + pl.ord.toLowerCase() : '') + ', in the house.', HOUSE_BLOCK, '3.' + pl.i);
     var lines = [pl.name]; if (pl.line) lines.push(pl.line);
-    var room = roomOf(pl);
-    var on = last ? { id: 'gcall-hello', text: 'Say hello', yes: true, go: function () { window.open(HROOT + '/hello', '_blank', 'noopener'); } }
-                  : { id: 'gcall-on', text: 'Fly on', yes: true, go: function () { closePanel(); hush(); if (HCH) say('Inward: ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + n); } };
-    var btns = last ? [on, room, { id: 'gcall-done', text: 'Fly on', go: houseDone }] : [on, room];
+    var btns = last ? [goInBtn(pl), { id: 'gcall-hello', text: hPage('/hello', 'Say hello'), go: function () { houseEnter({ name: hPage('/hello', 'Say hello'), path: '/hello', p: pl.p, wr: pl.wr }); } }, flyOnBtn(houseDone)]
+                    : [goInBtn(pl), flyOnBtn(function () { if (HCH) say('Inward: ' + HCH.name + '. Follow the warm arrow.', 'THE HOUSE · ' + (HSTATE.at + 1) + ' OF ' + n); })];
     panel('The house · ' + (pl.ord || ('place ' + k)), lines, btns, null);
     speak([pl.name + '.', pl.line || ''], 500);
   }
   function houseDone() {
-    closePanel(); hush();
-    say('You met the house, all five places. Its rooms stay open on the craft\u2019s screen, under HOUSE.', 'THE HOUSE');
-    setTimeout(function () { if (flying && $('gcall').hidden && !(MIS && MIS.state === 'on')) offerCall(); }, CALM ? 1500 : 4200);
+    HFIN = false; hush();
+    say('You met the house, all five places. Tap The house any time to come back, and any lamp takes you in.', 'THE HOUSE');
+    setTimeout(function () { if (flying && $('gcall').hidden && !(MIS && MIS.state === 'on') && !BEAM && !ROOM) offerCall(); }, CALM ? 1500 : 4200);
   }
-  /* drawn in the sky: the rings the places keep round the star when you are near, each place a lamp, the met ones lit warm, and a
-     warm arrow to the next while the house is under way */
+  /* drawn in the sky: the rings the places keep round the star when you are near, each place a lamp, the met ones lit warm, a warm
+     arrow to the one you are making for, and, when a lamp has you, its beam and its door opening */
   function drawHouse(t) {
     if (!HOUSE) return;
-    var c = HOUSE.star.p, dh = Math.sqrt(dist2(c, C.p)), goal = AP ? AP.pl : (HTO || HCH), show = goal || dh < 0.9;
+    var c = HOUSE.star.p, dh = Math.sqrt(dist2(c, C.p)), goal = BEAM ? BEAM.pl : AP ? AP.pl : (HTO || HCH), show = goal || dh < 0.9;
     if (!show) return;
     var near = Math.max(0, Math.min(1, (0.9 - dh) / 0.5));
     cx.lineWidth = 1;
@@ -3159,10 +3279,43 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
       var q2 = proj(pl.p); if (!q2) return;
       var met = idx < HSTATE.at, target = goal === pl, rad = Math.max(2.5, Math.min(26, 0.0026 * H / q2[2]));
       cx.globalAlpha = met ? 0.95 : target ? 0.85 : 0.45; cx.drawImage(met ? SP.gold : SP.lit, q2[0] - rad * 2, q2[1] - rad * 2, rad * 4, rad * 4);
-      if (target) { cx.globalAlpha = 0.85; cx.strokeStyle = '#ffb48a'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(q2[0], q2[1], rad * 1.8 + 6 + 2 * Math.sin(t * 3), 0, 6.283); cx.stroke(); cx.lineWidth = 1; }
+      if (target) { cx.globalAlpha = 0.85; cx.strokeStyle = '#ffb48a'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(q2[0], q2[1], rad * 1.8 + 6 + (CALM ? 0 : 2 * Math.sin(t * 3)), 0, 6.283); cx.stroke(); cx.lineWidth = 1; }
       if (q2[2] < 1.1 || target) { cx.globalAlpha = target ? 0.95 : 0.7; cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffe2c4'; cx.fillText(pl.name.toUpperCase(), q2[0], q2[1] - rad * 1.8 - 12); }
     });
-    if (goal) edgeArrow(goal.p, '#ffb48a');
+    if (goal && goal.hall) {
+      var hq = proj(c);
+      if (hq) { var hr = Math.max(14, Math.min(H * 0.4, HOUSE.star.wr * S / hq[2]) * 1.3); cx.globalAlpha = 0.85; cx.strokeStyle = '#ffb48a'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(hq[0], hq[1], hr + (CALM ? 0 : 2 * Math.sin(t * 3)), 0, 6.283); cx.stroke(); cx.lineWidth = 1;
+        cx.globalAlpha = 0.95; cx.font = '500 12px ui-monospace,Menlo,Consolas,monospace'; cx.textAlign = 'center'; cx.fillStyle = '#ffe2c4'; if (HOME !== HOUSE.star) cx.fillText('THE HOUSE', hq[0], hq[1] - hr - 10); }
+    }
+    if (goal && !BEAM) edgeArrow(goal.p, '#ffb48a');
+    if (BEAM) {
+      var bq = proj(BEAM.pl.p);
+      if (bq) {
+        var e = Math.min(1, (performance.now() / 1000 - BEAM.t0) / 1.2), cxp = W / 2, cyp = H * 0.66, wdt = 10 + 26 * e;
+        var gr = cx.createLinearGradient(bq[0], bq[1], cxp, cyp); gr.addColorStop(0, 'rgba(255,214,160,.6)'); gr.addColorStop(1, 'rgba(255,214,160,0)');
+        cx.globalAlpha = CALM ? 0.6 : 0.5 + 0.2 * Math.sin(t * 6); cx.fillStyle = gr; cx.beginPath(); cx.moveTo(bq[0] - 3, bq[1]); cx.lineTo(bq[0] + 3, bq[1]); cx.lineTo(cxp + wdt, cyp); cx.lineTo(cxp - wdt, cyp); cx.closePath(); cx.fill();
+        cx.strokeStyle = '#ffcf9e'; cx.lineWidth = 2;
+        for (var ri = 0; ri < 3; ri++) { var ph = CALM ? (ri + 1) / 4 : ((t * 0.8 + ri / 3) % 1), rr = 8 + ph * Math.min(W, H) * 0.32 * (0.4 + 0.6 * e); cx.globalAlpha = (1 - ph) * 0.65 * e; cx.beginPath(); cx.arc(bq[0], bq[1], rr, 0, 6.283); cx.stroke(); }
+        cx.lineWidth = 1;
+      }
+    }
+    cx.globalAlpha = 1;
+  }
+  /* going in: streaks of starlight from the door, the door opening round you, and its light filling the screen */
+  function drawWarp(t) {
+    if (!WARP) return;
+    var e = Math.min(1, (performance.now() / 1000 - WARP.t0) / 1.1), q = proj(WARP.at.p) || [W / 2, H * 0.44], R = Math.hypot(W, H);
+    if (!CALM) {
+      cx.strokeStyle = '#fff3d6'; cx.lineWidth = 1.5;
+      for (var i = 0; i < 90; i++) {
+        var a = i * 2.39996, sd = (i * 0.618034) % 1, ph = (sd + e * 1.8) % 1, r0 = ph * R * 0.7, len = 10 + e * e * R * 0.35;
+        cx.globalAlpha = Math.min(1, e * 1.6) * (0.25 + 0.6 * ph);
+        cx.beginPath(); cx.moveTo(q[0] + Math.cos(a) * r0, q[1] + Math.sin(a) * r0); cx.lineTo(q[0] + Math.cos(a) * (r0 + len), q[1] + Math.sin(a) * (r0 + len)); cx.stroke();
+      }
+      cx.globalAlpha = 0.8; cx.strokeStyle = '#ffcf9e'; cx.lineWidth = 3 + 6 * e; cx.beginPath(); cx.arc(q[0], q[1], 10 + e * e * R, 0, 6.283); cx.stroke(); cx.lineWidth = 1;
+    }
+    var f = CALM ? e : Math.max(0, (e - 0.55) / 0.45);
+    if (f > 0) { cx.globalAlpha = f; var g = cx.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); g.addColorStop(0, '#fff6e4'); g.addColorStop(1, '#ffcf9e'); cx.fillStyle = g; cx.fillRect(0, 0, W, H); }
     cx.globalAlpha = 1;
   }
 
@@ -3205,8 +3358,20 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
   window.theSignal = {
     house: function () { return { ready: !!HOUSE, at: HSTATE.at, done: !!HSTATE.done, going: !!HSTATE.going, next: HCH ? HCH.name : '', places: HOUSE ? HOUSE.places.map(function (pl) { return pl.name + ' ' + (pl.path || '') + ' | ' + pl.line; }) : [], close: houseClose() }; },
     ap: function () { return AP ? AP.pl.name : ''; },
+    beam: function () { return BEAM ? { lamp: BEAM.pl.name, met: BEAM.met, hall: !!BEAM.pl.hall } : null; },
+    room: function () { return ROOM ? { name: ROOM.pl.name, src: $('groomf').getAttribute('src') } : null; },
+    leaveRoom: function () { closeRoom(); },
+    home: function () { return HOME ? HOME.name : ''; },
+    arc: function () { return +Math.sqrt(dist2(ARC.p, C.p)).toFixed(4); },
+    arcOnMe: function () { ARC.p = [C.p[0] + 0.02, C.p[1], C.p[2]]; },
+    manualApproach: function (k, off, sideways) {   /* the craft off to one side of lamp k, at rest, nose on it (or across it) */
+      if (!HOUSE || !HOUSE.places[k]) return false; var pl = HOUSE.places[k], c = HOUSE.star.p, d = [pl.p[0] - c[0], 0, pl.p[2] - c[2]], l = Math.hypot(d[0], d[2]) || 1;
+      if (AP) apOff(false); HTO = null; hArrived = ''; C.p = [pl.p[0] + d[0] / l * off, pl.p[1], pl.p[2] + d[2] / l * off]; C.v = [0, 0, 0]; setThrottle(sideways ? 0.3 : 0);
+      var to = [pl.p[0] - C.p[0], pl.p[1] - C.p[1], pl.p[2] - C.p[2]]; C.yaw = Math.atan2(to[2], to[0]) + (sideways ? Math.PI / 2 : 0); C.pitch = sideways ? 0 : Math.atan2(to[1], Math.hypot(to[0], to[2])); if (sideways) { var hs = heading(); C.v = [hs[0] * 0.1, hs[1] * 0.1, hs[2] * 0.1]; } return true;
+    },
+    hallNear: function () { if (!HOUSE) return false; var c = HOUSE.star.p, r = HOUSE.star.wr + 0.03; C.p = [c[0] + r, c[1], c[2]]; C.v = [0, 0, 0]; return true; },
     drift: function (name) { var s = BY[name]; return s ? Math.sqrt(dist2(s.p, C.p)) : -1; },
-    flyTo: function (k) { if (HOUSE && HOUSE.places[k]) apTo(HOUSE.places[k]); return !!AP; },
+    flyTo: function (k) { if (HOUSE && k === 'hall') apTo(HOUSE.hall); else if (HOUSE && HOUSE.places[k]) apTo(HOUSE.places[k]); return !!AP; },
     beside: function () { return { near: near ? near.name : '', dock: dock ? dock.name : '', lamp: (lampBeside() || {}).name || '' }; },
     houseNear: function (k) { if (!HOUSE) return false; var pl = HOUSE.places[k == null ? HSTATE.at : k]; if (!pl) return false; C.p = [pl.p[0] + 0.03, pl.p[1], pl.p[2]]; C.v = [0, 0, 0]; return true; },
     mara: function () { return { stop: MSTATE.stop, chase: MCH ? MCH.star.name : '', lost: !!(MCH && MCH.lost), noisy: MSTATE.noisy, playing: PLAY && PLAY.on ? PLAY.i : -1, digits: MCH ? bornOf(MCH.star).addr : '' }; },

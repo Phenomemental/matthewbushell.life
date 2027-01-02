@@ -66,14 +66,14 @@ const INDEX = { _: 'index', origin: 'https://beach.happyseaurchin.com', blocks, 
     const txt = await page.evaluate(() => document.getElementById('gcall').textContent);
     ok('docks at ' + names[order[k]] + ' and reads its line from the beach', card && txt.indexOf(names[order[k]]) >= 0 && txt.indexOf(t(words['3'][order[k] + 1]['2'])) >= 0, txt.slice(0, 120));
     if (k === 0) await shot('4-first-place');
-    if (k < 4) { await page.click('#gcall-room'); await page.click('#gcall-on'); await page.waitForTimeout(300); }
+    if (k < 4) { await page.click('#gcall-room'); const r = await until(() => window.theSignal.room(), 4000); opened.push(r ? r.src : '?'); await page.click('#groomback'); await page.waitForTimeout(300); }
   }
   await shot('5-within');
-  opened.push(...await page.evaluate(() => window.__opened || []));
-  ok('each room opens its page from the page map', opened.join(' ') === '/cyberspace /community /work /home', opened.join(' '));
+  ok('each place\u2019s Go in opens its page from the page map, inside the game', opened.join(' ') === '/cyberspace /community /work /home', opened.join(' '));
   await page.click('#gcall-hello');
-  ok('the last place offers Say hello', (await page.evaluate(() => window.__opened.slice(-1)[0])) === '/hello');
-  await page.click('#gcall-done');
+  const hr = await until(() => window.theSignal.room(), 4000);
+  ok('the last place offers Say hello, and it opens inside the game', hr && /\/hello$/.test(hr.src), JSON.stringify(hr));
+  await page.click('#groomback');
   h = await page.evaluate(() => window.theSignal.house());
   ok('the house is met and kept as met', h.done && h.at === 5 && !h.next);
   const next = await until(() => document.querySelector('#gcall-mara'), 9000);
